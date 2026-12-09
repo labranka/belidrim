@@ -44,10 +44,18 @@ The contact-page map needs **no API key**. Just set `mapQuery` in
 ## Navigation & page transitions
 Moving between pages feels like one page: internal links are fetched in the
 background, only the `<main>` content is swapped and the URL is updated, so the
-navbar and footer never reload and nothing flashes. The swap is animated with
-the View Transitions API where the browser supports it and with a plain fade
-elsewhere; under "reduce motion" it is instant. Pages are prefetched on hover /
-touch (and quietly after load) so clicks are instant.
+navbar and footer never reload and nothing flashes. The animation uses only
+opacity and transform, so it is smooth on phones (iOS Safari included):
+
+- From the open mobile menu, the menu is the transition: the page is swapped
+  underneath it, then the menu fades away and reveals the new page.
+- From any other link, the old view is kept as a frozen layer over the new page
+  and faded out (a real crossfade, no flash in between).
+- The top of the new page then rises into place.
+
+Under "reduce motion" the swap is instant, and so is Back/Forward on iOS (the
+swipe gesture already animates). Pages are prefetched on hover / touch (and
+quietly after load) so clicks are instant.
 
 - This is all in `src/js/navigation.js`. Anything unexpected (offline, 404,
   non-HTML) falls back to a normal full page load.
@@ -55,8 +63,9 @@ touch (and quietly after load) so clicks are instant.
   `src/js/main.js`). If you add a new page script, call it from there and make
   sure it can run more than once.
 - Add `data-no-swap` to a link to force a normal full page load for it.
-- The transition timing lives in the "Page transitions" block of
-  `src/css/style.css`.
+- The timing lives in the "Page transitions" block of `src/css/style.css` (the
+  mobile menu sheet is in the "Navbar" block) and in the constants at the top of
+  `src/js/navigation.js`.
 
 ## Preview locally
 The site uses ES modules, so it must be opened through a small web server

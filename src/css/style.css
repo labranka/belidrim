@@ -351,13 +351,77 @@ main:has(.slider) .section {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  transform: translateX(100%);
-  transition: transform 0.3s ease;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.navbar__menu.is-open {
-  transform: translateX(0);
+/* Phones / tablets: the menu is a full-screen sheet that fades in over the
+   page while its items rise in one after another. It never moves off-screen
+   (a panel parked beside the viewport makes iOS Safari pan and repaint), and
+   it is `visibility: hidden` while closed so its links can't be tabbed to.
+   On a soft navigation it is also the page transition: navigation.js swaps the
+   page underneath and then closes it, so this fade-out reveals the new page. */
+@media (max-width: 899.98px) {
+  .navbar__menu {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.34s;
+    will-change: opacity;
+  }
+  .navbar__menu.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.24s ease, visibility 0s;
+  }
+
+  /* Closed: items wait slightly lower. They only snap back there once the
+     sheet has faded out, so closing never shows them sliding. */
+  .navbar__item,
+  .navbar__actions {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 0.2s ease, transform 0s linear 0.34s;
+  }
+  .navbar__menu.is-open .navbar__item,
+  .navbar__menu.is-open .navbar__actions {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.22, 0.61, 0.36, 1);
+    transition-delay: calc(60ms + var(--menu-i, 0) * 45ms);
+  }
+  .navbar__item:nth-child(2) {
+    --menu-i: 1;
+  }
+  .navbar__item:nth-child(3) {
+    --menu-i: 2;
+  }
+  .navbar__item:nth-child(4) {
+    --menu-i: 3;
+  }
+  .navbar__item:nth-child(5) {
+    --menu-i: 4;
+  }
+  .navbar__actions {
+    --menu-i: 5;
+  }
+
+  /* Touch feedback: our own pressed state instead of the grey iOS tap flash. */
+  .navbar__link {
+    transition: color 0.15s ease, padding-left 0.25s ease;
+  }
+  .navbar__link:active {
+    color: var(--accent);
+    padding-left: 0.6rem;
+  }
+}
+
+/* No grey tap flash / double-tap zoom delay on the navigation controls. */
+.navbar a,
+.navbar button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 /* The panel is focused on open (a11y) but should not draw a ring on itself. */
 .navbar__menu:focus,
@@ -434,6 +498,7 @@ main:has(.slider) .section {
   color: var(--white);
   background: var(--navy);
   isolation: isolate;
+  overflow: hidden; /* the photo scales slightly while a page enters */
 }
 
 .hero__bg {
@@ -1198,58 +1263,71 @@ html.is-ready #site-footer {
    Page transitions
    Navigation between our pages is "soft" (src/js/navigation.js): the next page
    is fetched, only <main> is swapped and the URL is pushed, so the navbar and
-   footer never re-render and there is no white flash. Where the View
-   Transitions API exists, navigation.js runs the swap inside
-   document.startViewTransition() and the rules below animate it; elsewhere it
-   plays an equivalent fade with the Web Animations API. (Deliberately no
-   cross-document @view-transition rule: every in-site navigation is soft, and
-   Chromium logs a skipped-transition rejection for cross-document ones around
-   reloads and error pages.)
+   footer never re-render and there is no white flash. The motion is built from
+   opacity and transform only, so it stays smooth on phones (iOS Safari too):
 
-   The navbar is its own transition group pinned in place, so it never fades.
-   Everything else (root = page content + footer) cross-fades. Old and new use
-   the SAME duration and easing and are blended with plus-lighter inside an
-   isolated group: their opacities then sum to exactly 1 on every frame, so a
-   crossfade between two pages never dips or flashes mid-way.
+   1. Old view out. From the open mobile menu, the menu sheet covers the swap
+      and then fades away (see the Navbar block). From any other link, the old
+      view is kept as a frozen layer (.page-ghost) over the new page and faded
+      out: a true crossfade, nothing dips to white in between.
+   2. New page in. <main> gets .is-entering for a moment: the hero text rises
+      in line by line, the home photo settles, the next section follows.
    ========================================================================== */
-.navbar {
-  view-transition-name: site-nav;
+.page-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh; /* cover the area behind a collapsing mobile toolbar too */
+  z-index: 900; /* over the page, under the navbar (1000) */
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+  will-change: opacity;
+}
+/* Frozen means frozen: no scroll-reveal replaying inside the old view. */
+.page-ghost [data-reveal] {
+  animation: none !important;
 }
 
-/* Navbar: no morph, no fade — the live (new) state shows immediately. */
-::view-transition-group(site-nav),
-::view-transition-old(site-nav),
-::view-transition-new(site-nav) {
-  animation: none;
-}
-::view-transition-old(site-nav),
-::view-transition-new(site-nav) {
-  mix-blend-mode: normal;
-}
-
-@keyframes bd-page-out {
-  to {
-    opacity: 0;
-  }
-}
-@keyframes bd-page-in {
+@keyframes bd-rise {
   from {
     opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+}
+@keyframes bd-settle {
+  from {
+    transform: scale(1.07);
   }
 }
 
-::view-transition-image-pair(root) {
-  isolation: isolate;
+main.is-entering .hero__content > *,
+main.is-entering .page-hero > * {
+  animation: bd-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: calc(var(--enter-delay, 0ms) + var(--enter-i, 0) * 70ms);
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: plus-lighter;
+main.is-entering .hero__content > :nth-child(2),
+main.is-entering .page-hero > :nth-child(2) {
+  --enter-i: 1;
 }
-::view-transition-old(root) {
-  animation: bd-page-out 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+main.is-entering .hero__content > :nth-child(3),
+main.is-entering .page-hero > :nth-child(3) {
+  --enter-i: 2;
 }
-::view-transition-new(root) {
-  animation: bd-page-in 280ms cubic-bezier(0.4, 0, 0.2, 1) both;
+main.is-entering .hero__content > :nth-child(n + 4),
+main.is-entering .page-hero > :nth-child(n + 4) {
+  --enter-i: 3;
+}
+main.is-entering .hero__bg {
+  animation: bd-settle 1.2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+/* Whatever follows the hero (on screen on short heroes, e.g. the gallery). */
+main.is-entering > :nth-child(2) {
+  animation: bd-rise 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  animation-delay: calc(var(--enter-delay, 0ms) + 240ms);
 }
 
 /* Programmatic focus lands on <main> after a soft navigation (so keyboard and
@@ -1305,14 +1383,6 @@ html.is-navigating .page-progress {
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
-  }
-  /* The `*` rule above can't reach view-transition pseudo-elements; kill
-     their animations too (navigation.js already swaps instantly under reduced
-     motion, this is the belt to those braces). */
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }
 

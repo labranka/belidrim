@@ -185,6 +185,36 @@ function renderFooter() {
   return footerMarkup(new Date().getFullYear());
 }
 
+// The mobile menu, driven from here and (for navigation) from navigation.js.
+// On a soft navigation the open menu doubles as the transition: the page is
+// swapped underneath it and it then fades away to reveal the new page, so
+// navigation.js decides when it closes (see claimMenuClose below).
+let menuControls = null; // { isOpen, close } once initMobileMenu has run
+let navigationClosesMenu = false;
+
+export function isMenuOpen() {
+  return !!menuControls && menuControls.isOpen();
+}
+
+// Close the mobile menu. `restoreFocus: false` leaves focus alone (a soft
+// navigation moves it to the new page content instead of back to the toggle).
+export function closeMenu({ restoreFocus = true } = {}) {
+  if (menuControls) menuControls.close(restoreFocus);
+}
+
+// Let the page scroll again while the menu is still covering the screen, so
+// the next page can be positioned underneath it before it is revealed.
+export function unlockMenuScroll() {
+  document.documentElement.style.overflow = '';
+}
+
+// Called by navigation.js once soft navigation is live: from then on it closes
+// the menu itself, timed with the page swap. Without it (very old browser, or
+// a stale cached navigation.js) links close the menu right away, as before.
+export function claimMenuClose() {
+  navigationClosesMenu = true;
+}
+
 function initMobileMenu() {
   const navbar = document.querySelector('.navbar');
   const toggle = document.querySelector('#mobile-menu');
@@ -193,7 +223,8 @@ function initMobileMenu() {
 
   let lastFocused = null;
 
-  const setOpen = (open) => {
+  const setOpen = (open, restoreFocus = true) => {
+    if (open === menu.classList.contains('is-open')) return;
     menu.classList.toggle('is-open', open);
     toggle.classList.toggle('is-active', open);
     navbar.classList.toggle('is-menu-open', open);
@@ -202,14 +233,20 @@ function initMobileMenu() {
 
     if (open) {
       lastFocused = document.activeElement;
+      menu.scrollTop = 0;
       // Focus the menu panel itself (not the first link) so opening on touch
       // doesn't draw a focus ring around the first item; keyboard users still
       // Tab into the links from here.
       menu.focus({ preventScroll: true });
-    } else if (lastFocused) {
-      lastFocused.focus();
+    } else {
+      if (restoreFocus && lastFocused) lastFocused.focus({ preventScroll: true });
       lastFocused = null;
     }
+  };
+
+  menuControls = {
+    isOpen: () => menu.classList.contains('is-open'),
+    close: (restoreFocus) => setOpen(false, restoreFocus),
   };
 
   toggle.addEventListener('click', () =>
@@ -237,12 +274,15 @@ function initMobileMenu() {
     }
   });
 
-  // Close the menu after navigating or resizing to desktop.
-  menu.querySelectorAll('.navbar__link').forEach((l) =>
-    l.addEventListener('click', () => setOpen(false))
+  // Close the menu after navigating (unless navigation.js times that itself)
+  // or resizing to desktop.
+  menu.querySelectorAll('a[href]').forEach((l) =>
+    l.addEventListener('click', () => {
+      if (!navigationClosesMenu) setOpen(false);
+    })
   );
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 900) setOpen(false);
+    if (window.innerWidth >= 900) setOpen(false);
   });
 }
 

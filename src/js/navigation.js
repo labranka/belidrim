@@ -6,20 +6,31 @@
 // canonical, JSON-LD) and the URL is pushed. The navbar and footer are never
 // re-rendered, so there is no white flash, no navbar blink and no reflow.
 //
-// The swap is animated with the View Transitions API where available (Chrome,
-// Edge, Safari 18+, Firefox 144+; see the "Page transitions" block in
-// style.css) and with a plain Web Animations fade elsewhere. Under
-// prefers-reduced-motion the swap is instant. Anything unexpected (offline,
-// 404, non-HTML, redirect off-site, missing <main>) falls back to a normal full
-// navigation, so the site can never get stuck.
+// The swap is animated by hand, with nothing but opacity / transform (the only
+// things every phone composites smoothly, iOS Safari included):
+//   - from the open mobile menu, the menu itself is the transition: the page is
+//     swapped underneath it, then it fades away and reveals the new page;
+//   - from any other link, a frozen copy of the old view ("ghost") is laid over
+//     the new page and faded out, a true crossfade with no flash in between;
+//   - either way the top of the new page then rises into place.
+// Under prefers-reduced-motion the swap is instant. Anything unexpected
+// (offline, 404, non-HTML, redirect off-site, missing <main>) falls back to a
+// normal full navigation, so the site can never get stuck.
 //
 // Left to the browser: external links, mailto:/tel:, downloads, target=_blank,
 // modifier / middle clicks, same-page #anchors and anything with data-no-swap.
-import { setActiveNav, slugFromPath, syncNavScroll } from './layout.js';
+// Namespace import on purpose: the menu helpers are newer than the rest, and a
+// browser holding an older cached layout.js must not fail the whole module
+// graph over a missing export. They are called through `layout.x?.()`.
+import * as layout from './layout.js';
+
+const { setActiveNav, slugFromPath, syncNavScroll } = layout;
 
 const PAGE_CACHE_MAX = 12; // fetched pages kept in memory (the site has 6)
-const FADE_OUT_MS = 140; // fallback (no View Transitions) fade timings
-const FADE_IN_MS = 260;
+const GHOST_FADE_MS = 320; // old view fading out over the new page
+const ENTER_MS = 1300; // how long the "is-entering" rise-in styles stay on
+const MENU_ENTER_DELAY_MS = 110; // rise-in starts just after the menu lifts
+const GHOST_ENTER_DELAY_MS = 120; // ...and once the old view is mostly gone
 const IMAGE_WAIT_MS = 250; // max time to wait for the next page's hero image
 const PROGRESS_DELAY_MS = 280; // top progress bar shows only past this
 const SCROLL_KEY = 'belidrim_scroll:'; // sessionStorage, for reload restore
@@ -39,6 +50,13 @@ let progressEl = null;
 const reducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+// iOS / iPadOS (every browser there is WebKit). Its edge-swipe Back/Forward
+// gesture already slides the pages itself, so animating again afterwards would
+// play the change twice; those navigations are swapped instantly.
+const IS_IOS =
+  /iP(hone|ad|od)/.test(navigator.userAgent) ||
+  (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 // '/about-us.html' -> '/about-us', '/index.html' -> '/'. The 404 page keeps its
 // extension (GitHub Pages serves it for any unknown path).
@@ -238,13 +256,67 @@ function settleImages(main) {
   ]);
 }
 
+// A frozen copy of what was on screen: the old <main> (plus a copy of the
+// footer, in case it was in view) pinned over the viewport at the scroll
+// offset it had. It sits above the new page and below the navbar.
+function buildGhost(oldMain, top) {
+  const ghost = document.createElement('div');
+  ghost.className = 'page-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  const inner = document.createElement('div');
+  inner.className = 'page-ghost__inner';
+  inner.style.transform = `translate3d(0, ${top}px, 0)`;
+  oldMain.removeAttribute('id');
+  oldMain.removeAttribute('tabindex');
+  oldMain.classList.remove('is-entering');
+  inner.appendChild(oldMain);
+  const footer = document.querySelector('#site-footer');
+  if (footer) {
+    const copy = footer.cloneNode(true);
+    copy.removeAttribute('id');
+    inner.appendChild(copy);
+  }
+  ghost.appendChild(inner);
+  return ghost;
+}
+
+function clearGhosts() {
+  document.querySelectorAll('.page-ghost').forEach(g => g.remove());
+}
+
+async function fadeGhost(ghost) {
+  const anim = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
+    duration: GHOST_FADE_MS,
+    easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    fill: 'forwards',
+  });
+  await anim.finished.catch(() => {});
+  ghost.remove();
+}
+
+// Let the top of the new page rise into place (see "is-entering" in
+// style.css). The class comes off afterwards so nothing lingers.
+function enter(main, delay = 0) {
+  main.style.setProperty('--enter-delay', `${delay}ms`);
+  main.classList.add('is-entering');
+  setTimeout(() => {
+    main.classList.remove('is-entering');
+    main.style.removeProperty('--enter-delay');
+  }, ENTER_MS + delay);
+}
+
 // Replace <main>, sync the head/URL/nav state, position the viewport and
 // re-run the page modules. Synchronous on purpose: everything lands in one
-// frame, so nothing can flash in half-done (View Transitions capture the new
-// state right after this returns).
-function commit(doc, url, { push, entry }) {
+// frame, so nothing can flash in half-done. With `ghost`, the old view is put
+// back on top as a frozen layer in that same frame and returned for fading.
+function commit(doc, url, { push, entry, ghost = false }) {
+  const old = document.querySelector('main');
+  const oldTop = ghost ? old.getBoundingClientRect().top : 0;
   const next = document.adoptNode(doc.querySelector('main'));
-  document.querySelector('main').replaceWith(next);
+  // The old <main> leaves the document before the page modules run, so they
+  // only ever see the new content.
+  old.replaceWith(next);
   syncHead(doc);
   setActiveNav(slugFromPath(url.pathname));
 
@@ -259,6 +331,9 @@ function commit(doc, url, { push, entry }) {
   }
   currentPath = pathKey(url);
 
+  // Build the ghost before scrolling: it copies the footer as it stands.
+  const ghostEl = ghost ? buildGhost(old, oldTop) : null;
+
   // Back/Forward restore where the visitor was; a #hash scrolls to its
   // target; everything else starts at the top.
   if (typeof savedScroll === 'number') jumpTo(savedScroll);
@@ -271,30 +346,13 @@ function commit(doc, url, { push, entry }) {
     console.error('[navigation] page init failed', err);
   }
 
+  if (ghostEl) document.body.appendChild(ghostEl);
+
   // Focus the new content so keyboard / screen-reader users continue from
   // the page, not from the navbar.
   next.setAttribute('tabindex', '-1');
   next.focus({ preventScroll: true });
-  return next;
-}
-
-function fadeOut(el) {
-  return el.animate([{ opacity: 1 }, { opacity: 0 }], {
-    duration: FADE_OUT_MS,
-    easing: 'ease-in',
-    fill: 'forwards',
-  });
-}
-
-async function fadeIn(el) {
-  const anim = el.animate([{ opacity: 0 }, { opacity: 1 }], {
-    duration: FADE_IN_MS,
-    easing: 'ease-out',
-    fill: 'forwards',
-  });
-  await anim.finished.catch(() => {});
-  el.style.opacity = '';
-  anim.cancel();
+  return { next, ghost: ghostEl };
 }
 
 async function navigate(url, { push = true, entry = 0 } = {}) {
@@ -302,13 +360,10 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
   scrollPositions.set(currentId, window.scrollY); // remember for Back
   progressStart();
 
-  const motion = !reducedMotion();
-  const useTransitions =
-    motion && typeof document.startViewTransition === 'function';
-  // Without View Transitions, start fading out right away (perceived speed)
-  // while the fetch runs.
-  const leaving =
-    motion && !useTransitions ? fadeOut(document.querySelector('main')) : null;
+  const viaMenu = !!layout.isMenuOpen?.();
+  const motion = !reducedMotion() && (push || !IS_IOS);
+  // Light up the tapped item right away; the menu stays put while we load.
+  if (viaMenu && push) setActiveNav(slugFromPath(url.pathname));
 
   let doc;
   try {
@@ -324,22 +379,26 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
   }
   if (seq !== navSeq) return; // a newer click took over
   progressEnd();
+  clearGhosts(); // a previous transition still fading: drop it
 
-  if (useTransitions) {
-    const transition = document.startViewTransition(() =>
-      settleImages(commit(doc, url, { push, entry }))
-    );
-    await transition.finished.catch(() => {});
+  if (viaMenu) {
+    // The open menu covers the whole screen: swap the page underneath it,
+    // give the hero image a moment, then lift the menu off the new page.
+    layout.unlockMenuScroll?.();
+    const { next } = commit(doc, url, { push, entry });
+    if (motion) await settleImages(next);
+    if (seq !== navSeq) return;
+    layout.closeMenu?.({ restoreFocus: false });
+    if (motion) enter(next, MENU_ENTER_DELAY_MS);
     return;
   }
 
-  if (leaving) await leaving.finished.catch(() => {});
-  const next = commit(doc, url, { push, entry });
-  if (motion) {
-    next.style.opacity = '0';
-    await settleImages(next);
-    await fadeIn(next);
-  }
+  const { next, ghost } = commit(doc, url, { push, entry, ghost: motion });
+  if (!ghost) return;
+  await settleImages(next); // the ghost still shows the old view meanwhile
+  if (!ghost.isConnected) return; // superseded
+  enter(next, GHOST_ENTER_DELAY_MS);
+  await fadeGhost(ghost);
 }
 
 /* ---------- events ---------- */
@@ -353,6 +412,7 @@ function onClick(e) {
     if (url.hash) return; // in-page anchor: native (smooth) scroll
     // Same page again (e.g. the logo on Home): back to top, no reload.
     e.preventDefault();
+    layout.closeMenu?.();
     window.scrollTo({ top: 0, behavior: reducedMotion() ? 'instant' : 'smooth' });
     return;
   }
@@ -393,6 +453,8 @@ export function initNavigation(onReady) {
   history.replaceState({ id: currentId }, '', clean + search + hash);
   currentPath = clean + search;
   if (revisit) restoreSavedScroll();
+
+  layout.claimMenuClose?.(); // we close the mobile menu, timed with the swap
 
   progressEl = document.createElement('div');
   progressEl.className = 'page-progress';

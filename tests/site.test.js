@@ -156,6 +156,24 @@ test('all pages have translated copy, a single main heading and working internal
   }
 });
 
+test('customers choose the route independently of the company address', () => {
+  for (const [language, copy] of Object.entries(translations)) {
+    for (const [key, value] of Object.entries(copy)) {
+      if (/^(hero|home|services|guide|form|cta)\./.test(key))
+        assert.doesNotMatch(value, /kraljev|краљев/iu, language + ' ' + key);
+    }
+    assert.match(copy['company.address'], /Kraljevo|Краљево/);
+    assert.match(copy['contact.addressLabel'], /sedište|седиште|head office/iu);
+  }
+  for (const name of ['Utovar', 'Istovar']) {
+    const tag = read('kontakt.html').match(
+      new RegExp('<input[^>]*name="' + name + '"[^>]*>'),
+    );
+    assert.ok(tag, name);
+    assert.doesNotMatch(tag[0], /\b(?:readonly|disabled|value="[^"]+")/i);
+  }
+});
+
 test('static SEO includes every public route exactly once, with both brand spellings', () => {
   const sitemap = Array.from(
     read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),
@@ -180,6 +198,17 @@ test('static SEO includes every public route exactly once, with both brand spell
     assert.equal(graph[0].name, 'Beli Drim');
     assert.ok(graph[0].alternateName.includes('Бели Дрим'));
     assert.equal(graph[0].telephone, site.phoneDisplay);
+    assert.equal(graph[0].address.addressLocality, 'Kraljevo');
+    assert.equal(graph[0].areaServed, 'Srbija i region');
+    for (const service of graph.filter(row => row['@type'] === 'Service')) {
+      assert.ok(service.areaServed);
+      assert.doesNotMatch(JSON.stringify(service.areaServed), /kraljev/i);
+    }
+    assert.doesNotMatch(html, /(?:\b(?:iz|od|from) kraljev|(?:из|од) краљев)/iu, file);
+    for (const [, value] of html.matchAll(
+      /(?:<title>|(?:og|twitter):(?:title|image:alt)"\s+content=")([^"<]+)/g,
+    ))
+      assert.doesNotMatch(value, /kraljev|краљев/iu, file);
     titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
   }
   assert.equal(titles.size, sitemap.length);

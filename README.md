@@ -1,6 +1,6 @@
 # Бели Дрим · Beli Drim 2014 DOO
 
-Static, mobile-first site for a family-owned carrier in Kraljevo. Plain HTML, CSS and ES modules run on GitHub Pages at [belidrim.rs](https://belidrim.rs/). Pushing to `main` publishes the site. No application server or client framework is required.
+Static, mobile-first site for a family-owned carrier headquartered in Kraljevo. Customers choose pickup and delivery locations across Serbia and the region. Plain HTML, CSS and ES modules run on GitHub Pages at [belidrim.rs](https://belidrim.rs/). Pushing to `main` publishes the site. No application server or client framework is required.
 
 ## Work locally
 

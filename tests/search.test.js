@@ -18,7 +18,10 @@ test('site search finds the same pages in both Serbian scripts and without accen
     ],
     ['transport-robe#priprema', 'документа', 'checklist'],
     ['kontakt#ponuda', 'cena prevoza', 'понуда'],
-    ['kontakt#contact-info', 'PIB', 'ПИБ', 'телефон', 'phone'],
+    [
+      'kontakt#contact-info',
+      'PIB', 'ПИБ', 'телефон', 'phone', 'Kraljevo', 'Краљево', 'sedište',
+    ],
     ['zaposlenje', 'vozac', 'vozač', 'возач', 'driver'],
     ['kalkulator-tereta#cargo', 'palete', 'палете', 'LDM', 'kg', 'kubikaža'],
     ['kalkulator-troskova#na-putu', 'granica', 'putarine', 'AMSS'],

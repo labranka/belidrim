@@ -1,4 +1,4 @@
-// Build static SEO into each page <head>: locality-rich titles + descriptions,
+// Build static SEO into each page <head>: service titles + descriptions,
 // a static JSON-LD @graph (LocalBusiness + WebSite + BreadcrumbList) so the
 // LocalBusiness signal is crawlable on the first non-rendering pass, and a few
 // completeness meta tags. Re-run after editing page meta:  npm run seo
@@ -10,21 +10,22 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = site.siteUrl;
-const OG_IMG = `${ORIGIN}/src/img/og-default.jpg?v=4`;
-const OG_ALT = 'Beli Drim, transport robe iz Kraljeva';
+const OG_IMG = `${ORIGIN}/src/img/og-default.jpg?v=5`;
+const OG_ALT =
+  'Kamion firme Beli Drim na putu, transport robe u Srbiji i regionu';
 
-// ---- Per-page title / description / OG title (locality + keywords) ----------
+// ---- Per-page title / description / OG title (services + brand)   ----------
 const PAGES = {
   'index.html': {
-    title: 'Prevoz robe u Srbiji i regionu | Beli Drim Kraljevo',
-    desc: 'Beli Drim iz Kraljeva obavlja domaći i međunarodni drumski transport robe od 2014. Izračunajte prostor za teret i zatražite ponudu za prevoz.',
-    ogTitle: 'Beli Drim | Transport robe Kraljevo, Srbija i region',
+    title: 'Prevoz robe u Srbiji i regionu | Beli Drim',
+    desc: 'Beli Drim preuzima i isporučuje robu širom Srbije i regiona. Izračunajte prostor za teret i zatražite ponudu za svoju relaciju.',
+    ogTitle: 'Beli Drim | Prevoz robe u Srbiji i regionu',
     crumb: null,
   },
   'transport-robe.html': {
-    title: 'Domaći i međunarodni transport robe | Beli Drim Kraljevo',
-    desc: 'Kamionski prevoz robe u Srbiji i regionu. Saznajte od čega zavisi cena transporta, kako da izmerite palete i koje podatke da pošaljete za ponudu.',
-    ogTitle: 'Drumski transport robe iz Kraljeva | Beli Drim',
+    title: 'Domaći i međunarodni transport robe | Beli Drim',
+    desc: 'Kamionski prevoz robe u Srbiji i regionu sa utovarom na adresi koju navedete. Saznajte od čega zavisi cena i kako da pripremite upit za prevoz.',
+    ogTitle: 'Drumski transport robe u Srbiji i regionu | Beli Drim',
     crumb: { name: 'Transport robe', path: '/transport-robe' },
   },
   'kalkulator-tereta.html': {
@@ -53,32 +54,34 @@ const PAGES = {
     crumb: { name: 'Konvertor valuta', path: '/konvertor-valuta' },
   },
   'about-us.html': {
-    title: 'O nama | Porodična transportna firma iz Kraljeva | Beli Drim',
-    desc: 'Beli Drim je porodična transportna firma iz Kraljeva, osnovana 2014. Sopstveni vozni park i iskusni vozači za domaći i međunarodni transport robe.',
-    ogTitle: 'O nama | Beli Drim, transport iz Kraljeva',
+    title: 'O nama | Porodična transportna firma Beli Drim',
+    desc: 'Beli Drim je porodična firma sa sedištem u Kraljevu. Od 2014. godine sopstvenim vozilima prevozimo robu širom Srbije i regiona.',
+    ogTitle: 'O nama | Beli Drim',
     crumb: { name: 'O nama', path: '/about-us' },
   },
   'gallery.html': {
     title: 'Galerija voznog parka | Kamioni za transport robe | Beli Drim',
-    desc: 'Galerija voznog parka Beli Drim iz Kraljeva, kamioni i šleperi za domaći i međunarodni transport robe u Srbiji i regionu.',
-    ogTitle: 'Galerija voznog parka Kraljevo | Beli Drim',
+    desc: 'Pogledajte kamione, prikolice i dostavna vozila firme Beli Drim za domaći i međunarodni prevoz robe.',
+    ogTitle: 'Vozni park | Beli Drim',
     crumb: { name: 'Galerija', path: '/gallery' },
   },
   'zaposlenje.html': {
     title: 'Posao za vozače C/CE | Zaposlenje u transportu | Beli Drim',
-    desc: 'Tražimo pouzdane vozače C/CE kategorije u Kraljevu. Pridružite se timu Beli Drim i prijavite se na otvorene pozicije u transportu robe.',
-    ogTitle: 'Zaposlenje za vozače Kraljevo | Beli Drim',
+    desc: 'Beli Drim traži vozače C i CE kategorije za domaći i međunarodni prevoz robe. Pogledajte otvorene pozicije i prijavite se.',
+    ogTitle: 'Posao za vozače C i CE kategorije | Beli Drim',
     crumb: { name: 'Zaposlenje', path: '/zaposlenje' },
   },
   'kontakt.html': {
-    title: 'Kontakt | Transport robe Kraljevo | Beli Drim',
-    desc: 'Kontaktirajte Beli Drim, IV Crnogorska 30g, 36000 Kraljevo. Telefon, email i mapa. Zatražite ponudu za transport robe u Srbiji i regionu.',
-    ogTitle: 'Kontakt | Beli Drim Kraljevo',
+    title: 'Kontakt i ponuda za prevoz robe | Beli Drim',
+    desc: 'Zatražite ponudu za prevoz robe u Srbiji i regionu. Pogledajte telefon, adresu e-pošte i mapu sedišta firme Beli Drim u Kraljevu.',
+    ogTitle: 'Kontakt i ponuda za prevoz | Beli Drim',
     crumb: { name: 'Kontakt', path: '/kontakt' },
   },
 };
 
 // ---- Static JSON-LD @graph --------------------------------------------------
+// Kraljevo is the head office. Customers specify both ends of each route.
+const serviceArea = 'Srbija i region';
 const localBusiness = {
   '@type': 'LocalBusiness',
   '@id': `${ORIGIN}/#localbusiness`,
@@ -101,14 +104,7 @@ const localBusiness = {
     addressCountry: 'RS',
   },
   hasMap: 'https://www.google.com/maps?q=IV+Crnogorska+30g,+Kraljevo,+Srbija',
-  areaServed: [
-    { '@type': 'City', name: 'Kraljevo' },
-    { '@type': 'City', name: 'Kragujevac' },
-    { '@type': 'City', name: 'Čačak' },
-    { '@type': 'City', name: 'Vrnjačka Banja' },
-    { '@type': 'AdministrativeArea', name: 'Raški okrug' },
-    { '@type': 'Country', name: 'Serbia' },
-  ],
+  areaServed: serviceArea,
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
@@ -119,7 +115,6 @@ const localBusiness = {
     '@type': 'ContactPoint',
     telephone: site.phoneHref,
     contactType: 'customer service',
-    areaServed: 'RS',
     availableLanguage: ['Serbian', 'English'],
   },
 };
@@ -146,6 +141,8 @@ function jsonLd(crumb) {
         '@id': `${ORIGIN}/transport-robe#${id}`,
         name,
         serviceType: 'Drumski prevoz robe',
+        areaServed:
+          id === 'srbija' ? { '@type': 'Country', name: 'Srbija' } : serviceArea,
         provider: { '@id': localBusiness['@id'] },
         url: `${ORIGIN}/transport-robe#${id}`,
       });
@@ -237,6 +234,7 @@ for (const [page, cfg] of Object.entries(PAGES)) {
     `    <meta name="twitter:image:alt" content="${OG_ALT}" />`,
     'twitter:image:alt',
   );
+  html = setMeta(html, 'name', 'twitter:image:alt', OG_ALT);
 
   // Completeness meta (insert once, next to existing tags)
   html = insertAfter(

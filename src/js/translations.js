@@ -25,7 +25,7 @@ export const translations = {
     'notFound.back': 'Nazad na početnu',
 
     'hero.subtitle':
-      'Beli Drim je porodična firma iz Kraljeva. Od 2014. svojim vozilima prevozimo robu širom Srbije i regiona.',
+      'Preuzimamo i isporučujemo robu širom Srbije i regiona. Mesta utovara i istovara birate vi.',
     'hero.ctaPrimary': 'Zatražite ponudu',
     'hero.eyebrow': 'Domaći i međunarodni transport',
     'hero.title': 'Prevoz robe',
@@ -36,10 +36,10 @@ export const translations = {
     'stats.trucks': 'vozila u floti',
     'stats.countries': 'zemalja regiona',
 
-    'home.aboutEyebrow': 'Beli Drim iz Kraljeva',
+    'home.aboutEyebrow': 'Beli Drim',
     'home.aboutTitle': 'Porodična firma od 2014.',
     'home.aboutText':
-      'Za volanom su naši vozači, a na telefonu tim iz Kraljeva. Sa nama dogovarate gde preuzimamo robu, koji kamion odgovara teretu i kada vas očekuju na istovaru.',
+      'Za svaku pošiljku biramo odgovarajuće vozilo iz našeg voznog parka. Termine utovara i istovara dogovaramo direktno sa vama.',
     'home.aboutLink': 'Pročitajte našu priču',
     'home.fleetAlt': 'Kamioni na parkingu firme Beli Drim',
 
@@ -47,7 +47,7 @@ export const translations = {
     'services.title': 'Kuda šaljete robu?',
     'services.card1.title': 'Prevoz robe u Srbiji',
     'services.card1.text':
-      'Od Kraljeva do drugih gradova Srbije, planiramo preuzimanje i isporuku prema terminima vašeg magacina.',
+      'Robu preuzimamo u bilo kom mestu u Srbiji. Termine utovara i isporuke usklađujemo sa radnim vremenom vaših magacina.',
     'services.card2.title': 'Međunarodni transport',
     'services.card2.text':
       'Za prevoz preko granice pošaljite mesta utovara i istovara sa poštanskim brojevima i željeni rok isporuke.',
@@ -56,13 +56,13 @@ export const translations = {
       'Pogledajte kamione i prikolice kojima prevozimo robu u Srbiji i regionu.',
     'services.guide': 'Vodič za pripremu pošiljke',
 
-    'guide.title': 'Drumski transport robe iz Kraljeva',
+    'guide.title': 'Drumski transport robe u Srbiji i regionu',
     'guide.intro':
-      'Prevozimo robu u Srbiji i regionu sopstvenim kamionima. Za konkretnu ponudu potrebni su nam podaci o relaciji, terminu i teretu.',
+      'Robu preuzimamo na adresi koju navedete. Za ponudu nam pošaljite mesta utovara i istovara, željeni termin i podatke o teretu.',
     'guide.domestic':
       'Za prevoz između dva magacina navedite adrese, radno vreme i kontakt na oba mesta. Ako je prilaz uzak ili na istovaru nema rampe, napišite to u upitu da bismo proverili koje vozilo može da priđe.',
     'guide.domestic2':
-      'Na primer, za pošiljku iz Kraljeva za Beograd korisnije je da navedete četiri palete visine 150 cm i ukupne mase 1.200 kg nego samo broj paketa.',
+      'U upitu, na primer, možete navesti da šaljete četiri palete dimenzija 120 × 80 × 150 cm, ukupne mase 1.200 kg zajedno sa robom i ambalažom.',
     'guide.abroad':
       'Uz mesta utovara i istovara unesite i države. Navedite da li je roba spremna za polazak i da li već imate dogovor sa špediterom. Ako znate gde se roba carini, dodajte i taj podatak.',
     'guide.abroad2':
@@ -89,9 +89,9 @@ export const translations = {
     'cta.button': 'Zatražite ponudu',
 
     'about.eyebrow': 'O nama',
-    'about.title': 'Beli Drim iz Kraljeva',
+    'about.title': 'Beli Drim',
     'about.p1':
-      'Beli Drim je porodična transportna firma iz Kraljeva. Od 2014. godine prevozimo robu u Srbiji i na međunarodnim relacijama.',
+      'Beli Drim je porodična transportna firma sa sedištem u Kraljevu. Od 2014. godine preuzimamo i isporučujemo robu širom Srbije i regiona.',
     'about.p2':
       'Naš vozni park čini najmanje deset vozila. Pre polaska proveravamo dimenzije i masu tereta, pristup magacinu i termine utovara i istovara. Tako biramo vozilo za svaku pošiljku.',
     'about.p3':
@@ -106,7 +106,7 @@ export const translations = {
     'about.value3.text': 'Savremena i redovno održavana vozila.',
     'about.value4.title': 'Direktan kontakt',
     'about.value4.text':
-      'O relaciji i uslovima razgovarate sa našim timom iz Kraljeva.',
+      'O relaciji i uslovima prevoza razgovarate direktno sa našim timom.',
 
     'gallery.eyebrow': 'Galerija',
     'gallery.title': 'Naš vozni park',
@@ -135,7 +135,7 @@ export const translations = {
     'careers.intro':
       'Imate iskustva u prevozu robe? Upoznajte naše otvorene pozicije.',
     'careers.seoText':
-      'Tražimo vozače C i CE kategorije za domaći i međunarodni transport. Nudimo redovna primanja i rad u porodičnoj firmi iz Kraljeva.',
+      'Tražimo vozače C i CE kategorije za domaći i međunarodni transport. Nudimo redovna primanja i rad u porodičnoj firmi.',
     'careers.openTitle': 'Otvorene pozicije',
     'careers.role1': 'Vozač kamiona (kategorije C/CE)',
     'careers.role2': 'Vozač u domaćem transportu',
@@ -147,14 +147,14 @@ export const translations = {
     'contact.eyebrow': 'Kontakt',
     'contact.title': 'Kontakt i ponuda za prevoz',
     'contact.intro':
-      'Pozovite nas ili pošaljite upit za domaći ili međunarodni transport robe.',
+      'Za ponudu nam pošaljite mesta utovara i istovara, željeni datum i podatke o robi.',
     'contact.phoneLabel': 'Telefon',
     'contact.emailLabel': 'E-pošta',
-    'contact.addressLabel': 'Adresa',
+    'contact.addressLabel': 'Sedište firme',
     'contact.hoursLabel': 'Radno vreme',
     'contact.hoursValue': 'Radnim danima od 8 do 16 časova',
     'contact.formTitle': 'Pošaljite upit',
-    'contact.map': 'Mapa lokacije firme Beli Drim',
+    'contact.map': 'Mapa sedišta firme Beli Drim',
 
     'form.name': 'Ime i prezime',
     'form.email': 'Adresa e-pošte',
@@ -501,7 +501,7 @@ export const translations = {
     'notFound.back': 'Back to home',
 
     'hero.subtitle':
-      'Beli Drim is a family business based in Kraljevo. We’ve been moving goods across Serbia and the region with our own fleet since 2014.',
+      'We pick up and deliver freight across Serbia and the region. You choose both locations.',
     'hero.ctaPrimary': 'Request a quote',
     'hero.eyebrow': 'Domestic and international transport',
     'hero.title': 'Freight transport',
@@ -512,10 +512,10 @@ export const translations = {
     'stats.trucks': 'vehicles in our fleet',
     'stats.countries': 'countries served',
 
-    'home.aboutEyebrow': 'Beli Drim, Kraljevo',
+    'home.aboutEyebrow': 'Beli Drim',
     'home.aboutTitle': 'Family-owned since 2014',
     'home.aboutText':
-      'Our drivers are on the road and our team in Kraljevo is on the phone. We work with you to select the right vehicle and agree on pickup and delivery times.',
+      'We match each shipment to a vehicle in our fleet and agree on pickup and delivery times directly with you.',
     'home.aboutLink': 'Read our story',
     'home.fleetAlt': 'Beli Drim trucks parked in the fleet yard',
 
@@ -523,7 +523,7 @@ export const translations = {
     'services.title': 'Where is your freight going?',
     'services.card1.title': 'Freight in Serbia',
     'services.card1.text':
-      'From Kraljevo to towns across Serbia, we plan pickups and deliveries around your warehouse schedule.',
+      'We can collect your goods anywhere in Serbia and schedule pickup and delivery around your warehouse hours.',
     'services.card2.title': 'International transport',
     'services.card2.text':
       'For cross-border shipments, send us the pickup and delivery towns, postal codes and your preferred delivery date.',
@@ -532,13 +532,13 @@ export const translations = {
       'See the trucks and trailers we use to transport goods across Serbia and the region.',
     'services.guide': 'Shipping guide',
 
-    'guide.title': 'Road freight from Kraljevo',
+    'guide.title': 'Road freight across Serbia and the region',
     'guide.intro':
-      'We operate our own trucks in Serbia and the region. For a tailored quote, tell us the route, dates and cargo details.',
+      'We collect your goods at the address you specify. For a quote, tell us the pickup and delivery locations, preferred dates and cargo details.',
     'guide.domestic':
       'For deliveries between warehouses, include the addresses, opening hours and a contact at each end. Mention narrow access roads or the absence of a loading dock so we can check vehicle access.',
     'guide.domestic2':
-      'For instance, on a shipment from Kraljevo to Belgrade, saying you have four pallets measuring 150 cm in height and weighing 1,200 kg in total tells us more than a package count alone.',
+      'For example, you could specify four pallets measuring 120 × 80 × 150 cm each, weighing 1,200 kg in total including goods and packaging.',
     'guide.abroad':
       'Include both countries as well as pickup and delivery towns. Tell us when the goods are ready and whether a freight forwarder is already involved. Include the customs location if known.',
     'guide.abroad2':
@@ -565,9 +565,9 @@ export const translations = {
     'cta.button': 'Request a quote',
 
     'about.eyebrow': 'About us',
-    'about.title': 'Beli Drim of Kraljevo',
+    'about.title': 'Beli Drim',
     'about.p1':
-      'Beli Drim is a family-owned trucking company in Kraljevo. We have been transporting goods in Serbia and across borders since 2014.',
+      'Beli Drim is a family-owned transport company headquartered in Kraljevo. We have been collecting and delivering freight across Serbia and the region since 2014.',
     'about.p2':
       'Our fleet has at least ten vehicles. To choose a vehicle, we check the dimensions and weight of the cargo, warehouse access and loading and unloading times.',
     'about.p3':
@@ -582,7 +582,7 @@ export const translations = {
     'about.value3.text': 'Modern, regularly maintained vehicles.',
     'about.value4.title': 'Direct contact',
     'about.value4.text':
-      'Discuss your route and requirements directly with our team in Kraljevo.',
+      'Discuss your route and requirements directly with our team.',
 
     'gallery.eyebrow': 'Gallery',
     'gallery.title': 'Our fleet',
@@ -611,7 +611,7 @@ export const translations = {
     'careers.intro':
       'Have experience in freight transport? Explore our open positions.',
     'careers.seoText':
-      'Our family business in Kraljevo is hiring drivers with category C and CE licences for domestic and international routes. We offer regular pay.',
+      'Our family business is hiring drivers with category C and CE licences for domestic and international routes. We offer regular pay.',
     'careers.openTitle': 'Open positions',
     'careers.role1': 'Truck driver (category C/CE)',
     'careers.role2': 'Domestic transport driver',
@@ -623,14 +623,14 @@ export const translations = {
     'contact.eyebrow': 'Contact',
     'contact.title': 'Contact and freight quotes',
     'contact.intro':
-      'Call or send us a request for domestic or international freight.',
+      'For a quote, send us the pickup and delivery locations, preferred date and cargo details.',
     'contact.phoneLabel': 'Phone',
     'contact.emailLabel': 'Email',
-    'contact.addressLabel': 'Address',
+    'contact.addressLabel': 'Head office',
     'contact.hoursLabel': 'Working hours',
     'contact.hoursValue': 'Monday to Friday, 8 am to 4 pm',
     'contact.formTitle': 'Send an enquiry',
-    'contact.map': 'Beli Drim location map',
+    'contact.map': 'Map of the Beli Drim head office',
 
     'form.name': 'Full name',
     'form.email': 'Email address',

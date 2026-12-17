@@ -44,7 +44,7 @@ const pages = [
     'transport-robe',
     'guide.title',
     'nav.transport',
-    'prevoz robe kamionski kraljevo drumski transport srbija region logistika freight serbia',
+    'prevoz robe kamionski drumski transport srbija region logistika freight serbia utovar istovar preuzimanje dostava pickup delivery',
     'prevoz robe|transport robe|transport|prevoz',
   ],
   [
@@ -58,13 +58,13 @@ const pages = [
     'kontakt#contact-info',
     'nav.contact',
     'find.business',
-    'broj telefona telefon adresa mail email radno vreme pib mb lokacija poslovni podaci phone address',
+    'broj telefona telefon adresa mail email radno vreme pib mb lokacija poslovni podaci phone address sediste firme kraljevo head office',
   ],
   [
     'transport-robe#srbija',
     'services.card1.title',
     'tools.guide',
-    'domaci transport prevoz robe kraljevo srbija srbiji domestic serbia',
+    'domaci transport prevoz robe srbija srbiji domestic serbia',
   ],
   [
     'transport-robe#region',
@@ -106,7 +106,7 @@ const pages = [
     '/',
     'nav.home',
     'home.aboutEyebrow',
-    'beli drim belidrim transport prevoz robe kraljevo 2014 pocetna home',
+    'beli drim belidrim transport prevoz robe 2014 pocetna home',
     'beli drim|belidrim',
   ],
 ];

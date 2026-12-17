@@ -14,7 +14,7 @@ const overlay = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/sv
   <rect width="1200" height="630" fill="url(#shade)"/>
   <rect x="64" y="350" width="65" height="5" fill="#ffb237"/>
   <text x="64" y="415" font-family="Arial, sans-serif" font-size="38" fill="white">Транспорт робе</text>
-  <text x="64" y="468" font-family="Arial, sans-serif" font-size="30" fill="#ffb237">Краљево, Србија</text>
+  <text x="64" y="468" font-family="Arial, sans-serif" font-size="30" fill="#ffb237">Србија и регион</text>
 </svg>`;
 await sharp('src/img/transport.jpg')
   .resize(1200, 630, { position: 'centre' })

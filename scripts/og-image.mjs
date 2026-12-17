@@ -1,37 +1,23 @@
-// Generates src/img/og-default.jpg — a branded 1200x630 (1.91:1) social share
-// card used by og:image / twitter:image on every page.  npm run og
+// Social preview uses the same Cyrillic wordmark and road image as the site.
 import sharp from 'sharp';
-import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { readFileSync } from 'node:fs';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const W = 1200;
-const H = 630;
-
-const svg = `
-<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#0d2440" stop-opacity="0.30"/>
-      <stop offset="50%" stop-color="#0d2440" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#0d2440" stop-opacity="0.92"/>
-    </linearGradient>
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#g)"/>
-  <g font-family="Helvetica, Arial, sans-serif">
-    <text x="80" y="430" font-size="110" font-weight="bold" fill="#ffffff" letter-spacing="3">BELI DRIM</text>
-    <text x="84" y="500" font-size="42" font-weight="bold" fill="#f4a51c">Transport robe · Kraljevo, Srbija</text>
-    <text x="84" y="552" font-size="30" fill="#e6edf6">belidrim.rs</text>
-  </g>
+const logo = readFileSync('src/img/logoBD.svg', 'utf8')
+  .replace(/fill="#[a-f0-9]+"/g, 'fill="#ffffff"');
+const whiteLogo = await sharp(Buffer.from(logo), { density: 180 })
+  .resize(392).png().toBuffer();
+const overlay = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+  <linearGradient id="shade">
+    <stop stop-color="#06182d" stop-opacity=".96"/>
+    <stop offset=".6" stop-color="#06182d" stop-opacity=".05"/>
+  </linearGradient>
+  <rect width="1200" height="630" fill="url(#shade)"/>
+  <rect x="64" y="350" width="65" height="5" fill="#ffb237"/>
+  <text x="64" y="415" font-family="Arial, sans-serif" font-size="38" fill="white">Транспорт робе</text>
+  <text x="64" y="468" font-family="Arial, sans-serif" font-size="30" fill="#ffb237">Краљево, Србија</text>
 </svg>`;
-
-const base = await sharp(join(root, 'src/img/truck2.jpg'))
-  .resize(W, H, { fit: 'cover', position: 'centre' })
-  .toBuffer();
-
-await sharp(base)
-  .composite([{ input: Buffer.from(svg), top: 0, left: 0 }])
-  .jpeg({ quality: 82, mozjpeg: true })
-  .toFile(join(root, 'src/img/og-default.jpg'));
-
-console.log('Wrote src/img/og-default.jpg (1200x630)');
+await sharp('src/img/transport.jpg')
+  .resize(1200, 630, { position: 'centre' })
+  .composite([{ input: Buffer.from(overlay) }, { input: whiteLogo, left: 56, top: 103 }])
+  .jpeg({ quality: 85, mozjpeg: true })
+  .toFile('src/img/og-default.jpg');

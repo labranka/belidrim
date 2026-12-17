@@ -6,22 +6,31 @@ import { site } from './site.config.js';
 // `href` is what we link to; `match` is the page slug used to flag the active
 // link (compared against the normalised current path). Home links to `/`.
 const NAV_ITEMS = [
-  { href: '/', match: 'index', key: 'nav.home', id: 'home' },
-  { href: 'about-us', match: 'about-us', key: 'nav.about', id: 'about' },
-  { href: 'gallery', match: 'gallery', key: 'nav.gallery', id: 'gallery' },
-  { href: 'zaposlenje', match: 'zaposlenje', key: 'nav.careers', id: 'careers' },
-  { href: 'kontakt', match: 'kontakt', key: 'nav.contact', id: 'contact' },
+  { href: '/', match: 'index', key: 'nav.home' },
+  { href: 'transport-robe', key: 'nav.transport' },
+  { href: 'about-us', key: 'nav.about' },
+  { href: 'gallery', key: 'nav.gallery' },
+  { href: 'kalkulator-tereta', key: 'nav.tools' },
+  { href: 'zaposlenje', key: 'nav.careers' },
 ];
 
-const LOGO_SRC = 'src/img/logoBD.svg';
+function matches(item, slug) {
+  return (
+    (item.match || item.href) === slug ||
+    (item.key === 'nav.tools' &&
+      ['konvertor-valuta', 'kalkulator-troskova', 'etikete-za-palete'].includes(
+        slug,
+      ))
+  );
+}
+
+const LOGO_SRC = 'src/img/logoBD.svg?v=4';
 
 const ICONS = {
   phone:
     '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.4.57 3.5a1 1 0 0 1-.25 1l-2.22 2.3Z"/></svg>',
-  mail:
-    '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 7L4.5 6.3 4 6v.7l8 5 8-5V6l-.5-.3L12 11Z"/></svg>',
-  pin:
-    '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11a2.5 2.5 0 0 0 0-4.5Z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 7L4.5 6.3 4 6v.7l8 5 8-5V6l-.5-.3L12 11Z"/></svg>',
+  pin: '<svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11a2.5 2.5 0 0 0 0-4.5Z"/></svg>',
   facebook:
     '<svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.2c-1.2 0-1.6.75-1.6 1.5V12h2.7l-.43 2.9h-2.3v7A10 10 0 0 0 22 12Z"/></svg>',
   instagram:
@@ -31,7 +40,10 @@ const ICONS = {
 // Normalise a path to a page slug: strip any .html so /about-us and
 // /about-us.html both match, and treat the root '/' as 'index'.
 export function slugFromPath(pathname) {
-  const file = pathname.split('/').pop().replace(/\.html$/, '');
+  const file = pathname
+    .split('/')
+    .pop()
+    .replace(/\.html$/, '');
   return file && file.length ? file : 'index';
 }
 
@@ -43,9 +55,9 @@ function currentFile() {
 // after a soft navigation, when the navbar stays in the DOM but the page
 // underneath it changed.
 export function setActiveNav(active) {
-  document.querySelectorAll('.navbar__link').forEach((link) => {
-    const item = NAV_ITEMS.find((i) => i.href === link.getAttribute('href'));
-    const isActive = !!item && item.match === active;
+  document.querySelectorAll('.navbar__link, .navbar__cta').forEach(link => {
+    const item = NAV_ITEMS.find(i => i.href === link.getAttribute('href'));
+    const isActive = item ? matches(item, active) : active === 'kontakt';
     link.classList.toggle('is-active', isActive);
     if (isActive) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -59,40 +71,61 @@ export function setActiveNav(active) {
 // (identical for SR, translated for EN).
 export function headerMarkup(active) {
   const links = NAV_ITEMS.map(
-    (item) =>
+    item =>
       `<li class="navbar__item">
         <a href="${item.href}" class="navbar__link${
-        item.match === active ? ' is-active' : ''
-      }" data-i18n="${item.key}"${
-        item.match === active ? ' aria-current="page"' : ''
-      }></a>
-      </li>`
+          matches(item, active) ? ' is-active' : ''
+        }" data-i18n="${item.key}"${
+          matches(item, active) ? ' aria-current="page"' : ''
+        }></a>
+      </li>`,
   ).join('');
 
   return `
   <a href="#main" class="skip-link" data-i18n="a11y.skip">Pređi na sadržaj</a>
   <nav class="navbar" aria-label="Beli Drim">
     <div class="navbar__container">
-      <a href="/" class="navbar__logo" aria-label="${site.companyName}">
-        <img src="${LOGO_SRC}" alt="" width="120" height="40" />
+      <a href="/" class="navbar__logo" aria-label="Бели Дрим" lang="sr-Cyrl">
+        <img src="${LOGO_SRC}" alt="Бели Дрим" width="895" height="468" />
       </a>
 
-      <button class="navbar__toggle" id="mobile-menu" aria-label="Meni" aria-expanded="false" aria-controls="primary-menu">
+      <div class="lang-switch" role="group" data-i18n-aria="lang.toggleLabel" aria-label="Izaberite pismo ili jezik">
+        <button type="button" lang="sr-Latn" data-lang-option="sr" aria-label="Latinica" aria-pressed="true">LAT</button>
+        <button type="button" lang="sr-Cyrl" data-lang-option="sr-Cyrl" aria-label="Ћирилица" aria-pressed="false">ЋИР</button>
+        <button type="button" lang="en" data-lang-option="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="navbar__find" type="button" aria-controls="finder" aria-haspopup="dialog" data-i18n-aria="find.label" aria-label="Pretraži sajt" data-i18n-title="find.label" title="Pretraži sajt" disabled>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      </button>
+      <button data-i18n-aria="nav.menu" class="navbar__toggle" id="mobile-menu" aria-label="Meni" aria-expanded="false" aria-controls="primary-menu">
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
       </button>
 
       <div class="navbar__menu" id="primary-menu" tabindex="-1">
         <ul class="navbar__nav">${links}</ul>
         <div class="navbar__actions">
-          <div class="lang-switch" role="group" data-i18n-aria="lang.toggleLabel">
-            <button type="button" class="lang-switch__btn" data-lang-option="sr">SR</button>
-            <button type="button" class="lang-switch__btn" data-lang-option="en">EN</button>
-          </div>
-          <a href="kontakt" class="btn btn--accent navbar__cta" data-i18n="nav.cta"></a>
+          <a href="kontakt" class="btn btn--accent navbar__cta${active === 'kontakt' ? ' is-active' : ''}"${active === 'kontakt' ? ' aria-current="page"' : ''}>
+            <span data-i18n="nav.contact"></span>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
         </div>
       </div>
     </div>
-  </nav>`;
+  </nav>
+  <dialog class="finder" id="finder" aria-labelledby="finder-title">
+    <div class="finder__head">
+      <label id="finder-title" for="find-input" data-i18n="find.label"></label>
+      <button type="button" class="finder__close" data-i18n-aria="find.close" aria-label="Zatvori pretragu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="finder__input">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input id="find-input" type="search" maxlength="80" enterkeyhint="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.example" placeholder="Pretraži sajt" />
+    </div>
+    <p class="finder__status" role="status" aria-atomic="true"></p>
+    <div class="finder__list"></div>
+  </dialog>`;
 }
 
 function renderHeader() {
@@ -116,18 +149,24 @@ function renderCredit() {
 // HTML, so crawlers that don't run JS still see them. `year` is passed in so the
 // function stays pure (no Date) and reusable from the Node build.
 export function footerMarkup(year) {
-  const quickLinks = NAV_ITEMS.map(
-    (item) => `<li><a href="${item.href}" data-i18n="${item.key}"></a></li>`
-  ).join('');
+  const quickLinks = [
+    ...NAV_ITEMS,
+    { href: 'kalkulator-troskova', key: 'tools.trip' },
+    { href: 'konvertor-valuta', key: 'tools.currency' },
+    { href: 'etikete-za-palete', key: 'labels.title' },
+    { href: 'kontakt', key: 'nav.contact' },
+  ]
+    .map(item => `<li><a href="${item.href}" data-i18n="${item.key}"></a></li>`)
+    .join('');
 
   const socials = [];
   if (site.social.facebook)
     socials.push(
-      `<a href="${site.social.facebook}" class="footer__social" aria-label="Facebook" target="_blank" rel="noopener">${ICONS.facebook}</a>`
+      `<a href="${site.social.facebook}" class="footer__social" aria-label="Facebook" target="_blank" rel="noopener">${ICONS.facebook}</a>`,
     );
   if (site.social.instagram)
     socials.push(
-      `<a href="${site.social.instagram}" class="footer__social" aria-label="Instagram" target="_blank" rel="noopener">${ICONS.instagram}</a>`
+      `<a href="${site.social.instagram}" class="footer__social" aria-label="Instagram" target="_blank" rel="noopener">${ICONS.instagram}</a>`,
     );
   const socialBlock = socials.length
     ? `<div class="footer__col">
@@ -137,11 +176,11 @@ export function footerMarkup(year) {
     : '';
 
   return `
-  <footer class="footer">
+  <div class="footer">
     <div class="footer__container">
       <div class="footer__col footer__brand">
-        <a href="/" class="footer__logo-link" aria-label="${site.companyName}">
-          <img src="${LOGO_SRC}" alt="" class="footer__logo" width="140" height="46" />
+        <a href="/" class="footer__logo-link" aria-label="Бели Дрим" lang="sr-Cyrl">
+          <img src="${LOGO_SRC}" alt="Бели Дрим" class="footer__logo" width="895" height="468" />
         </a>
         <p class="footer__tagline" data-i18n="footer.tagline"></p>
       </div>
@@ -156,29 +195,28 @@ export function footerMarkup(year) {
         <ul class="footer__contact">
           <li>${ICONS.phone}<a href="tel:${site.phoneHref}">${site.phoneDisplay}</a></li>
           <li>${ICONS.mail}<a href="mailto:${site.email}">${site.email}</a></li>
-          <li>${ICONS.pin}<span>${site.address}</span></li>
+          <li>${ICONS.pin}<span data-i18n="company.address">${site.address}</span></li>
         </ul>
       </div>
 
       <div class="footer__col">
         <h3 class="footer__heading" data-i18n="footer.legalTitle"></h3>
         <p class="footer__legal">
-          ${site.companyLegal}<br />
-          PIB: ${site.pib}<br />
-          MB: ${site.mb}
+          <span data-i18n="company.legal">${site.companyLegal}</span><br />
+          <span data-i18n="company.tax"></span> ${site.pib}<br />
+          <span data-i18n="company.id"></span> ${site.mb}
         </p>
       </div>
-
-      ${socialBlock}
+${socialBlock}
     </div>
 
     <div class="footer__bottom">
-      <p>© ${year} ${site.companyLegal}. <span data-i18n="footer.rights"></span></p>
+      <p>© <span data-year>${year}</span> <span data-i18n="company.legal">${site.companyLegal}</span>. <span data-i18n="footer.rights"></span></p>
       <p class="footer__credit">
         <span data-i18n="footer.madeBy"></span> ${renderCredit()}
       </p>
     </div>
-  </footer>`;
+  </div>`;
 }
 
 function renderFooter() {
@@ -239,22 +277,23 @@ function initMobileMenu() {
       // Tab into the links from here.
       menu.focus({ preventScroll: true });
     } else {
-      if (restoreFocus && lastFocused) lastFocused.focus({ preventScroll: true });
+      if (restoreFocus && lastFocused)
+        lastFocused.focus({ preventScroll: true });
       lastFocused = null;
     }
   };
 
   menuControls = {
     isOpen: () => menu.classList.contains('is-open'),
-    close: (restoreFocus) => setOpen(false, restoreFocus),
+    close: restoreFocus => setOpen(false, restoreFocus),
   };
 
   toggle.addEventListener('click', () =>
-    setOpen(!menu.classList.contains('is-open'))
+    setOpen(!menu.classList.contains('is-open')),
   );
 
   // Open menu behaves as a modal: Escape closes it, Tab is trapped inside.
-  menu.addEventListener('keydown', (e) => {
+  menu.addEventListener('keydown', e => {
     if (!menu.classList.contains('is-open')) return;
     if (e.key === 'Escape') {
       setOpen(false);
@@ -276,13 +315,13 @@ function initMobileMenu() {
 
   // Close the menu after navigating (unless navigation.js times that itself)
   // or resizing to desktop.
-  menu.querySelectorAll('a[href]').forEach((l) =>
+  menu.querySelectorAll('a[href]').forEach(l =>
     l.addEventListener('click', () => {
       if (!navigationClosesMenu) setOpen(false);
-    })
+    }),
   );
   window.addEventListener('resize', () => {
-    if (window.innerWidth >= 900) setOpen(false);
+    if (window.innerWidth >= 1100) setOpen(false);
   });
 }
 
@@ -303,55 +342,6 @@ export function syncNavScroll() {
   if (navScrollUpdate) navScrollUpdate();
 }
 
-// Inject LocalBusiness/MovingCompany JSON-LD built from site.config (the single
-// source of truth). Placeholder phone / empty socials are omitted so we never
-// publish fake structured data; the moment real values land in the config they
-// appear here too.
-function injectStructuredData() {
-  if (document.getElementById('ld-localbusiness')) return;
-
-  const data = {
-    '@context': 'https://schema.org',
-    '@type': 'MovingCompany',
-    name: site.companyName,
-    legalName: site.companyLegal,
-    url: site.siteUrl + '/',
-    logo: site.siteUrl + '/src/img/icon-512.png',
-    image: site.siteUrl + '/src/img/highway.jpg',
-    foundingDate: site.foundingYear,
-    taxID: site.pib,
-    email: site.email,
-    address: {
-      '@type': 'PostalAddress',
-      // Structured parts of site.address (update here if the address changes).
-      streetAddress: 'IV Crnogorska 30g',
-      addressLocality: 'Kraljevo',
-      addressRegion: 'Raški okrug',
-      postalCode: '36000',
-      addressCountry: 'RS',
-    },
-    areaServed: ['RS'],
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '08:00',
-      closes: '16:00',
-    },
-  };
-
-  if (site.phoneHref && site.phoneHref !== '+38163000000') {
-    data.telephone = site.phoneDisplay;
-  }
-  const sameAs = [site.social.facebook, site.social.instagram].filter(Boolean);
-  if (sameAs.length) data.sameAs = sameAs;
-
-  const script = document.createElement('script');
-  script.type = 'application/ld+json';
-  script.id = 'ld-localbusiness';
-  script.textContent = JSON.stringify(data);
-  document.head.appendChild(script);
-}
-
 // Injects header + footer and wires the mobile menu. Translation is applied
 // afterwards by initI18n() in main.js (covers injected + static content).
 export function renderLayout() {
@@ -361,12 +351,11 @@ export function renderLayout() {
   // paints with the first frame instead of waiting for JS. Only inject it as a
   // fallback when the placeholder is empty (e.g. running in dev before the
   // prerender step). Behavior (mobile menu, scroll state) is wired below either
-  // way. The footer is re-rendered once here (keeps the copyright year live);
-  // it's below the fold, so its load-in is never visible. Both then stay in
-  // the DOM across soft navigations (navigation.js only swaps <main>).
+  // way. Both stay in the DOM across soft navigations.
   if (header && !header.children.length) header.innerHTML = renderHeader();
-  if (footer) footer.innerHTML = renderFooter();
+  if (footer && !footer.children.length) footer.innerHTML = renderFooter();
+  const year = footer?.querySelector('[data-year]');
+  if (year) year.textContent = new Date().getFullYear();
   initMobileMenu();
   initNavScroll();
-  injectStructuredData();
 }

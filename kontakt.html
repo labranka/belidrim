@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sr">
+<html lang="sr-Latn">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
 
     <!-- Icons / PWA -->
     <link rel="icon" href="src/img/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="src/img/logoBD.svg" type="image/svg+xml" />
+    <link rel="icon" href="src/img/logoBD.svg?v=4" type="image/svg+xml" />
     <link rel="icon" type="image/png" sizes="32x32" href="src/img/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="src/img/favicon-16.png" />
     <link rel="apple-touch-icon" href="src/img/apple-touch-icon.png" />
@@ -31,7 +31,7 @@
       property="og:description"
       content="Kontaktirajte Beli Drim, IV Crnogorska 30g, 36000 Kraljevo. Telefon, email i mapa. Zatražite ponudu za transport robe u Srbiji i regionu."
     />
-    <meta property="og:image" content="https://belidrim.rs/src/img/og-default.jpg" />
+    <meta property="og:image" content="https://belidrim.rs/src/img/og-default.jpg?v=4" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -42,28 +42,36 @@
       name="twitter:description"
       content="Kontaktirajte Beli Drim, IV Crnogorska 30g, 36000 Kraljevo. Telefon, email i mapa. Zatražite ponudu za transport robe u Srbiji i regionu."
     />
-    <meta name="twitter:image" content="https://belidrim.rs/src/img/og-default.jpg" />
+    <meta name="twitter:image" content="https://belidrim.rs/src/img/og-default.jpg?v=4" />
     <meta name="twitter:image:alt" content="Beli Drim, transport robe iz Kraljeva" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;600;700&display=optional" media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;600;700&display=optional" /></noscript>
-    <script>(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;var d=document.documentElement;d.classList.add("is-loading");setTimeout(function(){d.classList.remove("is-loading");d.classList.add("is-ready")},800)})();</script>
-    <link rel="stylesheet" href="src/css/style.css?v=2.1.23" />
-    <script type="module" src="src/js/main.js?v=2.1.23"></script>
-      <script type="application/ld+json" id="ld-localbusiness">{"@context":"https://schema.org","@graph":[{"@type":"MovingCompany","@id":"https://belidrim.rs/#localbusiness","name":"Beli Drim","legalName":"Beli Drim 2014 DOO","url":"https://belidrim.rs/","logo":"https://belidrim.rs/src/img/icon-512.png","image":"https://belidrim.rs/src/img/highway.jpg","telephone":"+381 65 3753999","email":"info@belidrim.rs","taxID":"108470583","foundingDate":"2014-01-01","priceRange":"€€","address":{"@type":"PostalAddress","streetAddress":"IV Crnogorska 30g","addressLocality":"Kraljevo","addressRegion":"Raški okrug","postalCode":"36000","addressCountry":"RS"},"geo":{"@type":"GeoCoordinates","latitude":43.726,"longitude":20.689},"hasMap":"https://www.google.com/maps?q=IV+Crnogorska+30g,+Kraljevo,+Srbija","areaServed":[{"@type":"City","name":"Kraljevo"},{"@type":"City","name":"Kragujevac"},{"@type":"City","name":"Čačak"},{"@type":"City","name":"Vrnjačka Banja"},{"@type":"AdministrativeArea","name":"Raški okrug"},{"@type":"Country","name":"Serbia"}],"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"16:00"},"contactPoint":{"@type":"ContactPoint","telephone":"+381653753999","contactType":"customer service","areaServed":"RS","availableLanguage":["Serbian","English"]}},{"@type":"WebSite","@id":"https://belidrim.rs/#website","url":"https://belidrim.rs/","name":"Beli Drim","inLanguage":"sr-RS","publisher":{"@id":"https://belidrim.rs/#localbusiness"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Početna","item":"https://belidrim.rs/"},{"@type":"ListItem","position":2,"name":"Kontakt","item":"https://belidrim.rs/kontakt"}]}]}</script>
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="src/fonts/manrope-latin.woff2" />
+    <link rel="stylesheet" href="src/css/style.css?v=3.1.0" />
+    <script type="importmap">{"imports":{"/src/js/calculations.js":"/src/js/calculations.js?v=3.1.0","/src/js/calculators.js":"/src/js/calculators.js?v=3.1.0","/src/js/contact.js":"/src/js/contact.js?v=3.1.0","/src/js/controller.js":"/src/js/controller.js?v=3.1.0","/src/js/currency.js":"/src/js/currency.js?v=3.1.0","/src/js/deck-view.js":"/src/js/deck-view.js?v=3.1.0","/src/js/finder.js":"/src/js/finder.js?v=3.1.0","/src/js/forms.js":"/src/js/forms.js?v=3.1.0","/src/js/i18n.js":"/src/js/i18n.js?v=3.1.0","/src/js/labels.js":"/src/js/labels.js?v=3.1.0","/src/js/layout.js":"/src/js/layout.js?v=3.1.0","/src/js/load-tools.js":"/src/js/load-tools.js?v=3.1.0","/src/js/navigation.js":"/src/js/navigation.js?v=3.1.0","/src/js/offline.js":"/src/js/offline.js?v=3.1.0","/src/js/preparation.js":"/src/js/preparation.js?v=3.1.0","/src/js/rates.js":"/src/js/rates.js?v=3.1.0","/src/js/reveal.js":"/src/js/reveal.js?v=3.1.0","/src/js/serbian.js":"/src/js/serbian.js?v=3.1.0","/src/js/shipment.js":"/src/js/shipment.js?v=3.1.0","/src/js/site.config.js":"/src/js/site.config.js?v=3.1.0","/src/js/tool-ui.js":"/src/js/tool-ui.js?v=3.1.0","/src/js/translations.js":"/src/js/translations.js?v=3.1.0","/src/js/trip-tool.js":"/src/js/trip-tool.js?v=3.1.0","/src/js/trip.js":"/src/js/trip.js?v=3.1.0"}}</script>
+    <script type="module" src="src/js/main.js?v=3.1.0"></script>
+    <link rel="modulepreload" href="src/js/serbian.js?v=3.1.0" />
+    <link rel="modulepreload" href="src/js/shipment.js?v=3.1.0" />
+    <link rel="modulepreload" href="src/js/calculations.js?v=3.1.0" />
+      <script type="application/ld+json" id="ld-localbusiness">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://belidrim.rs/#localbusiness","name":"Beli Drim","alternateName":["Бели Дрим","Beli Drim 2014 DOO"],"legalName":"Beli Drim 2014 DOO","url":"https://belidrim.rs/","logo":"https://belidrim.rs/src/img/icon-512.png","image":"https://belidrim.rs/src/img/bd7.jpg","telephone":"+381 65 3753999","email":"info@belidrim.rs","taxID":"108470583","foundingDate":"2014","address":{"@type":"PostalAddress","streetAddress":"IV Crnogorska 30g","addressLocality":"Kraljevo","addressRegion":"Raški okrug","postalCode":"36000","addressCountry":"RS"},"hasMap":"https://www.google.com/maps?q=IV+Crnogorska+30g,+Kraljevo,+Srbija","areaServed":[{"@type":"City","name":"Kraljevo"},{"@type":"City","name":"Kragujevac"},{"@type":"City","name":"Čačak"},{"@type":"City","name":"Vrnjačka Banja"},{"@type":"AdministrativeArea","name":"Raški okrug"},{"@type":"Country","name":"Serbia"}],"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"16:00"},"contactPoint":{"@type":"ContactPoint","telephone":"+381653753999","contactType":"customer service","areaServed":"RS","availableLanguage":["Serbian","English"]}},{"@type":"WebSite","@id":"https://belidrim.rs/#website","url":"https://belidrim.rs/","name":"Beli Drim","alternateName":["Бели Дрим","Beli Drim 2014 DOO"],"inLanguage":["sr-Latn","sr-Cyrl","en"],"publisher":{"@id":"https://belidrim.rs/#localbusiness"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Početna","item":"https://belidrim.rs/"},{"@type":"ListItem","position":2,"name":"Kontakt","item":"https://belidrim.rs/kontakt"}]}]}</script>
   </head>
   <body>
     <header id="site-header">
   <a href="#main" class="skip-link" data-i18n="a11y.skip">Pređi na sadržaj</a>
   <nav class="navbar" aria-label="Beli Drim">
     <div class="navbar__container">
-      <a href="/" class="navbar__logo" aria-label="Beli Drim">
-        <img src="src/img/logoBD.svg" alt="" width="120" height="40" />
+      <a href="/" class="navbar__logo" aria-label="Бели Дрим" lang="sr-Cyrl">
+        <img src="src/img/logoBD.svg?v=4" alt="Бели Дрим" width="895" height="468" />
       </a>
 
-      <button class="navbar__toggle" id="mobile-menu" aria-label="Meni" aria-expanded="false" aria-controls="primary-menu">
+      <div class="lang-switch" role="group" data-i18n-aria="lang.toggleLabel" aria-label="Izaberite pismo ili jezik">
+        <button type="button" lang="sr-Latn" data-lang-option="sr" aria-label="Latinica" aria-pressed="true">LAT</button>
+        <button type="button" lang="sr-Cyrl" data-lang-option="sr-Cyrl" aria-label="Ћирилица" aria-pressed="false">ЋИР</button>
+        <button type="button" lang="en" data-lang-option="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+      <button class="navbar__find" type="button" aria-controls="finder" aria-haspopup="dialog" data-i18n-aria="find.label" aria-label="Pretraži sajt" data-i18n-title="find.label" title="Pretraži sajt" disabled>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      </button>
+      <button data-i18n-aria="nav.menu" class="navbar__toggle" id="mobile-menu" aria-label="Meni" aria-expanded="false" aria-controls="primary-menu">
         <span class="bar"></span><span class="bar"></span><span class="bar"></span>
       </button>
 
@@ -71,30 +79,49 @@
         <ul class="navbar__nav"><li class="navbar__item">
         <a href="/" class="navbar__link" data-i18n="nav.home">Početna</a>
       </li><li class="navbar__item">
+        <a href="transport-robe" class="navbar__link" data-i18n="nav.transport">Usluge</a>
+      </li><li class="navbar__item">
         <a href="about-us" class="navbar__link" data-i18n="nav.about">O nama</a>
       </li><li class="navbar__item">
-        <a href="gallery" class="navbar__link" data-i18n="nav.gallery">Galerija</a>
+        <a href="gallery" class="navbar__link" data-i18n="nav.gallery">Vozni park</a>
+      </li><li class="navbar__item">
+        <a href="kalkulator-tereta" class="navbar__link" data-i18n="nav.tools">Alati</a>
       </li><li class="navbar__item">
         <a href="zaposlenje" class="navbar__link" data-i18n="nav.careers">Zaposlenje</a>
-      </li><li class="navbar__item">
-        <a href="kontakt" class="navbar__link is-active" data-i18n="nav.contact" aria-current="page">Kontakt</a>
       </li></ul>
         <div class="navbar__actions">
-          <div class="lang-switch" role="group" data-i18n-aria="lang.toggleLabel">
-            <button type="button" class="lang-switch__btn" data-lang-option="sr">SR</button>
-            <button type="button" class="lang-switch__btn" data-lang-option="en">EN</button>
-          </div>
-          <a href="kontakt" class="btn btn--accent navbar__cta" data-i18n="nav.cta">Zatražite ponudu</a>
+          <a href="kontakt" class="btn btn--accent navbar__cta is-active" aria-current="page">
+            <span data-i18n="nav.contact">Kontakt</span>
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+          </a>
         </div>
       </div>
     </div>
-  </nav></header>
+  </nav>
+  <dialog class="finder" id="finder" aria-labelledby="finder-title">
+    <div class="finder__head">
+      <label id="finder-title" for="find-input" data-i18n="find.label">Pretraži sajt</label>
+      <button type="button" class="finder__close" data-i18n-aria="find.close" aria-label="Zatvori pretragu">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="finder__input">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+      <input id="find-input" type="search" maxlength="80" enterkeyhint="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.example" placeholder="Probajte „12 paleta”, „kurs” ili „PIB”" />
+    </div>
+    <p class="finder__status" role="status" aria-atomic="true"></p>
+    <div class="finder__list"></div>
+  </dialog></header>
 
     <main id="main">
       <section class="page-hero">
         <span class="eyebrow" data-i18n="contact.eyebrow">Kontakt</span>
-        <h1 data-i18n="contact.title">Kontaktirajte nas</h1>
-        <p data-i18n="contact.intro">Imate pitanje ili vam je potrebna ponuda? Tu smo za vas, javite nam se na bilo koji od načina ispod.</p>
+        <h1 data-i18n="contact.title">Kontakt i ponuda za prevoz</h1>
+        <p data-i18n="contact.intro">Pozovite nas ili pošaljite upit za domaći ili međunarodni transport robe.</p>
+        <div class="contact-quick">
+          <a href="tel:+381653753999"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H4a2 2 0 0 0-2 2c0 9 8 17 17 17a2 2 0 0 0 2-2v-3a1 1 0 0 0-.8-1l-4.1-1.2a1 1 0 0 0-1 .26L13.5 17a15 15 0 0 1-6.6-6.6L9 8.7a1 1 0 0 0 .3-1L8 3.8A1 1 0 0 0 7 3Z"/></svg><span>+381 65 3753999</span></a>
+          <a href="mailto:info@belidrim.rs">info@belidrim.rs</a>
+        </div>
       </section>
 
       <section class="section">
@@ -113,7 +140,7 @@
                 <div class="contact-info__item">
                   <span class="contact-info__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 7L4.5 6.3 4 6v.7l8 5 8-5V6l-.5-.3L12 11Z"/></svg></span>
                   <div>
-                    <div class="contact-info__label" data-i18n="contact.emailLabel">Email</div>
+                    <div class="contact-info__label" data-i18n="contact.emailLabel">E-pošta</div>
                     <a class="contact-info__value" href="mailto:info@belidrim.rs">info@belidrim.rs</a>
                   </div>
                 </div>
@@ -121,82 +148,137 @@
                   <span class="contact-info__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11a2.5 2.5 0 0 0 0-4.5Z"/></svg></span>
                   <div>
                     <div class="contact-info__label" data-i18n="contact.addressLabel">Adresa</div>
-                    <div class="contact-info__value">IV Crnogorska 30g, 36000 Kraljevo, Srbija</div>
+                    <div class="contact-info__value" data-i18n="company.address">IV Crnogorska 30g, 36000 Kraljevo, Srbija</div>
                   </div>
                 </div>
                 <div class="contact-info__item">
                   <span class="contact-info__icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm1 3h-2v5.4l4 2.4 1-1.7-3-1.8V7Z"/></svg></span>
                   <div>
                     <div class="contact-info__label" data-i18n="contact.hoursLabel">Radno vreme</div>
-                    <div class="contact-info__value" data-i18n="contact.hoursValue">Ponedeljak do petka: 08 do 16h</div>
+                    <div class="contact-info__value" data-i18n="contact.hoursValue">Radnim danima od 8 do 16 časova</div>
                   </div>
                 </div>
               </div>
+              <div class="contact-actions">
+                <a class="link-arrow" href="beli-drim.vcf" download="Beli-Drim.vcf" data-i18n="contact.save">Sačuvaj kontakt</a>
+                <button type="button" class="text-btn" data-copy-address data-i18n="contact.copyAddress" hidden>Kopiraj adresu</button>
+                <a class="link-arrow" href="https://maps.google.com/maps?q=IV%20Crnogorska%2030g%2C%20Kraljevo%2C%20Srbija" target="_blank" rel="noopener noreferrer" data-open-map data-i18n="contact.directions">Otvori lokaciju</a>
+              </div>
+              <textarea class="form__control" data-address-text readonly hidden data-i18n-aria="contact.addressLabel" aria-label="Adresa"></textarea>
               <div class="map">
                 <iframe
                   id="contact-map"
-                  title="Mapa | Beli Drim"
-                  src="https://maps.google.com/maps?q=IV%20Crnogorska%2030g%2C%20Kraljevo%2C%20Srbija&z=13&output=embed"
+                  data-i18n-title="contact.map" title="Mapa lokacije firme Beli Drim"
+                  src="https://maps.google.com/maps?q=IV%20Crnogorska%2030g%2C%20Kraljevo%2C%20Srbija&amp;z=13&amp;output=embed"
                   loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
+                  referrerpolicy="no-referrer"
                   sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                 ></iframe>
-                <noscript>
-                  <a
-                    href="https://maps.google.com/maps?q=IV%20Crnogorska%2030g%2C%20Kraljevo%2C%20Srbija"
-                    target="_blank"
-                    rel="noopener"
-                    >Otvori mapu u Google Maps</a
-                  >
-                </noscript>
+              </div>
+              <div class="company-info">
+                <h2 data-i18n="contact.company">Podaci za poslovne partnere</h2>
+                <p data-i18n="company.legal">Beli Drim 2014 DOO</p>
+                <p><span data-i18n="company.tax">PIB</span> <b data-tax>108470583</b> · <span data-i18n="company.id">MB</span> <b data-mb>21006084</b></p>
+                <button type="button" class="text-btn" data-copy-company data-i18n="contact.copy" hidden>Kopiraj podatke firme</button>
+                <textarea class="form__control" data-company-text readonly hidden data-i18n-aria="contact.company" aria-label="Podaci za poslovne partnere"></textarea>
               </div>
             </div>
 
             <!-- Contact form -->
-            <div class="form-card">
-              <h2 class="section__title" data-i18n="contact.formTitle">Pošaljite nam poruku</h2>
-              <form class="js-form">
+            <div class="form-card" id="ponuda">
+              <h2 class="section__title" data-i18n="contact.formTitle">Pošaljite upit</h2>
+              <form class="js-form" method="post">
                 <input type="hidden" name="subject" value="Nova poruka sa Beli Drim sajta" />
                 <input type="checkbox" name="botcheck" class="form__hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
+                <fieldset class="quote-route">
+                  <legend data-i18n="form.route">Relacija i datum za ponudu</legend>
+                  <small data-i18n="form.optional">Po izboru</small>
+                  <div class="field-grid">
+                    <label><span class="form__label" data-i18n="form.origin">Mesto utovara</span><input class="form__control" name="Utovar" type="text" /></label>
+                    <label><span class="form__label" data-i18n="form.destination">Mesto istovara</span><input class="form__control" name="Istovar" type="text" /></label>
+                    <label><span class="form__label" data-i18n="form.date">Datum utovara</span><input class="form__control" name="Datum" type="date" /></label>
+                    <label><span class="form__label" data-i18n="form.goods">Vrsta robe</span><input class="form__control" name="Roba" type="text" /></label>
+                  </div>
+                  <a class="link-arrow" href="kalkulator-tereta" data-i18n="tools.cargo">Kalkulator tereta</a>
+                  <p class="cargo-alert" data-invalid-load hidden data-i18n="load.warn">Podaci iz linka su nepotpuni. Proverite sve mere pre slanja.</p>
+                  <div class="quote-cargo" hidden>
+                    <output></output>
+                    <p class="tool-note" data-i18n="contact.check">Proverite masu i mere pre slanja.</p>
+                    <input type="hidden" name="Teret" disabled />
+                    <a class="text-btn" href="kalkulator-tereta" data-edit-load data-i18n="load.edit">Izmeni podatke o teretu</a>
+                    <button class="text-btn" type="button" data-i18n="form.remove">Ukloni obračun</button>
+                  </div>
+                </fieldset>
                 <div class="form__group">
                   <label class="form__label" for="k-name" data-i18n="form.name">Ime i prezime</label>
-                  <input class="form__control" id="k-name" name="Ime" type="text" required />
+                  <input class="form__control" id="k-name" name="Ime" autocomplete="name" type="text" required />
                 </div>
                 <div class="form__group">
-                  <label class="form__label" for="k-email" data-i18n="form.email">Email adresa</label>
-                  <input class="form__control" id="k-email" name="Email" type="email" required />
+                  <label class="form__label" for="k-email" data-i18n="form.email">Adresa e-pošte</label>
+                  <input class="form__control" id="k-email" name="Email" autocomplete="email" type="email" required />
                 </div>
                 <div class="form__group">
-                  <label class="form__label" for="k-phone" data-i18n="form.phone">Broj telefona</label>
-                  <input class="form__control" id="k-phone" name="Telefon" type="tel" />
+                  <label class="form__label" for="k-phone" data-i18n="contact.phoneOptional">Broj telefona (po izboru)</label>
+                  <input class="form__control" id="k-phone" name="Telefon" autocomplete="tel" type="tel" />
                 </div>
                 <div class="form__group">
-                  <label class="form__label" for="k-message" data-i18n="form.message">Poruka</label>
+                  <label class="form__label" for="k-message" data-i18n="form.note">Opišite pošiljku ili postavite pitanje</label>
                   <textarea class="form__control" id="k-message" name="Poruka" required></textarea>
                 </div>
-                <button type="submit" class="btn btn--primary btn--block" data-i18n="form.send">Pošalji</button>
+                <button type="submit" class="btn btn--primary btn--block" data-i18n="form.submit">Pošalji upit</button>
                 <p class="form__status" data-form-status role="status" aria-live="polite"></p>
+                <div class="draft-actions" hidden>
+                  <button type="button" class="text-btn" data-copy-quote data-i18n="contact.copyQuote">Kopiraj upit</button>
+                  <button type="button" class="text-btn" data-job-print aria-describedby="job-note" data-i18n="sheet.button" hidden>Štampaj list za utovar</button>
+                  <button type="button" class="text-btn" data-clear-quote data-i18n="contact.remove">Obriši nacrt</button>
+                </div>
+                <p class="tool-note" id="job-note" data-i18n="sheet.note" hidden>Na listu su samo relacija, datum, vrsta robe i obračun tereta.</p>
+                <textarea class="form__control" data-quote-text readonly hidden data-i18n-aria="contact.quote" aria-label="Upit za prevoz robe"></textarea>
               </form>
             </div>
           </div>
         </div>
       </section>
+      <section class="job-sheet" hidden>
+        <div class="print-head">
+          <img src="src/img/logoBD.svg?v=4" width="114" height="60" alt="" />
+          <h2 data-i18n="sheet.title">Radni list za utovar</h2>
+        </div>
+        <dl>
+          <div><dt data-i18n="form.origin">Mesto utovara</dt><dd data-job="Utovar"></dd></div>
+          <div><dt data-i18n="form.destination">Mesto istovara</dt><dd data-job="Istovar"></dd></div>
+          <div><dt data-i18n="form.date">Datum utovara</dt><dd data-job="Datum"></dd></div>
+          <div><dt data-i18n="form.goods">Vrsta robe</dt><dd data-job="Roba"></dd></div>
+          <div><dt data-i18n="cargo.total">Ukupno za pošiljku</dt><dd data-job="Teret"></dd></div>
+        </dl>
+        <h3 data-i18n="sheet.check">Pre polaska proverite</h3>
+        <ul>
+          <li data-i18n="sheet.slots">Termine i kontakte na obe adrese</li>
+          <li data-i18n="sheet.gate">Prilaz i opremu za utovar</li>
+          <li data-i18n="sheet.cargo">Broj komada, mere i oznake</li>
+          <li data-i18n="sheet.docs">Prateću dokumentaciju za robu</li>
+        </ul>
+        <h3 data-i18n="sheet.notes">Beleške za vozača</h3>
+        <div class="job-lines"><i></i><i></i><i></i><i></i></div>
+        <p data-i18n="sheet.source">Pregled podataka iz upita. Termin i prevoz potvrdite sa prevoznikom.</p>
+        <strong>belidrim.rs · <span data-job-phone></span></strong>
+      </section>
     </main>
 
     <footer id="site-footer">
-  <footer class="footer">
+  <div class="footer">
     <div class="footer__container">
       <div class="footer__col footer__brand">
-        <a href="/" class="footer__logo-link" aria-label="Beli Drim">
-          <img src="src/img/logoBD.svg" alt="" class="footer__logo" width="140" height="46" />
+        <a href="/" class="footer__logo-link" aria-label="Бели Дрим" lang="sr-Cyrl">
+          <img src="src/img/logoBD.svg?v=4" alt="Бели Дрим" class="footer__logo" width="895" height="468" />
         </a>
         <p class="footer__tagline" data-i18n="footer.tagline">Pouzdan prevoz robe u Srbiji i regionu od 2014. godine.</p>
       </div>
 
       <div class="footer__col">
         <h3 class="footer__heading" data-i18n="footer.quicklinks">Brzi linkovi</h3>
-        <ul class="footer__links"><li><a href="/" data-i18n="nav.home">Početna</a></li><li><a href="about-us" data-i18n="nav.about">O nama</a></li><li><a href="gallery" data-i18n="nav.gallery">Galerija</a></li><li><a href="zaposlenje" data-i18n="nav.careers">Zaposlenje</a></li><li><a href="kontakt" data-i18n="nav.contact">Kontakt</a></li></ul>
+        <ul class="footer__links"><li><a href="/" data-i18n="nav.home">Početna</a></li><li><a href="transport-robe" data-i18n="nav.transport">Usluge</a></li><li><a href="about-us" data-i18n="nav.about">O nama</a></li><li><a href="gallery" data-i18n="nav.gallery">Vozni park</a></li><li><a href="kalkulator-tereta" data-i18n="nav.tools">Alati</a></li><li><a href="zaposlenje" data-i18n="nav.careers">Zaposlenje</a></li><li><a href="kalkulator-troskova" data-i18n="tools.trip">Troškovi ture</a></li><li><a href="konvertor-valuta" data-i18n="tools.currency">Konvertor valuta</a></li><li><a href="etikete-za-palete" data-i18n="labels.title">Etikete za palete i pakete</a></li><li><a href="kontakt" data-i18n="nav.contact">Kontakt</a></li></ul>
       </div>
 
       <div class="footer__col">
@@ -204,29 +286,28 @@
         <ul class="footer__contact">
           <li><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.4.57 3.5a1 1 0 0 1-.25 1l-2.22 2.3Z"/></svg><a href="tel:+381653753999">+381 65 3753999</a></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 7L4.5 6.3 4 6v.7l8 5 8-5V6l-.5-.3L12 11Z"/></svg><a href="mailto:info@belidrim.rs">info@belidrim.rs</a></li>
-          <li><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11a2.5 2.5 0 0 0 0-4.5Z"/></svg><span>IV Crnogorska 30g, Kraljevo, Srbija</span></li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11a2.5 2.5 0 0 0 0-4.5Z"/></svg><span data-i18n="company.address">IV Crnogorska 30g, 36000 Kraljevo, Srbija</span></li>
         </ul>
       </div>
 
       <div class="footer__col">
         <h3 class="footer__heading" data-i18n="footer.legalTitle">Podaci o firmi</h3>
         <p class="footer__legal">
-          Beli Drim 2014 DOO<br />
-          PIB: 108470583<br />
-          MB: 21006084
+          <span data-i18n="company.legal">Beli Drim 2014 DOO</span><br />
+          <span data-i18n="company.tax">PIB</span> 108470583<br />
+          <span data-i18n="company.id">MB</span> 21006084
         </p>
       </div>
 
-      
     </div>
 
     <div class="footer__bottom">
-      <p>© 2026 Beli Drim 2014 DOO. <span data-i18n="footer.rights">Sva prava zadržana.</span></p>
+      <p>© <span data-year>2026</span> <span data-i18n="company.legal">Beli Drim 2014 DOO</span>. <span data-i18n="footer.rights">Sva prava zadržana.</span></p>
       <p class="footer__credit">
         <span data-i18n="footer.madeBy">Izradila</span> <a href="https://www.linkedin.com/in/brankalakicevic" class="footer__credit-link" target="_blank" rel="noopener">labranka</a>
       </p>
     </div>
-  </footer></footer>
+  </div></footer>
       <!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4bbacdec2ebf44bf8f19fb2c37575831", "spa": true}'></script><!-- End Cloudflare Web Analytics -->
   </body>
 </html>

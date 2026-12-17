@@ -12,7 +12,7 @@
 //     swapped underneath it, then it fades away and reveals the new page;
 //   - from any other link, a frozen copy of the old view ("ghost") is laid over
 //     the new page and faded out, a true crossfade with no flash in between;
-//   - either way the top of the new page then rises into place.
+//   - no second entrance animation on the destination.
 // Under prefers-reduced-motion the swap is instant. Anything unexpected
 // (offline, 404, non-HTML, redirect off-site, missing <main>) falls back to a
 // normal full navigation, so the site can never get stuck.
@@ -23,20 +23,18 @@
 // browser holding an older cached layout.js must not fail the whole module
 // graph over a missing export. They are called through `layout.x?.()`.
 import * as layout from './layout.js';
+import { t } from './i18n.js';
 
 const { setActiveNav, slugFromPath, syncNavScroll } = layout;
 
-const PAGE_CACHE_MAX = 12; // fetched pages kept in memory (the site has 6)
-const GHOST_FADE_MS = 320; // old view fading out over the new page
-const ENTER_MS = 1300; // how long the "is-entering" rise-in styles stay on
-const MENU_ENTER_DELAY_MS = 110; // rise-in starts just after the menu lifts
-const GHOST_ENTER_DELAY_MS = 120; // ...and once the old view is mostly gone
-const IMAGE_WAIT_MS = 250; // max time to wait for the next page's hero image
+const PAGE_CACHE_MAX = 12;
+const GHOST_FADE_MS = 180;
+const IMAGE_WAIT_MS = 100;
 const PROGRESS_DELAY_MS = 280; // top progress bar shows only past this
 const SCROLL_KEY = 'belidrim_scroll:'; // sessionStorage, for reload restore
 
 const pages = new Map(); // clean path -> Promise<string> (HTML text)
-const warmed = new Set(); // clean paths whose hero image was prefetched
+const warmed = new Map(); // at most four responsive image sets
 const scrollPositions = new Map(); // history entry id -> scrollY
 
 let onPageReady = () => {};
@@ -82,7 +80,7 @@ function isPageUrl(url) {
 // should handle it natively.
 function pageLink(target) {
   const a = target instanceof Element ? target.closest('a[href]') : null;
-  if (!a) return null;
+  if (!a || a.closest('[data-no-instant]')) return null;
   if (a.hasAttribute('download') || a.hasAttribute('data-no-swap')) return null;
   if (a.target && a.target !== '_self') return null;
   const url = new URL(a.href, location.href);
@@ -91,8 +89,12 @@ function pageLink(target) {
 
 function dataSaver() {
   const c = navigator.connection;
-  if (!c) return false;
-  return !!c.saveData || c.effectiveType === '2g' || c.effectiveType === 'slow-2g';
+  return (
+    document.hidden ||
+    !navigator.onLine ||
+    c?.saveData ||
+    ['slow-2g', '2g', '3g'].includes(c?.effectiveType)
+  );
 }
 
 /* ---------- fetching & prefetching ---------- */
@@ -108,7 +110,7 @@ function fetchPage(url) {
       if (new URL(res.url).origin !== location.origin)
         throw new Error('redirected off-site');
       return res.text();
-    }
+    },
   );
   // Failures are not kept: the next attempt (or the fallback) refetches.
   request.catch(() => pages.delete(key));
@@ -117,43 +119,79 @@ function fetchPage(url) {
   return request;
 }
 
-// Warm the HTTP cache with the next page's hero image (whatever its <head>
-// preloads), so it is already there when that page fades in.
-function warmImages(key, html) {
-  if (warmed.has(key)) return;
-  warmed.add(key);
+// Let the browser select the same format, size and density as the page.
+// Detached pictures don't execute destination code or load the whole gallery.
+function warmImages(html) {
+  if (dataSaver()) return;
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  doc
-    .querySelectorAll('link[rel="preload"][as="image"][href]')
-    .forEach(link => {
-      const href = new URL(link.getAttribute('href'), location.href).href;
-      fetch(href, { priority: 'low' })
-        .then(res => res.blob())
-        .catch(() => {});
-    });
+  const first = doc.querySelector('main picture img[fetchpriority="high"]');
+  if (!first) return;
+  const key = first.parentNode.innerHTML;
+  if (warmed.has(key)) return;
+  const picture = document.createElement('picture');
+  for (const source of first.parentNode.querySelectorAll('source')) {
+    picture.appendChild(document.importNode(source, true));
+  }
+  const image = new Image();
+  image.decoding = 'async';
+  image.fetchPriority = 'low';
+  picture.appendChild(image);
+  if (first.sizes) image.sizes = first.sizes;
+  if (first.srcset) image.srcset = first.srcset;
+  image.src = first.getAttribute('src');
+  warmed.set(key, picture);
+  if (warmed.size > 4) warmed.delete(warmed.keys().next().value);
 }
 
 function prefetch(url) {
-  if (dataSaver()) return;
-  const key = pathKey(url);
-  if (key === currentPath) return;
+  // Only public static links. Never speculate about cargo data or other queries.
+  if (!url || dataSaver() || url.search || pathKey(url) === currentPath) return;
+  if (!/^\/(?:[a-z-]+)?$/.test(url.pathname)) return;
   fetchPage(url)
-    .then(html => warmImages(key, html))
+    .then(warmImages)
     .catch(() => {});
 }
 
-// After the first load settles, quietly fetch the other navbar pages so every
-// later click is instant. Skipped on data-saver / 2G connections.
+let hoverTimer;
+let viewportTimer;
+let observer;
+const timers = new Map();
+function stopHints() {
+  clearTimeout(hoverTimer);
+  clearTimeout(viewportTimer);
+  observer?.disconnect();
+  for (const timer of timers.values()) clearTimeout(timer);
+  timers.clear();
+}
 function idlePrefetch() {
-  if (dataSaver()) return;
-  const run = () =>
-    document.querySelectorAll('.navbar__link[href]').forEach(a => {
-      const url = pageLink(a);
-      if (url) prefetch(url);
-    });
-  if ('requestIdleCallback' in window)
-    window.requestIdleCallback(run, { timeout: 4000 });
-  else setTimeout(run, 2500);
+  stopHints();
+  if (dataSaver() || !window.IntersectionObserver) return;
+  viewportTimer = setTimeout(() => {
+    let count = 0;
+    observer = new IntersectionObserver(
+      entries => {
+        for (const { target, intersectionRatio } of entries) {
+          clearTimeout(timers.get(target));
+          timers.delete(target);
+          if (intersectionRatio < 0.5 || count >= 2) continue;
+          timers.set(
+            target,
+            setTimeout(() => {
+              timers.delete(target);
+              observer.unobserve(target);
+              if (count++ < 2) prefetch(pageLink(target));
+            }, 350),
+          );
+        }
+      },
+      { threshold: 0.5 },
+    );
+    document
+      .querySelectorAll(
+        'main .shortcut, main .service-card, main .tool-nav a:not([aria-current])',
+      )
+      .forEach(link => observer.observe(link));
+  }, 1200);
 }
 
 /* ---------- scrolling ---------- */
@@ -180,7 +218,9 @@ function jumpToHash(hash) {
     /* malformed hash */
   }
   if (!target) return false;
-  instantly(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  instantly(() =>
+    target.scrollIntoView({ block: 'start', behavior: 'instant' }),
+  );
   return true;
 }
 
@@ -236,8 +276,12 @@ function syncHead(doc) {
   };
   copy('meta[name="description"]', 'content');
   copy('link[rel="canonical"]', 'href');
-  copy('meta[property="og:url"]', 'content');
-  copy('meta[property="og:title"]', 'content');
+  for (const tag of doc.querySelectorAll(
+    'meta[property^="og:"], meta[name^="twitter:"]',
+  )) {
+    const attr = tag.hasAttribute('property') ? 'property' : 'name';
+    copy(`meta[${attr}="${tag.getAttribute(attr)}"]`, 'content');
+  }
   const ldFrom = doc.querySelector('#ld-localbusiness');
   const ldTo = document.querySelector('#ld-localbusiness');
   if (ldFrom && ldTo) ldTo.textContent = ldFrom.textContent;
@@ -247,7 +291,7 @@ function syncHead(doc) {
 // decode so it doesn't pop in mid-fade — but never hold the swap for long.
 function settleImages(main) {
   const pending = Array.from(
-    main.querySelectorAll('img[fetchpriority="high"]')
+    main.querySelectorAll('img[fetchpriority="high"]'),
   ).filter(img => !img.complete);
   if (!pending.length) return Promise.resolve();
   return Promise.race([
@@ -269,7 +313,7 @@ function buildGhost(oldMain, top) {
   inner.style.transform = `translate3d(0, ${top}px, 0)`;
   oldMain.removeAttribute('id');
   oldMain.removeAttribute('tabindex');
-  oldMain.classList.remove('is-entering');
+  oldMain.classList.add('arrived');
   inner.appendChild(oldMain);
   const footer = document.querySelector('#site-footer');
   if (footer) {
@@ -295,17 +339,6 @@ async function fadeGhost(ghost) {
   ghost.remove();
 }
 
-// Let the top of the new page rise into place (see "is-entering" in
-// style.css). The class comes off afterwards so nothing lingers.
-function enter(main, delay = 0) {
-  main.style.setProperty('--enter-delay', `${delay}ms`);
-  main.classList.add('is-entering');
-  setTimeout(() => {
-    main.classList.remove('is-entering');
-    main.style.removeProperty('--enter-delay');
-  }, ENTER_MS + delay);
-}
-
 // Replace <main>, sync the head/URL/nav state, position the viewport and
 // re-run the page modules. Synchronous on purpose: everything lands in one
 // frame, so nothing can flash in half-done. With `ghost`, the old view is put
@@ -316,6 +349,7 @@ function commit(doc, url, { push, entry, ghost = false }) {
   const next = document.adoptNode(doc.querySelector('main'));
   // The old <main> leaves the document before the page modules run, so they
   // only ever see the new content.
+  next.classList.add('arrived');
   old.replaceWith(next);
   syncHead(doc);
   setActiveNav(slugFromPath(url.pathname));
@@ -334,18 +368,19 @@ function commit(doc, url, { push, entry, ghost = false }) {
   // Build the ghost before scrolling: it copies the footer as it stands.
   const ghostEl = ghost ? buildGhost(old, oldTop) : null;
 
-  // Back/Forward restore where the visitor was; a #hash scrolls to its
-  // target; everything else starts at the top.
-  if (typeof savedScroll === 'number') jumpTo(savedScroll);
-  else if (!jumpToHash(url.hash)) jumpTo(0);
-  syncNavScroll();
-
   try {
     onPageReady(next);
   } catch (err) {
     console.error('[navigation] page init failed', err);
   }
 
+  // Back/Forward restore where the visitor was; a #hash scrolls to its
+  // target; everything else starts at the top.
+  if (typeof savedScroll === 'number') jumpTo(savedScroll);
+  else if (!jumpToHash(url.hash)) jumpTo(0);
+  syncNavScroll();
+
+  idlePrefetch();
   if (ghostEl) document.body.appendChild(ghostEl);
 
   // Focus the new content so keyboard / screen-reader users continue from
@@ -361,7 +396,8 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
   progressStart();
 
   const viaMenu = !!layout.isMenuOpen?.();
-  const motion = !reducedMotion() && (push || !IS_IOS);
+  const motion =
+    !!Element.prototype.animate && !reducedMotion() && (push || !IS_IOS);
   // Light up the tapped item right away; the menu stays put while we load.
   if (viaMenu && push) setActiveNav(slugFromPath(url.pathname));
 
@@ -372,6 +408,19 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
     if (!doc.querySelector('main')) throw new Error('no <main> in response');
   } catch (err) {
     if (seq !== navSeq) return;
+    if (push && navigator.onLine === false) {
+      progressEnd();
+      layout.closeMenu?.();
+      setActiveNav(slugFromPath(location.pathname));
+      document.querySelector('.network-note')?.remove();
+      const note = document.createElement('p');
+      note.setAttribute('role', 'status');
+      note.className = 'network-note';
+      note.textContent = t('net.missing');
+      document.body.append(note);
+      setTimeout(() => note.remove(), 5000);
+      return;
+    }
     // Let the browser do a full navigation: it shows the real page / error.
     if (push) location.href = url.href;
     else location.reload();
@@ -389,7 +438,6 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
     if (motion) await settleImages(next);
     if (seq !== navSeq) return;
     layout.closeMenu?.({ restoreFocus: false });
-    if (motion) enter(next, MENU_ENTER_DELAY_MS);
     return;
   }
 
@@ -397,7 +445,6 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
   if (!ghost) return;
   await settleImages(next); // the ghost still shows the old view meanwhile
   if (!ghost.isConnected) return; // superseded
-  enter(next, GHOST_ENTER_DELAY_MS);
   await fadeGhost(ghost);
 }
 
@@ -405,15 +452,23 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
 
 function onClick(e) {
   if (e.defaultPrevented || e.button !== 0) return;
+  currentPath = pathKey(location);
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const url = pageLink(e.target);
   if (!url) return;
   if (pathKey(url) === currentPath) {
-    if (url.hash) return; // in-page anchor: native (smooth) scroll
+    if (url.hash) {
+      layout.closeMenu?.();
+      return; // let the browser scroll to the in-page anchor
+    }
     // Same page again (e.g. the logo on Home): back to top, no reload.
     e.preventDefault();
     layout.closeMenu?.();
-    window.scrollTo({ top: 0, behavior: reducedMotion() ? 'instant' : 'smooth' });
+    if (location.hash) history.replaceState(history.state, '', currentPath);
+    window.scrollTo({
+      top: 0,
+      behavior: reducedMotion() ? 'instant' : 'smooth',
+    });
     return;
   }
   e.preventDefault();
@@ -424,21 +479,29 @@ function onPopState(e) {
   const url = new URL(location.href);
   const id = e.state && typeof e.state.id === 'number' ? e.state.id : null;
   if (pathKey(url) === currentPath) {
-    // Only the #hash changed (skip link etc.): nothing to swap.
-    if (id !== null) currentId = id;
+    // Native fragment jumps may create entries without an id.
+    ++navSeq;
+    progressEnd();
+    scrollPositions.set(currentId, window.scrollY);
+    currentId = id ?? ++entryId;
+    if (id === null) history.replaceState({ id: currentId }, '', url);
+    else if (scrollPositions.has(id)) jumpTo(scrollPositions.get(id));
+    else if (!jumpToHash(url.hash)) jumpTo(0);
     return;
   }
   navigate(url, { push: false, entry: id === null ? ++entryId : id });
 }
 
 function onIntent(e) {
-  const url = pageLink(e.target);
-  if (url) prefetch(url);
+  if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey))
+    prefetch(pageLink(e.target));
 }
 
 export function initNavigation(onReady) {
   onPageReady = onReady;
   if (!window.fetch || !window.DOMParser || !history.pushState) return;
+  // A 404 response has its own base URL and noindex tag. Leave it natively.
+  if (document.querySelector('meta[name="robots"][content="noindex"]')) return;
 
   history.scrollRestoration = 'manual';
   // Keep the address bar on the clean, extension-less URL even when someone
@@ -464,9 +527,21 @@ export function initNavigation(onReady) {
   document.addEventListener('click', onClick);
   window.addEventListener('popstate', onPopState);
   window.addEventListener('pagehide', saveScrollForReload);
-  // Prefetch on intent: hover, touch and keyboard focus.
-  document.addEventListener('mouseover', onIntent);
-  document.addEventListener('touchstart', onIntent, { passive: true });
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(hoverTimer);
+    const url = pageLink(e.target);
+    if (url) hoverTimer = setTimeout(() => prefetch(url), 80);
+  });
+  document.addEventListener('pointerout', () => clearTimeout(hoverTimer));
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button === 0) onIntent(e);
+  });
   document.addEventListener('focusin', onIntent);
+  document.addEventListener('visibilitychange', idlePrefetch);
+  window.addEventListener('pagehide', stopHints);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) idlePrefetch();
+  });
   idlePrefetch();
 }

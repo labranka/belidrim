@@ -4,35 +4,97 @@
 // element. i18n.js still overwrites textContent at runtime (identical for SR,
 // translated for EN), so this never changes what visitors see — it only fills
 // the server document. Re-run after editing copy:  npm run prerender
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { site, mapEmbedSrc } from '../src/js/site.config.js';
 import { translations } from '../src/js/translations.js';
+import { toolNav } from './tool-nav.mjs';
 import { headerMarkup, footerMarkup } from '../src/js/layout.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const sr = translations.sr;
-const PAGES = [
-  'index.html',
-  'about-us.html',
-  'gallery.html',
-  'zaposlenje.html',
-  'kontakt.html',
-  '404.html',
-];
+const { version } = JSON.parse(
+  readFileSync(join(root, 'package.json'), 'utf8'),
+);
+// Use the same release for imports and preloads. Otherwise a visitor who
+// returns during the CDN cache window can load new HTML with old JS modules.
+const imports = Object.fromEntries(
+  readdirSync(join(root, 'src/js'))
+    .filter(name => name.endsWith('.js') && name !== 'main.js')
+    .sort()
+    .map(name => {
+      const url = '/src/js/' + name;
+      return [url, url + '?v=' + version];
+    }),
+);
+const importMap =
+  '    <script type="importmap">' + JSON.stringify({ imports }) + '</script>';
+const PAGES = readdirSync(root).filter(page => page.endsWith('.html'));
 
-const escHtml = (s) =>
+const escHtml = s =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
 // Active nav slug for a page = filename without .html ('index', 'about-us', …).
 // '404' matches no nav item, so the 404 navbar has no active link.
-const activeSlug = (page) => page.replace(/\.html$/, '');
+const activeSlug = page => page.replace(/\.html$/, '');
+
+// Site contact download works even without JavaScript.
+const textValue = value =>
+  value.replace(/[\\,;]/g, c => '\\' + c).replace(/\r?\n/g, '\\n');
+const card = [
+  'BEGIN:VCARD',
+  'VERSION:3.0',
+  'FN:' + textValue(site.companyName),
+  'N:' + textValue(site.companyName) + ';;;;',
+  'ORG:' + textValue(site.companyLegal),
+  'TEL;TYPE=WORK,VOICE:' + site.phoneHref,
+  'EMAIL;TYPE=INTERNET,WORK:' + site.email,
+  'LABEL;TYPE=WORK:' + textValue(site.address),
+  'URL:' + site.siteUrl,
+  'END:VCARD',
+  '',
+];
+writeFileSync(join(root, 'beli-drim.vcf'), card.join('\r\n'));
 
 let total = 0;
 for (const page of PAGES) {
   const path = join(root, page);
-  let html = readFileSync(path, 'utf8');
+  let html = readFileSync(path, 'utf8').replace(
+    /(src\/(?:js\/main\.js|css\/style\.css))\?v=[\d.]+/g,
+    `$1?v=${version}`,
+  );
+
+  // Discover shared dependencies without waiting for several sequential module
+  // fetches. Preload page-specific code only on direct visits to that tool.
+  const helpers = ['serbian', 'shipment', 'calculations'];
+  const toolModules = {
+    'etikete-za-palete.html': ['labels'],
+    'kalkulator-troskova.html': ['trip-tool', 'trip'],
+    'konvertor-valuta.html': ['currency', 'rates'],
+    'kalkulator-tereta.html': ['deck-view'],
+  };
+  const hints = [...helpers, ...(toolModules[page] || [])]
+    .map(
+      name =>
+        '    <link rel="modulepreload" href="src/js/' +
+        name +
+        '.js?v=' +
+        version +
+        '" />',
+    )
+    .join('\n');
+  html = html
+    .replace(/^    <script type="importmap">.*<\/script>\n/gm, '')
+    .replace(/^    <link rel="modulepreload" href="src\/js\/[^"]+" \/>\n/gm, '')
+    .replace(
+      /    <script type="module" src="src\/js\/main.js[^"]+"><\/script>/,
+      script => importMap + '\n' + script + '\n' + hints,
+    );
+
+  html = html.replace(
+    /(<img\b[^>]*?loading="lazy")(?! fetchpriority)/g,
+    '$1 fetchpriority="low"',
+  );
 
   // Pre-render the navbar into the static <header> so the top bar paints with
   // the first frame instead of waiting for JS (layout.js skips re-injecting it).
@@ -48,19 +110,15 @@ for (const page of PAGES) {
     (_m, open, close) => {
       navInjected = true;
       return `${open}${nav}${close}`;
-    }
+    },
   );
   if (!navInjected) {
     throw new Error(
-      `${page}: <header id="site-header"> not found — navbar NOT pre-rendered. Check the placeholder tag.`
+      `${page}: <header id="site-header"> not found — navbar NOT pre-rendered. Check the placeholder tag.`,
     );
   }
 
-  // Pre-render the footer into the static <footer> too, so the full legal name
-  // (Beli Drim 2014 DOO), NAP and company IDs ship in the crawlable HTML on the
-  // first non-JS pass — not just after layout.js runs. The match is GREEDY to the
-  // last </footer> so a re-run replaces the inner footer.footer cleanly instead of
-  // stopping at its close tag (which would leave the outer placeholder dangling).
+  // Company registration, address and local links are also available without JS.
   const foot = footerMarkup(new Date().getFullYear());
   let footInjected = false;
   html = html.replace(
@@ -68,39 +126,83 @@ for (const page of PAGES) {
     (_m, open, close) => {
       footInjected = true;
       return `${open}${foot}${close}`;
-    }
+    },
   );
   if (!footInjected) {
     throw new Error(
-      `${page}: <footer id="site-footer"> not found — footer NOT pre-rendered. Check the placeholder tag.`
+      `${page}: <footer id="site-footer"> not found — footer NOT pre-rendered. Check the placeholder tag.`,
     );
   }
 
+  html = html.replace(
+    /(<nav class="tool-nav"[^>]*>)[\s\S]*?<\/nav>/,
+    (_, start) => start + '\n' + toolNav(activeSlug(page)) + '\n        </nav>',
+  );
+
+  if (html.includes('class="tool-nav"')) {
+    const offline =
+      '        <aside class="offline-kit" hidden>\n          <div class="offline-copy">\n            <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M7 17a5 5 0 1 1-1-9.9 6.5 6.5 0 0 1 12.6 1.6A4.2 4.2 0 0 1 18 17m-6-6v10m-4-4 4 4 4-4"/></svg><span data-i18n="net.title"></span></h2>\n            <p data-offline-state role="status" data-i18n="net.description"></p>\n          </div>\n          <div class="offline-actions">\n            <button type="button" class="btn btn--primary" data-offline-get data-i18n="net.get"></button>\n            <small data-i18n="net.size"></small>\n            <button type="button" class="text-btn" data-offline-delete data-i18n="net.delete" hidden></button>\n          </div>\n        </aside>';
+    html = html
+      .replace(/        <aside class="offline-kit"[\s\S]*?<\/aside>\n/, '')
+      .replace(
+        '        <section class="tool-help">',
+        offline + '\n        <section class="tool-help">',
+      );
+  }
+
   let count = 0;
-  for (const [key, val] of Object.entries(sr)) {
-    // Fills leaf data-i18n text in the body AND the navbar injected just above.
-    // The footer is still built by layout.js at runtime, so it isn't here.
-    const re = new RegExp(
-      `(<([a-z0-9]+)\\b[^>]*\\sdata-i18n="${escRe(key)}"[^>]*>)([^<]*)(</\\2>)`,
-      'g'
-    );
-    html = html.replace(re, (_m, open, _tag, _content, close) => {
+  // A missing key must fail locally before a blank heading reaches crawlers.
+  const value = key => {
+    if (!sr[key] || !translations.en[key])
+      throw new Error(`${page}: missing ${key}`);
+    return escHtml(sr[key]);
+  };
+  html = html.replace(
+    /(<([a-z0-9]+)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>)[^<]*(<\/\2\s*>)/gi,
+    (_, start, tag, key, end) => {
       count++;
-      return `${open}${escHtml(val)}${close}`;
+      return start + value(key) + end;
+    },
+  );
+  for (const [kind, attr] of Object.entries({
+    alt: 'alt',
+    placeholder: 'placeholder',
+    title: 'title',
+    aria: 'aria-label',
+    role: 'aria-roledescription',
+  })) {
+    const re = new RegExp(`<[^>]* data-i18n-${kind}="([^"]+)"[^>]*>`, 'g');
+    html = html.replace(re, (tag, key) => {
+      const field = new RegExp(` ${attr}="[^"]*"`);
+      const pair = ` ${attr}="${value(key).replaceAll('"', '&quot;')}"`;
+      return field.test(tag)
+        ? tag.replace(field, pair)
+        : tag.replace(/(\/?>)$/, pair + '$1');
     });
   }
-  // Guard: no data-i18n leaf should end up empty. An empty one means its key is
-  // missing from translations.sr (e.g. a nav item added without a translation),
-  // so the static HTML ships a blank link — the exact cold-load flash this build
-  // prevents. Warn (don't fail the whole build) so it's visible at build time.
-  const emptyLeaves = [
-    ...html.matchAll(/<([a-z0-9]+)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>\s*<\/\1>/gi),
-  ].map((m) => m[2]);
-  if (emptyLeaves.length) {
-    console.warn(
-      `  ! ${page}: empty data-i18n (missing SR text): ${[...new Set(emptyLeaves)].join(', ')}`
+
+  html = html
+    .replace(/(<b data-tax>)[^<]*/g, '$1' + escHtml(site.pib))
+    .replace(/(<b data-mb>)[^<]*/g, '$1' + escHtml(site.mb))
+    .replace(
+      /href="[^"]+"(?=[^>]+data-open-map)/g,
+      'href="https://maps.google.com/maps?q=' +
+        encodeURIComponent(site.mapQuery) +
+        '"',
     );
-  }
+
+  // Keep the hero, contact details and map in sync with the shared footer.
+  html = html
+    .replace(/href="tel:[^"]*"/g, `href="tel:${site.phoneHref}"`)
+    .replace(/\+381[\d ]+(?=<\/)/g, site.phoneDisplay)
+    .replace(
+      /href="mailto:[^"]*">[^<]+/g,
+      `href="mailto:${site.email}">${escHtml(site.email)}`,
+    )
+    .replace(
+      /(<iframe\s+id="contact-map"[^>]+\ssrc=")[^"]*/g,
+      '$1' + escHtml(mapEmbedSrc),
+    );
 
   writeFileSync(path, html);
   console.log(`${page}: ${count} nodes pre-rendered`);

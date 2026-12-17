@@ -1,0 +1,231 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import {
+  cargoValues,
+  cargoQuery,
+  decimal,
+  crossRate,
+} from '../src/js/calculations.js';
+import { readShipment } from '../src/js/shipment.js';
+import { cyrillic } from '../src/js/serbian.js';
+import { translations } from '../src/js/translations.js';
+import { site } from '../src/js/site.config.js';
+
+const example = { units: 4, weight: 300, length: 120, width: 80, height: 150 };
+
+test('one Euro pallet is 0.4 loading metres, height affects volume only', () => {
+  const { totals } = cargoValues(example);
+  assert.deepEqual(totals, { volume: 5.76, mass: 1200, ldm: 1.6 });
+  const taller = cargoValues({ ...example, height: 300 }).totals;
+  assert.equal(taller.ldm, totals.ldm);
+  assert.equal(taller.volume, 2 * totals.volume);
+  assert.equal(cargoValues({ ...example, width: 100 }).totals.ldm, 2);
+});
+
+test('accepts decimals on both keyboards and rejects invalid quantities', () => {
+  for (const value of ['1.234,56', '1,234.56', '1234.56', '1234,56']) {
+    assert.equal(decimal(value), 1234.56);
+  }
+  for (const value of [
+    '',
+    -2,
+    0,
+    '5,2',
+    '1e3',
+    '1.2.3',
+    '2 kg',
+    'Infinity',
+    '100000',
+  ]) {
+    assert.deepEqual(cargoValues({ ...example, units: value }).errors, [
+      'units',
+    ]);
+  }
+  assert.deepEqual(
+    cargoValues({ ...example, height: -10, weight: '' }).errors,
+    ['weight', 'height'],
+  );
+});
+
+test('quote includes only validated numbers, totals are recalculated', () => {
+  const cargo = cargoValues({ ...example, weight: '103,5', name: 'Private' });
+  const query = cargoQuery(cargo.values);
+  assert.equal(query, 'komada=4&kg=103.5&duzina=120&sirina=80&visina=150');
+  assert.deepEqual(readShipment(query + '&mass=10').lines[0], cargo);
+  assert.equal(readShipment(query.replace('120', 'abc')), null);
+  assert.equal(readShipment('komada=10'), null);
+});
+
+const today = Date.parse('2026-03-05T12:00Z');
+const rows = [
+  { code: 'EUR', parity: 1, exchange_middle: 117, date_from: '2026-03-04' },
+  { code: 'HUF', parity: 100, exchange_middle: 30, date_from: '2026-03-04' },
+];
+
+test('converts via RSD and respects NBS parity and effective date', () => {
+  assert.deepEqual(crossRate(rows, 'EUR', 'RSD', today), {
+    rate: 117,
+    date: '2026-03-04',
+  });
+  assert.equal(crossRate(rows, 'RSD', 'EUR', today).rate, 1 / 117);
+  assert.equal(crossRate(rows, 'EUR', 'HUF', today).rate, 390);
+  assert.equal(crossRate(null, 'EUR', 'EUR', today).rate, 1);
+});
+
+test('missing, old, inconsistent and malformed rates cannot yield a conversion', () => {
+  for (const bad of [
+    null,
+    {},
+    { parity: 0 },
+    { date_from: '2023-07-14' },
+    { date_from: 'x' },
+    { date_from: '2034-01-15' },
+    { date_from: '2026-03-05' },
+    { exchange_middle: -1 },
+  ]) {
+    const row = bad && Object.keys(bad).length ? { ...rows[1], ...bad } : bad;
+    assert.equal(crossRate([rows[0], row], 'EUR', 'HUF', today), null);
+  }
+  assert.equal(crossRate(rows, 'CHF', 'RSD', today), null);
+});
+
+test('Serbian digraphs, upper case, categories, units and ISO codes', () => {
+  assert.equal(
+    cyrillic('Kraljevo, Čačak, Banja, Džak, Đurić'),
+    'Краљево, Чачак, Бања, Џак, Ђурић',
+  );
+  assert.equal(cyrillic('BELI DRIM 2014 DOO'), 'БЕЛИ ДРИМ 2014 ДОО');
+  assert.equal(
+    cyrillic('C/CE, kg, m³, cm, LDM, EUR, RSD'),
+    'C/CE, kg, m³, cm, LDM, EUR, RSD',
+  );
+  assert.equal(translations['sr-Cyrl']['company.legal'], 'Бели Дрим 2014 ДОО');
+});
+
+const read = file => readFileSync(file, 'utf8');
+const pages = readdirSync('.').filter(path => path.endsWith('.html'));
+const canonical = file =>
+  site.siteUrl + '/' + (file === 'index.html' ? '' : file.slice(0, -5));
+
+test('all pages have translated copy, a single main heading and working internal links', () => {
+  assert.match(translations['sr-Cyrl']['fx.backup'], /kurs\.resenje\.org/);
+  const logo = read('src/img/logoBD.svg');
+  assert.match(logo, /БЕЛИ ДРИМ/);
+  assert.doesNotMatch(logo, /BELI DRIM/i);
+  const version = JSON.parse(read('package.json')).version;
+  for (const page of pages) {
+    const html = read(page);
+    assert.ok(
+      html.includes('main.js?v=' + version) &&
+        html.includes('style.css?v=' + version),
+    );
+    const map = html.match(/<script type="importmap">(.+?)<\/script>/);
+    assert.ok(map && map.index < html.indexOf('<script type="module"'), page);
+    const { imports } = JSON.parse(map[1]);
+    for (const name of readdirSync('src/js').filter(
+      p => p.endsWith('.js') && p !== 'main.js',
+    )) {
+      const path = '/src/js/' + name;
+      assert.equal(imports[path], path + '?v=' + version);
+    }
+    for (const [, url] of html.matchAll(
+      /rel="modulepreload" href="([^"]+)"/g,
+    )) {
+      assert.equal(imports['/' + url.split('?')[0]], '/' + url);
+    }
+    assert.equal(html.match(/<h1\b/g)?.length, 1, page);
+    assert.equal(html.match(/alt="Бели Дрим"/g)?.length, 2, page);
+    assert.doesNotMatch(html, /undefined|data-i18n="[^"]+">\s*<\//);
+    for (const [, key] of html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g)) {
+      for (const dict of Object.values(translations))
+        assert.ok(dict[key], page + ' ' + key);
+    }
+    for (const [, value] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+      const url = new URL(value, canonical(page));
+      if (url.origin !== site.siteUrl) continue;
+      const path = url.pathname.slice(1) || 'index.html';
+      const target = path.includes('.') ? path : path + '.html';
+      assert.ok(existsSync(target), page + ' → ' + value);
+      if (url.hash)
+        assert.ok(
+          read(target).includes('id="' + url.hash.slice(1) + '"'),
+          value,
+        );
+    }
+  }
+});
+
+test('static SEO includes every public route exactly once, with both brand spellings', () => {
+  const sitemap = Array.from(
+    read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g),
+    m => m[1],
+  );
+  assert.deepEqual(
+    sitemap.sort(),
+    pages
+      .filter(p => p !== '404.html')
+      .map(canonical)
+      .sort(),
+  );
+  const titles = new Set();
+  for (const file of pages.filter(p => p !== '404.html')) {
+    const html = read(file);
+    const url = canonical(file);
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'), file);
+    assert.ok(html.includes('property="og:url" content="' + url + '"'), file);
+    const graph = JSON.parse(
+      html.match(/id="ld-localbusiness">(.*?)<\/script>/)[1],
+    )['@graph'];
+    assert.equal(graph[0].name, 'Beli Drim');
+    assert.ok(graph[0].alternateName.includes('Бели Дрим'));
+    assert.equal(graph[0].telephone, site.phoneDisplay);
+    titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
+  }
+  assert.equal(titles.size, sitemap.length);
+  assert.match(read('404.html'), /content="noindex"/);
+});
+
+test('offline kit contains the indexed pages and all runtime modules only under local public paths', () => {
+  const keys = JSON.parse(read('offline-assets.json'));
+  assert.ok(keys.length <= 80);
+  assert.equal(new Set(keys).size, keys.length);
+  const documents = new Map(
+    pages
+      .filter(p => p !== '404.html')
+      .map(p => [new URL(canonical(p)).pathname, p]),
+  );
+  for (const route of documents.keys()) assert.ok(keys.includes(route), route);
+  for (const file of readdirSync('src/js').filter(p => p.endsWith('.js')))
+    assert.ok(keys.includes('/src/js/' + file), file);
+  let bytes = 0;
+  for (const key of keys) {
+    assert.ok(
+      documents.has(key) ||
+        /^\/(?:site\.webmanifest|beli-drim\.vcf|src\/(?:js|css|img|fonts)\/[a-zA-Z0-9._-]+\.(?:js|css|woff2|svg|png|avif))$/.test(
+          key,
+        ),
+      key,
+    );
+    bytes += readFileSync(documents.get(key) || key.slice(1)).length;
+  }
+  assert.ok(bytes < 2000000);
+  assert.ok(!keys.includes('/offline-worker.js'));
+  assert.ok(!keys.includes('/offline-assets.json'));
+});
+
+test('phone contact uses the public company records and vCard line endings', () => {
+  const card = read('beli-drim.vcf');
+  assert.match(card, /^BEGIN:VCARD\r\nVERSION:3\.0\r\n/);
+  assert.ok(card.endsWith('END:VCARD\r\n'));
+  assert.ok(!card.replaceAll('\r\n', '').includes('\n'));
+  for (const field of [
+    'companyName',
+    'phoneHref',
+    'email',
+    'companyLegal',
+    'siteUrl',
+  ])
+    assert.ok(card.includes(':' + site[field] + '\r\n'), field);
+  assert.ok(read('kontakt.html').includes('href="beli-drim.vcf"'));
+});

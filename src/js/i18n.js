@@ -1,73 +1,79 @@
-// Lightweight i18n: applies translations to elements carrying data-i18n*,
-// persists the chosen language in localStorage, and exposes a toggle.
 import { translations } from './translations.js';
 
 const STORAGE_KEY = 'belidrim_lang';
-const DEFAULT_LANG = 'sr';
-const SUPPORTED = ['sr', 'en'];
+// Keep the legacy "sr" preference and the crawlable Latin version as default.
+const locales = new Map([
+  ['sr', 'sr-Latn'],
+  ['sr-Cyrl', 'sr-Cyrl'],
+  ['en', 'en'],
+]);
+let active;
 
 export function getLang() {
+  if (active) return active;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return SUPPORTED.includes(stored) ? stored : DEFAULT_LANG;
+    if (locales.has(stored)) active = stored;
   } catch {
-    // localStorage can throw (Safari Private Mode, storage disabled).
-    return DEFAULT_LANG;
+    // The in-memory choice still works with blocked storage.
   }
+  return active || 'sr';
 }
 
 export function t(key, lang = getLang()) {
-  const dict = translations[lang] || translations[DEFAULT_LANG];
-  return dict[key] ?? translations[DEFAULT_LANG][key] ?? key;
+  return translations[lang]?.[key] ?? translations.sr[key] ?? key;
 }
 
-// Apply the active language to a DOM subtree (defaults to the whole document).
-export function applyTranslations(lang = getLang(), root = document) {
-  // Text content
-  root.querySelectorAll('[data-i18n]').forEach((el) => {
-    el.textContent = t(el.dataset.i18n, lang);
-  });
-  // Attribute translations: data-i18n-placeholder, data-i18n-aria, data-i18n-title, data-i18n-alt
-  const attrMap = {
-    'i18nPlaceholder': 'placeholder',
-    'i18nAria': 'aria-label',
-    'i18nTitle': 'title',
-    'i18nAlt': 'alt',
-  };
-  Object.entries(attrMap).forEach(([dataKey, attr]) => {
-    root.querySelectorAll(`[data-${dataKey.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())}]`).forEach((el) => {
-      el.setAttribute(attr, t(el.dataset[dataKey], lang));
-    });
-  });
+const attributes = {
+  'data-i18n': 'textContent',
+  'data-i18n-placeholder': 'placeholder',
+  'data-i18n-aria': 'aria-label',
+  'data-i18n-title': 'title',
+  'data-i18n-alt': 'alt',
+  'data-i18n-role': 'aria-roledescription',
+};
 
-  document.documentElement.lang = lang;
-  // Reflect state on any language toggles present
-  document.querySelectorAll('[data-lang-option]').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.langOption === lang);
-    btn.setAttribute('aria-pressed', String(btn.dataset.langOption === lang));
+export function applyTranslations(lang = getLang(), root = document) {
+  document.documentElement.lang = locales.get(lang);
+  for (const [data, attr] of Object.entries(attributes)) {
+    root.querySelectorAll(`[${data}]`).forEach(el => {
+      const value = t(el.getAttribute(data), lang);
+      if (attr === 'textContent') {
+        if (el.textContent !== value) el.textContent = value;
+      } else el.setAttribute(attr, value);
+    });
+  }
+  document.querySelectorAll('[data-lang-option]').forEach(btn => {
+    const selected = btn.dataset.langOption === lang;
+    btn.classList.toggle('is-active', selected);
+    btn.setAttribute('aria-pressed', String(selected));
   });
+  const main = document.querySelector('#main');
+  if (main) {
+    main.dataset.defaultTitle ||= document.title;
+    document.title =
+      lang === 'sr'
+        ? main.dataset.defaultTitle
+        : main.querySelector('h1').textContent.trim().replace(/\s+/g, ' ') +
+          (lang === 'en' ? ' | Beli Drim' : ' | Бели Дрим');
+    main.dispatchEvent(new Event('languagechange'));
+  }
 }
 
 export function setLang(lang) {
-  if (!SUPPORTED.includes(lang)) return;
+  if (!locales.has(lang)) return;
+  active = lang;
   try {
     localStorage.setItem(STORAGE_KEY, lang);
   } catch {
-    // Storage unavailable — still apply the language for this session.
+    // No persistent storage available.
   }
   applyTranslations(lang);
 }
 
-// Wire up any [data-lang-option] buttons (rendered inside the navbar).
 export function initLanguageToggle() {
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('[data-lang-option]');
-    if (!btn) return;
-    setLang(btn.dataset.langOption);
+  document.addEventListener('click', event => {
+    const btn = event.target.closest('[data-lang-option]');
+    if (btn) setLang(btn.dataset.langOption);
   });
-}
-
-export function initI18n() {
-  applyTranslations(getLang());
-  initLanguageToggle();
 }

@@ -1,3 +1,9 @@
+import { t } from './i18n.js';
+
+// Keep Back/Forward state for the gallery in the same tab, using the existing
+// navigation entry ID. A new menu visit still opens at the first picture.
+const visits = new Map();
+
 // Image slider used on the Gallery page. Exposed as initSlider() and only
 // started when a .slider element is present on the page.
 class Slider {
@@ -9,15 +15,32 @@ class Slider {
     this.btnRight = root.querySelector('.slider__btn--right');
     this.dotContainer = root.querySelector('.dots');
 
-    this.curSlide = 0;
+    this.entry = history.state?.id ?? 0;
+    const visit = visits.get(this.entry);
     this.maxSlide = this.slides.length;
+    this.curSlide = visit?.slide < this.maxSlide ? visit.slide : 0;
+    this.paused = visit?.paused ?? false;
+    if (this.curSlide) {
+      const current = this.slides[this.curSlide].querySelector('img');
+      this.slides[0].querySelector('img').removeAttribute('fetchpriority');
+      current.loading = 'eager';
+      current.setAttribute('fetchpriority', 'high');
+    }
 
     this.createDots();
     this.createLiveRegion();
     this.init();
     this.addEventListeners();
     this.addSwipe();
-    this.startAutoplay();
+    const translate = () => {
+      this.dotContainer?.querySelectorAll('button').forEach((dot, i) => {
+        dot.setAttribute('aria-label', t('gallery.photo') + ' ' + (i + 1));
+      });
+      this.goToSlide(this.curSlide);
+    };
+    this.bindAutoplay();
+    translate();
+    this.root.closest('main').addEventListener('languagechange', translate);
   }
 
   createDots() {
@@ -25,7 +48,7 @@ class Slider {
     this.slides.forEach((_, i) => {
       this.dotContainer.insertAdjacentHTML(
         'beforeend',
-        `<button class="dots__dot" type="button" data-slide="${i}" aria-label="Slika ${i + 1}"></button>`
+        `<button class="dots__dot" type="button" data-slide="${i}" aria-label="${t('gallery.photo')} ${i + 1}"></button>`,
       );
     });
   }
@@ -46,12 +69,13 @@ class Slider {
       s.setAttribute('aria-hidden', i === slide ? 'false' : 'true');
     });
     // Announce only on user navigation, not on every autoplay tick.
-    if (this.live && !silent) this.live.textContent = `Slika ${slide + 1} / ${this.maxSlide}`;
+    if (this.live && !silent)
+      this.live.textContent = `${t('gallery.photo')} ${slide + 1} / ${this.maxSlide}`;
   }
 
   activateDot(slide) {
     if (!this.dotContainer) return;
-    this.dotContainer.querySelectorAll('.dots__dot').forEach((dot) => {
+    this.dotContainer.querySelectorAll('.dots__dot').forEach(dot => {
       const isActive = dot.dataset.slide === String(slide);
       dot.classList.toggle('dots__dot--active', isActive);
       if (isActive) dot.setAttribute('aria-current', 'true');
@@ -72,43 +96,83 @@ class Slider {
   }
 
   init() {
-    this.goToSlide(0);
-    this.activateDot(0);
+    this.goToSlide(this.curSlide);
+    this.activateDot(this.curSlide);
   }
 
   addEventListeners() {
     this.btnRight?.addEventListener('click', () => {
       this.nextSlide();
-      this.resetAutoplay?.();
     });
     this.btnLeft?.addEventListener('click', () => {
       this.prevSlide();
-      this.resetAutoplay?.();
     });
 
     // Scope arrow keys to the slider (it is focusable via tabindex="0") so they
     // don't hijack page scrolling or form-field caret movement elsewhere.
-    this.root.addEventListener('keydown', (e) => {
+    this.root.addEventListener('keydown', e => {
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
         this.prevSlide();
-        this.resetAutoplay?.();
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         this.nextSlide();
-        this.resetAutoplay?.();
       }
     });
 
-    this.dotContainer?.addEventListener('click', (e) => {
+    this.dotContainer?.addEventListener('click', e => {
       const dot = e.target.closest('.dots__dot');
       if (!dot) return;
       const slide = Number(dot.dataset.slide);
       this.curSlide = slide;
       this.goToSlide(slide);
       this.activateDot(slide);
-      this.resetAutoplay?.();
     });
+  }
+
+  // Pause for interaction, motion preferences and background tabs.
+  bindAutoplay() {
+    const control = this.root.querySelector('.slider__toggle');
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let enabled = !motion.matches && !this.paused;
+    const sync = () => {
+      clearInterval(this.timer);
+      const key = enabled ? 'gallery.pause' : 'gallery.play';
+      control.dataset.i18nAria = key;
+      control.setAttribute('aria-label', t(key));
+      control
+        .querySelector('path')
+        .setAttribute('d', enabled ? 'M8 5v14M16 5v14' : 'M7 4v16l13-8Z');
+      if (enabled && !document.hidden)
+        this.timer = setInterval(() => this.nextSlide(true), 4500);
+    };
+    const pause = e => {
+      if (!control.contains(e.target)) {
+        enabled = false;
+        sync();
+      }
+    };
+    this.root.addEventListener('focusin', pause);
+    this.root.addEventListener('pointerdown', pause);
+    control.addEventListener('click', () => {
+      enabled = !enabled;
+      sync();
+    });
+    const onMotionChange = () => {
+      enabled = false;
+      sync();
+    };
+    control.hidden = false;
+    document.addEventListener('visibilitychange', sync);
+    motion.addEventListener?.('change', onMotionChange);
+    this.destroy = () => {
+      visits.set(this.entry, { slide: this.curSlide, paused: !enabled });
+      if (visits.size > 12) visits.delete(visits.keys().next().value);
+      clearInterval(this.timer);
+      document.removeEventListener('visibilitychange', sync);
+      motion.removeEventListener?.('change', onMotionChange);
+    };
+    sync();
   }
 
   // Touch / mouse / pen swipe via Pointer Events. A horizontal drag past the
@@ -119,7 +183,7 @@ class Slider {
     let startY = 0;
     let dragging = false;
 
-    this.viewport.addEventListener('pointerdown', (e) => {
+    this.viewport.addEventListener('pointerdown', e => {
       // Let the arrows and dots handle their own clicks.
       if (e.target.closest('.slider__btn') || e.target.closest('.dots')) return;
       dragging = true;
@@ -131,7 +195,7 @@ class Slider {
       }
     });
 
-    this.viewport.addEventListener('pointerup', (e) => {
+    this.viewport.addEventListener('pointerup', e => {
       if (!dragging) return;
       dragging = false;
       const dx = e.clientX - startX;
@@ -140,46 +204,16 @@ class Slider {
       if (Math.abs(dx) > THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
         if (dx < 0) this.nextSlide();
         else this.prevSlide();
-        this.resetAutoplay?.();
       }
     });
 
     this.viewport.addEventListener('pointercancel', () => (dragging = false));
   }
-
-  // Auto-advance the carousel. Pauses on hover and while focused, resets after
-  // any manual navigation, and is fully disabled under prefers-reduced-motion.
-  startAutoplay() {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const INTERVAL = 4500;
-    const stop = () => window.clearInterval(this.timer);
-    const start = () => {
-      stop(); // never run two intervals at once
-      this.timer = window.setInterval(() => this.nextSlide(true), INTERVAL);
-    };
-    this.resetAutoplay = start;
-    start();
-    this.root.addEventListener('mouseenter', stop);
-    this.root.addEventListener('mouseleave', start);
-    this.root.addEventListener('focusin', stop);
-    this.root.addEventListener('focusout', start);
-  }
-
-  // Stop the autoplay timer. The DOM listeners go away with the slider's
-  // markup when the page content is swapped out, but an interval would not.
-  destroy() {
-    window.clearInterval(this.timer);
-    this.resetAutoplay = null;
-  }
 }
 
-let active = null;
-
-// Safe to call on every page content (first load and each soft navigation):
-// tears down the previous slider, starts one only if the new page has it.
+let active;
 export function initSlider() {
-  if (active) active.destroy();
-  active = null;
+  active?.destroy();
   const root = document.querySelector('.slider');
-  if (root && root.querySelectorAll('.slide').length) active = new Slider(root);
+  active = root?.querySelector('.slide') ? new Slider(root) : null;
 }

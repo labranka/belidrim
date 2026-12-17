@@ -1,8 +1,8 @@
 {
-  "name": "Beli Drim 2014 DOO",
-  "short_name": "Beli Drim",
-  "description": "Pouzdan prevoz robe u Srbiji i regionu — sopstveni vozni park i dugogodišnje iskustvo.",
-  "lang": "sr",
+  "name": "Бели Дрим 2014 ДОО",
+  "short_name": "Бели Дрим",
+  "description": "Pouzdan prevoz robe u Srbiji i regionu, sopstveni vozni park i dugogodišnje iskustvo.",
+  "lang": "sr-Latn",
   "start_url": "./",
   "scope": "./",
   "id": "/",
@@ -12,6 +12,12 @@
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0d2440",
+  "shortcuts": [
+    { "name": "Kalkulator tereta", "url": "./kalkulator-tereta" },
+    { "name": "Troškovi ture", "url": "./kalkulator-troskova" },
+    { "name": "Konvertor valuta", "url": "./konvertor-valuta" },
+    { "name": "Etikete", "url": "./etikete-za-palete" }
+  ],
   "icons": [
     { "src": "src/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "src/img/icon-512.png", "sizes": "512x512", "type": "image/png" },

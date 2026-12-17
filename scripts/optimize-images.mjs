@@ -23,8 +23,8 @@ const NAVY = '#0d2440';
 // width = max target width; portrait/landscape ratios are preserved.
 // withoutEnlargement keeps images that are already smaller untouched.
 const PHOTOS = [
-  ['truck1.jpg', 1200], // about-preview (~half width) + gallery slide 1
-  ['truck2.jpg', 1600], // home hero background (full-bleed)
+  ['truck1.jpg', 1200],
+  ['truck2.jpg', 1600],
   ['bd1.jpg', 1000],
   ['bd2.jpg', 1000],
   ['bd3.jpg', 1000],
@@ -77,6 +77,15 @@ async function processOg() {
   dims['highway.jpg'] = { w: meta.width, h: meta.height };
 }
 
+async function buildThumbnails() {
+  for (const [image, width] of [['bd1', 640], ['bd7', 460], ['bd9', 460], ['bd10', 460]]) {
+    await sharp(join(IMG, image + '.jpg'))
+      .resize({ width })
+      .avif({ quality: 48, effort: 5 })
+      .toFile(join(IMG, image + '-small.avif'));
+  }
+}
+
 async function buildIcons() {
   // Recolour the (blue) wordmark to white so it reads on the navy tile,
   // matching the navbar's brightness(0) invert(1) treatment.
@@ -117,9 +126,12 @@ async function buildIcons() {
   writeFileSync(join(IMG, 'favicon.ico'), ico);
 }
 
-await processPhotos();
-await processOg();
-await buildIcons();
+if (!process.argv.includes('--icons-only') && !process.argv.includes('--thumbnails-only')) {
+  await processPhotos();
+  await processOg();
+}
+if (!process.argv.includes('--thumbnails-only')) await buildIcons();
+if (!process.argv.includes('--icons-only')) await buildThumbnails();
 
 console.log('PHOTO DIMENSIONS (for width/height attrs):');
 for (const [file, d] of Object.entries(dims)) {

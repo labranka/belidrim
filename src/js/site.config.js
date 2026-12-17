@@ -16,12 +16,11 @@ export const site = {
   // URLs in each page's <head> canonical/og tags and in sitemap.xml).
   siteUrl: 'https://belidrim.rs',
 
-  // ⚠️ BEFORE GOING LIVE — replace the three [PLACEHOLDER] values below.
   // Contact — used on the Contact page and in the footer.
   phoneDisplay: '+381 65 3753999',
   phoneHref: '+381653753999',
   email: 'info@belidrim.rs', // [PLACEHOLDER] verify this mailbox is monitored
-  address: 'IV Crnogorska 30g, Kraljevo, Srbija', // full street address
+  address: 'IV Crnogorska 30g, 36000 Kraljevo, Srbija', // full street address
 
   // Map: no API key needed. Put the same address (or a Google Maps "place" query) here.
   mapQuery: 'IV Crnogorska 30g, Kraljevo, Srbija',

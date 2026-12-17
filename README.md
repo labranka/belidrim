@@ -1,126 +1,81 @@
-# Beli Drim 2014 DOO — website
+# Бели Дрим · Beli Drim 2014 DOO
 
-Static, mobile-first website for the transport company **Beli Drim 2014 DOO**.
-Serbian (default) with an English toggle. No build step — plain HTML, CSS and
-JavaScript (ES modules).
+Static, mobile-first site for a family-owned carrier in Kraljevo. Plain HTML, CSS and ES modules run on GitHub Pages at [belidrim.rs](https://belidrim.rs/). Pushing to `main` publishes the site. No application server or client framework is required.
+
+## Work locally
+
+Run `npm start` with Node.js and open [localhost:3000](http://127.0.0.1:3000/). The preview server supports the same extensionless paths as GitHub Pages. A basic Python file server only understands the filenames with the HTML extension.
+
+After changing a page, business details or translations, run the following commands and include the generated HTML, sitemap, public vCard and offline asset list in your changes.
+
+```sh
+npm run build
+npm test
+```
+
+The build only uses Node.js built-ins. It fills in the shared layout, Latin Serbian copy, image descriptions, metadata, structured data and sitemap. Bump `version` in `package.json` before releasing stylesheet or module changes. The build updates their URLs, the module import map and preload hints together. GitHub Actions also runs the test suite on each push to main and pull request. Publishing still uses the existing GitHub Pages branch configuration.
 
 ## Pages
-| File | Page |
-|------|------|
-| `index.html` | Home / Početna |
-| `about-us.html` | About / O nama |
-| `gallery.html` | Gallery / Galerija |
-| `zaposlenje.html` | Careers / Zaposlenje |
-| `kontakt.html` | Contact / Kontakt |
 
-## ✅ Before going live (checklist)
-1. **Web3Forms key** — set `web3formsKey` in `src/js/site.config.js` (see below), or **both** the contact and careers forms silently fail. Submit each form once after deploy to confirm an email arrives.
-2. **Email** — confirm `email` in `site.config.js` is a real, monitored mailbox.
-3. **Phone** — `phoneDisplay` / `phoneHref` are already set; double-check they match.
-4. *(Optional)* **Social links** — add `social.facebook` / `social.instagram` URLs to show the footer "Pratite nas" column.
-5. **Custom domain?** — if you move off `labranka.github.io/belidrim`, update `siteUrl` in `site.config.js` **and** the absolute `canonical` / `og:*` URLs in each page `<head>` and in `sitemap.xml`.
+| URL | Purpose |
+| --- | --- |
+| `/` | Freight services, fleet highlights, tools and the interactive pallet preview at `#palete` |
+| `/transport-robe` | Domestic and international freight, interactive checklist at `#priprema` and questions |
+| `/kalkulator-tereta` | Mixed loads, volume, gross weight, loading metres and a printable layout |
+| `/kalkulator-troskova` | Compare two trips, including empty kilometres, fuel, tolls and other costs |
+| `/etikete-za-palete` | Number, preview, print and reprint package labels on A4 paper |
+| `/konvertor-valuta` | Currency conversion for freight expenses |
+| `/about-us` | Company |
+| `/gallery` | Fleet gallery |
+| `/zaposlenje` | Driver applications |
+| `/kontakt` | Business details, downloadable contact, map, enquiries and pickup worksheet |
 
-> Anything still tagged `[PLACEHOLDER]` in `site.config.js` must be replaced first.
+The root `404.html` page stays out of the sitemap. Update the page registry in `scripts/seo-build.mjs` when adding an indexed page. Keep visible services and service areas consistent with the company's confirmed routes.
 
-## Edit your business details (most common change)
-Open **`src/js/site.config.js`** — it is the single place for phone, email,
-address, map location, social links and the contact-form key. Everything on the
-site (footer, contact page, forms) reads from this one file.
+## Language and identity
 
-## Edit text / translations
-All visible text lives in **`src/js/translations.js`** as `sr` (Serbian) and
-`en` (English). Change the value next to a key and it updates on every page.
+- The [logo](src/img/logoBD.svg) keeps the original mountain and road artwork above the Cyrillic name in every language. Header, footer, icons and social previews use the same SVG.
+- Edit `src/js/translations.js` for Latin Serbian and English. `src/js/serbian.js` converts those Serbian strings into Cyrillic at runtime. Check unusual proper nouns, digraphs, acronyms and units when adding copy. User input stays in the original script.
+- All indexed pages ship full Serbian Latin text for first paint and indexing. Each page has one canonical URL. Language selection changes the view locally and remembers the choice in `belidrim_lang` when storage is available.
+- [Manrope](https://fontsource.org/fonts/manrope/about) is self-hosted with its [OFL license](src/fonts/Manrope-LICENSE.txt). The Latin extension file contains the Serbian letters č, ć, đ, š and ž in both cases. The [homepage artwork notes](docs/hero.md) include the reference and prompt.
 
-## Contact & careers forms (Web3Forms)
-The forms send straight to your email using a free service — no server needed.
-1. Go to <https://web3forms.com>, enter your email, and copy the **Access Key**.
-2. Paste it into `web3formsKey` in `src/js/site.config.js`.
-Until a real key is set, the forms will show an error on submit.
+The magnifier opens a local search of pages, common questions and tools. Use Ctrl+/ or Cmd+/ outside form fields, then the arrow keys, Enter or Escape. Edit the aliases and deep links in `src/js/finder.js`. Both Serbian scripts, unaccented Latin and English work regardless of the page language. For example, `12 палета` opens the same editable example as `12 pallets`. The search string stays on the device.
 
-## Map
-The contact-page map needs **no API key**. Just set `mapQuery` in
-`src/js/site.config.js` to your address (e.g. `"Kralja Petra 1, Beograd, Srbija"`).
+## Transport tools and forms
 
-## Navigation & page transitions
-Moving between pages feels like one page: internal links are fetched in the
-background, only the `<main>` content is swapped and the URL is updated, so the
-navbar and footer never reload and nothing flashes. The animation uses only
-opacity and transform, so it is smooth on phones (iOS Safari included):
+### Cargo and dispatch
 
-- From the open mobile menu, the menu is the transition: the page is swapped
-  underneath it, then the menu fades away and reveals the new page.
-- From any other link, the old view is kept as a frozen layer over the new page
-  and faded out (a real crossfade, no flash in between).
-- The top of the new page then rises into place.
+`src/js/shipment.js` accepts up to eight groups. Each group has a count, three measurements in centimetres and the gross weight of one unit in kilograms. Include the pallet and packaging. The homepage, search and calculator start from a 120 × 80 × 150 cm, 300 kg example. Replace the sample values before requesting a quote.
 
-Under "reduce motion" the swap is instant, and so is Back/Forward on iOS (the
-swipe gesture already animates). Pages are prefetched on hover / touch (and
-quietly after load) so clicks are instant.
+Loading metres use a reference width of 2.4 m. The 3D and top views try two arrangements on a 13.6 × 2.4 m floor. The drawing allows rotation and assumes no gaps or stacking. It caps the displayed height at 270 cm and skips drawings above 120 pieces. The totals always use actual inputs. The carrier needs to confirm vehicle fit, actual loading constraints and price. See [EPAL dimensions](https://www.epal-pallets.org/eu-en/load-carriers/overview) and the [DHL loading metre definition](https://www.dhl.com/content/dam/dhl/local/se/dhl-freight/documents/pdf/sv/se-freight-product-specific-terms-and-conditions-domestic-en.pdf#page=37).
 
-- This is all in `src/js/navigation.js`. Anything unexpected (offline, 404,
-  non-HTML) falls back to a normal full page load.
-- Every page module is re-initialised after a swap (see `initPage()` in
-  `src/js/main.js`). If you add a new page script, call it from there and make
-  sure it can run more than once.
-- Add `data-no-swap` to a link to force a normal full page load for it.
-- The timing lives in the "Page transitions" block of `src/css/style.css` (the
-  mobile menu sheet is in the "Navbar" block) and in the constants at the top of
-  `src/js/navigation.js`.
+Shared links, labels and enquiries carry one set of five numeric query parameters per group. These numbers can appear in history and server logs. The destination validates the complete set and recalculates totals. Do not put personal or route information into the query.
 
-## Preview locally
-The site uses ES modules, so it must be opened through a small web server
-(not by double-clicking the file). From this folder run either:
+- Use the diagram toggle before printing a cargo sheet. Both views work with Print to PDF.
+- Labels are for internal identification. The label page prints four per A4 portrait sheet and supports batches of 100 or a single numbered reprint. Turn off browser headers and footers. When opened from a load, the total is locked to the shipment. Edit the count in the load calculator to keep dimensions consistent.
+- The pickup worksheet is available from the enquiry after entering a route, date, goods or a load. It copies only those fields. The contact fields and free-text message stay out of the worksheet. This is a planning aid. Confirm the booking directly with the carrier.
+- Drafts, labels, checklists and calculations stay in page memory during soft navigation. A full reload starts a fresh session. A successful response clears the submitted enquiry if it still matches the current draft. Later edits survive a delayed response.
 
-```bash
-python3 -m http.server 3000      # then open http://localhost:3000
-# or
-npm run serve                    # uses npx serve
-```
+### Trip costs and currency
 
-## Project structure
-```
-index.html, about-us.html, gallery.html, zaposlenje.html, kontakt.html
-src/css/style.css        — all styles (mobile-first)
-src/js/
-  main.js                — entry point (loaded by every page)
-  site.config.js         — YOUR business details (edit this)
-  translations.js        — all SR/EN text (edit this)
-  layout.js              — shared navbar + footer
-  navigation.js          — soft navigation + page transitions
-  i18n.js                — language toggle engine
-  contact.js             — contact info + map
-  forms.js               — form submission (Web3Forms)
-  controller.js          — gallery slider
-src/img/                 — images and logo
-```
+Enter the same currency for all charges. The RSD and EUR tabs each keep their own example prices and local edits. Changing tabs does not apply an exchange rate. The cost tool rounds individual charges to cents, shows costs per travelled and per loaded kilometre, and can transfer the total to the converter in memory. All example costs are illustrative.
 
-## Images / performance
-Photos are served as optimised **AVIF + WebP + JPEG** via `<picture>` (the browser
-picks the smallest format it supports). To re-optimise after adding/replacing
-source photos in `src/img/`, run:
+The converter loads the [current NBS middle exchange rate list](https://webappcenter.nbs.rs/ExchangeRateWebApp/ExchangeRate/CurrentMiddleRate) directly. It validates the list date, positive quotes, currency codes and units, including 100 HUF per quote. If the official table is unavailable, the [Kurs API](https://kurs.resenje.org/doc/) fallback must match the effective weekday. The NBS list may carry over during bank holidays. Automatic results identify the actual source and date. The converter refreshes after 15 minutes or at the 08:00 Belgrade changeover, whichever comes first. Unavailable rates leave manual conversion enabled. Only the list is requested. Amounts and manual rates stay on the device.
 
-```bash
-npm run optimize:images   # resizes + recompresses + regenerates webp/avif + favicons
-```
+Enter a thousand as 1000 or 1 000. A single comma or period is a decimal separator. Counts use digits only. Monetary calculations use integer ratios and half-up rounding to two decimal places. Currency swaps preserve the original manual rate and cross-currency conversions never use the rounded display rate. Run `npm test` for fixed examples, boundary conditions, all 64 currency pairs and 10,000 independent checks of trip costs.
 
-This runs `scripts/optimize-images.mjs` (needs `npm install --no-save sharp png-to-ico`).
-It also builds the favicon / PWA icon set (`favicon.ico`, `favicon-16/32.png`,
-`apple-touch-icon.png`, `icon-192/512.png`) from the brand logo. After resizing,
-update the `width`/`height` attributes on the affected `<img>` tags (the script
-prints the new dimensions).
+Edit `src/js/site.config.js` for company details, map location and Web3Forms configuration. Review the structured street address and service area in `scripts/seo-build.mjs` when moving. Keep the public email and delivery mailbox verified. Automated testing should intercept both form endpoints to avoid sending test messages to staff.
 
-## SEO / social
-Each page carries a unique title + description, canonical URL, Open Graph +
-Twitter card tags, and the site ships `sitemap.xml`, `robots.txt`,
-`site.webmanifest` and a branded favicon set. `LocalBusiness` JSON-LD is injected
-on every page from `site.config.js` (no fake data — the phone only appears once a
-real number is set).
+## Working without a connection
 
-## Hosting
-Deployed with **GitHub Pages** — pushing to the `main` branch publishes the site.
-The custom `404.html` is served automatically for unknown URLs.
+The Save tools button appears on calculator pages in browsers with service worker and Cache Storage support on HTTPS or localhost. The first click downloads the public paths generated in `offline-assets.json`. The build in `scripts/offline-pack.mjs` limits the uncompressed package to 80 files and 2 MB. Include new local dependencies in this manifest.
 
-## Cache busting
-`style.css` and `main.js` are referenced with a `?v=` query (the version in
-`package.json`). Bump it in `package.json` **and** in every page `<head>` after
-changing CSS or JS, or returning visitors may keep the old files for a while.
+- `src/js/offline.js` installs `offline-worker.js` only on request. The worker uses the network first and falls back to public same-origin files on network failure. It never writes visitor input. Stored keys contain no query strings.
+- Save a copy before leaving coverage. Refresh it from any tool after a release. An interrupted asset download keeps the last working package. Remove saved copy unregisters this worker and deletes its named cache. A browser can evict stored files.
+- Live rates, maps, traffic sites and submissions need connectivity. The site does not queue or automatically resend messages. A draft can be copied while offline.
+
+## Navigation and images
+
+`src/js/navigation.js` owns soft navigation, history restoration and prefetch. It keeps up to 12 page responses and four responsive image sets. It skips speculative requests for queries, slow networks, hidden tabs and data saver. The open mobile menu fades over the new page. Other links crossfade in about 180 ms. Reduced motion skips the effects. Use `data-no-swap` for links that require a full load. Initialize each page module in `src/js/main.js` and clean up timers and external listeners on swaps.
+
+Image processing is optional. To regenerate only the derived images, install the build tools temporarily with `npm install --no-save --no-package-lock sharp png-to-ico`, then use `npm run thumbnails`, `npm run icons` or `npm run og`. The original `npm run optimize:images` also recompresses source JPEGs in place. Run that command only on fresh source photos.

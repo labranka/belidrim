@@ -1,2 +1,4 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# Preserve the CRLF line endings of downloadable contacts.
+*.vcf -text whitespace=cr-at-eol

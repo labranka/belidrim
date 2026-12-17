@@ -1,14 +1,19 @@
 // Pre-render the default Serbian copy into the static HTML so crawlers, social
 // scrapers and AI bots that don't run JS still see real content. It writes each
 // translations.js[sr] string as the inner text of the matching data-i18n
-// element. i18n.js still overwrites textContent at runtime (identical for SR,
-// translated for EN), so this never changes what visitors see — it only fills
-// the server document. Re-run after editing copy:  npm run prerender
+// element. The generated initial language script shares the runtime i18n
+// functions. Re-run npm run prerender after editing either copy or language logic.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { site, mapEmbedSrc } from '../src/js/site.config.js';
 import { translations } from '../src/js/translations.js';
+import {
+  languageForCountry,
+  deviceLanguage,
+  initialLanguage,
+  localizePage,
+} from '../src/js/i18n.js';
 import { toolNav } from './tool-nav.mjs';
 import { headerMarkup, footerMarkup } from '../src/js/layout.js';
 
@@ -56,6 +61,32 @@ const card = [
 ];
 writeFileSync(join(root, 'beli-drim.vcf'), card.join('\r\n'));
 
+// Localize parsed text before deferred modules arrive. The static Latin
+// document remains readable with JavaScript off. Only ship keys on this page.
+function firstPaint(html) {
+  const keys = new Set(
+    Array.from(html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), m => m[1]),
+  );
+  const copy = {};
+  for (const lang of ['sr-Cyrl', 'en']) {
+    copy[lang] = Object.fromEntries(
+      [...keys].map(key => [key, translations[lang][key]]),
+    );
+  }
+  const dictionary = JSON.stringify(copy).replaceAll('<', '\\u003c');
+  return [
+    '    <script id="first-language">',
+    '    (function () {',
+    ...[languageForCountry, deviceLanguage, initialLanguage, localizePage].map(
+      fn => fn.toString(),
+    ),
+    'const lang = initialLanguage(window);',
+    "if (lang !== 'sr') localizePage(lang, " + dictionary + '[lang]);',
+    '    })();',
+    '    </script>',
+  ].join('\n');
+}
+
 let total = 0;
 for (const page of PAGES) {
   const path = join(root, page);
@@ -64,6 +95,10 @@ for (const page of PAGES) {
     `$1?v=${version}`,
   );
 
+  html = html.replace(
+    /    <script id="first-language">[\s\S]*?<\/script>\n/,
+    '',
+  );
   // Discover shared dependencies without waiting for several sequential module
   // fetches. Preload page-specific code only on direct visits to that tool.
   const helpers = ['serbian', 'shipment', 'calculations'];
@@ -204,6 +239,7 @@ for (const page of PAGES) {
       '$1' + escHtml(mapEmbedSrc),
     );
 
+  html = html.replace(/<\/footer>\n/, end => end + firstPaint(html) + '\n');
   writeFileSync(path, html);
   console.log(`${page}: ${count} nodes pre-rendered`);
   total += count;

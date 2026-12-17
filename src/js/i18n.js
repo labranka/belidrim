@@ -1,43 +1,89 @@
 import { translations } from './translations.js';
 
-const STORAGE_KEY = 'belidrim_lang';
-// Keep the legacy "sr" preference and the crawlable Latin version as default.
-const locales = new Map([
-  ['sr', 'sr-Latn'],
-  ['sr-Cyrl', 'sr-Cyrl'],
-  ['en', 'en'],
-]);
-let active;
+// These functions are also used by the build for the first paint. Keep them
+// independent of module state. Only an explicit visitor choice is persistent.
+export function languageForCountry(code) {
+  if (typeof code !== 'string' || !/^[a-z]{2}$/i.test(code)) return null;
+  const country = code.toUpperCase();
+  if (['XX', 'ZZ'].includes(country)) return null;
+  if (country === 'RS') return 'sr-Cyrl';
+  if (['BA', 'ME', 'HR', 'SI', 'MK'].includes(country)) return 'sr';
+  return 'en';
+}
 
-export function getLang() {
-  if (active) return active;
+export function deviceLanguage(zone, tag) {
+  const regions = {
+    'Europe/Belgrade': 'RS',
+    'Europe/Sarajevo': 'BA',
+    'Europe/Podgorica': 'ME',
+    'Europe/Zagreb': 'HR',
+    'Europe/Ljubljana': 'SI',
+    'Europe/Skopje': 'MK',
+  };
+  if (Object.prototype.hasOwnProperty.call(regions, zone))
+    return languageForCountry(regions[zone]);
+  // Fixed offsets and UTC cannot distinguish countries. In that case prefer
+  // an explicit locale region, then the visitor's language and script.
+  if (
+    /^(Europe|Asia|Africa|America|Australia|Pacific|Atlantic|Indian|Antarctica)\//.test(
+      zone,
+    )
+  )
+    return 'en';
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (locales.has(stored)) active = stored;
+    const locale = new Intl.Locale(tag);
+    if (locale.region) return languageForCountry(locale.region) || 'en';
+    if (locale.language === 'sr')
+      return locale.script === 'Latn' ? 'sr' : 'sr-Cyrl';
+    if (['hr', 'bs', 'sl', 'mk', 'cnr'].includes(locale.language)) return 'sr';
   } catch {
-    // The in-memory choice still works with blocked storage.
+    // Older and privacy-restricted browsers may omit locale information.
   }
-  return active || 'sr';
+  return 'en';
+}
+
+export function initialLanguage(browser) {
+  try {
+    const saved = browser.localStorage.getItem('belidrim_lang');
+    if (['sr', 'sr-Cyrl', 'en'].includes(saved)) return saved;
+  } catch {
+    // Storage is optional.
+  }
+  let zone;
+  try {
+    zone = browser.Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    // Locale-only fallback.
+  }
+  return deviceLanguage(zone, browser.navigator.language);
+}
+
+let active;
+export function getLang() {
+  if (typeof window === 'undefined') return 'sr';
+  return (active ??= initialLanguage(window));
 }
 
 export function t(key, lang = getLang()) {
   return translations[lang]?.[key] ?? translations.sr[key] ?? key;
 }
 
-const attributes = {
-  'data-i18n': 'textContent',
-  'data-i18n-placeholder': 'placeholder',
-  'data-i18n-aria': 'aria-label',
-  'data-i18n-title': 'title',
-  'data-i18n-alt': 'alt',
-  'data-i18n-role': 'aria-roledescription',
-};
-
-export function applyTranslations(lang = getLang(), root = document) {
-  document.documentElement.lang = locales.get(lang);
+// The initial HTML and subsequent route changes use the same DOM operations.
+// Do not translate input values or move focus when the language changes.
+export function localizePage(lang, dictionary, root = document) {
+  const attributes = {
+    'data-i18n': 'textContent',
+    'data-i18n-placeholder': 'placeholder',
+    'data-i18n-aria': 'aria-label',
+    'data-i18n-title': 'title',
+    'data-i18n-alt': 'alt',
+    'data-i18n-role': 'aria-roledescription',
+  };
+  document.documentElement.lang = lang === 'sr' ? 'sr-Latn' : lang;
   for (const [data, attr] of Object.entries(attributes)) {
-    root.querySelectorAll(`[${data}]`).forEach(el => {
-      const value = t(el.getAttribute(data), lang);
+    root.querySelectorAll('[' + data + ']').forEach(el => {
+      const value = dictionary[el.getAttribute(data)];
+      if (value == null) return;
       if (attr === 'textContent') {
         if (el.textContent !== value) el.textContent = value;
       } else el.setAttribute(attr, value);
@@ -56,15 +102,19 @@ export function applyTranslations(lang = getLang(), root = document) {
         ? main.dataset.defaultTitle
         : main.querySelector('h1').textContent.trim().replace(/\s+/g, ' ') +
           (lang === 'en' ? ' | Beli Drim' : ' | Бели Дрим');
-    main.dispatchEvent(new Event('languagechange'));
   }
 }
 
+export function applyTranslations(lang = getLang(), root = document) {
+  localizePage(lang, translations[lang], root);
+  document.querySelector('#main')?.dispatchEvent(new Event('languagechange'));
+}
+
 export function setLang(lang) {
-  if (!locales.has(lang)) return;
+  if (!Object.prototype.hasOwnProperty.call(translations, lang)) return;
   active = lang;
   try {
-    localStorage.setItem(STORAGE_KEY, lang);
+    localStorage.setItem('belidrim_lang', lang);
   } catch {
     // No persistent storage available.
   }

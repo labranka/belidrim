@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = site.siteUrl;
-const OG_IMG = `${ORIGIN}/src/img/og-default.jpg?v=5`;
+const OG_IMG = `${ORIGIN}/src/img/og-default.jpg?v=6`;
 const OG_ALT =
   'Kamion firme Beli Drim na putu, transport robe u Srbiji i regionu';
 

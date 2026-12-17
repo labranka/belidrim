@@ -2,7 +2,7 @@
 // Positions describe the focal point in the grid. The viewer preserves the
 // complete original frame even when the preview is a landscape crop.
 export const photos = [
-  ['bd7', 8, 1000, 1250, 'trucks vans', 61, 'flota'],
+  ['bd7', 8, 1000, 1250, 'trucks vans', 61, 'flota', 2],
   ['bd2', 3, 1000, 1334, 'trailers', 49, 'prikolice'],
   ['bd9', 10, 896, 1027, 'trucks', 78, 'pored-polja'],
   ['bd8', 9, 1000, 1333, 'vans', 56, 'kombi'],
@@ -13,7 +13,7 @@ export const photos = [
   ['bd4', 5, 768, 1376, 'trucks', 64, 'parking'],
   ['bd10', 11, 1000, 750, 'trailers', 57, 'vrata-prikolice'],
   ['truck1', 1, 1200, 800, 'trucks', 50, 'kabina'],
-].map(([file, id, width, height, groups, focus, slug]) => ({
+].map(([file, id, width, height, groups, focus, slug, revision]) => ({
   file,
   id,
   width,
@@ -21,6 +21,7 @@ export const photos = [
   groups: groups.split(' '),
   focus,
   slug,
+  version: revision ? '?v=' + revision : '',
 }));
 
 const icons = {
@@ -38,26 +39,18 @@ const expand =
   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6m0 6 7-7"/></svg>';
 
 const leadSize = '(max-width: 760px) 90vw, (max-width: 1440px) 60vw, 840px';
-function candidates(file, width) {
+function candidates({ file, width, version }) {
   const name = 'src/img/' + file;
-  return (
-    name +
-    '-small.avif ' +
-    thumbnailWidth(file) +
-    'w, ' +
-    name +
-    '.avif ' +
-    width +
-    'w'
-  );
+  return `${name}-small.avif${version} ${thumbnailWidth(file)}w, ${name}.avif${version} ${width}w`;
 }
 
 export function galleryPreload() {
-  const { file, width } = photos[0];
-  return `<link rel="preload" as="image" type="image/avif" href="src/img/${file}.avif" imagesrcset="${candidates(file, width)}" imagesizes="${leadSize}" fetchpriority="high" />`;
+  const first = photos[0];
+  return `<link rel="preload" as="image" type="image/avif" href="src/img/${first.file}.avif${first.version}" imagesrcset="${candidates(first)}" imagesizes="${leadSize}" fetchpriority="high" />`;
 }
 
-function tile({ file, id, width, height, groups, focus, slug }, i) {
+function tile(photo, i) {
+  const { file, id, width, height, groups, focus, slug, version } = photo;
   const name = 'src/img/' + file;
   const loading =
     i === 0 ? 'fetchpriority="high"' : 'loading="lazy" fetchpriority="low"';
@@ -66,11 +59,11 @@ function tile({ file, id, width, height, groups, focus, slug }, i) {
       ? leadSize
       : 'auto, (max-width: 760px) 44vw, (max-width: 1440px) 30vw, 416px';
   return `            <figure id="foto-${slug}" class="fleet-shot" data-groups="${groups.join(' ')}" style="--focus: ${focus}%">
-              <a class="fleet-shot__link" href="${name}.jpg" data-no-swap data-no-instant>
+              <a class="fleet-shot__link" href="${name}.jpg${version}" data-no-swap data-no-instant>
                 <picture>
-                  <source type="image/avif" srcset="${candidates(file, width)}" sizes="${sizes}" />
-                  <source type="image/webp" srcset="${name}.webp" />
-                  <img src="${name}.jpg" width="${width}" height="${height}" data-i18n-alt="gallery.alt${id}" alt="" ${loading} />
+                  <source type="image/avif" srcset="${candidates(photo)}" sizes="${sizes}" />
+                  <source type="image/webp" srcset="${name}.webp${version}" />
+                  <img src="${name}.jpg${version}" width="${width}" height="${height}" data-i18n-alt="gallery.alt${id}" alt="" ${loading} />
                 </picture>
                 <span class="fleet-shot__expand" aria-hidden="true">${expand}</span>
                 <span class="fleet-shot__caption" aria-hidden="true" data-i18n="gallery.alt${id}"></span>

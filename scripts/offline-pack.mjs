@@ -18,7 +18,7 @@ export function writeOfflineIndex(root, pages) {
     ...assets('src/fonts', /\.woff2$/),
     ...assets(
       'src/img',
-      /^(?:logoBD\.svg|apple-touch-icon\.png|favicon-\d+\.png|icon-\d+\.png|(?:bd\d+(?:-small)?|truck1|transport-\d+)\.avif)$/,
+      /^(?:logoBD\.svg|apple-touch-icon\.png|favicon-\d+\.png|icon-\d+\.png|(?:(?:bd\d+|truck1)(?:-small)?|transport-\d+)\.avif)$/,
     ),
   ];
   const size = entries.reduce(

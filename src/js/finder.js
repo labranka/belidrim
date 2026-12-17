@@ -88,7 +88,7 @@ const pages = [
     'gallery',
     'gallery.title',
     'gallery.eyebrow',
-    'vozila kamioni slike fotografije prikolice trucks',
+    'vozila kamioni slike fotografije galerija prikolice kombi dostavna vozila flota kamiona trucks vans trailers vehicles fleet photos gallery',
   ],
   [
     'zaposlenje',

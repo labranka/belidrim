@@ -14,6 +14,7 @@ import {
   initialLanguage,
   localizePage,
 } from '../src/js/i18n.js';
+import { galleryMarkup, galleryPreload } from './gallery.mjs';
 import { toolNav } from './tool-nav.mjs';
 import { headerMarkup, footerMarkup } from '../src/js/layout.js';
 
@@ -183,6 +184,17 @@ for (const page of PAGES) {
         '        <section class="tool-help">',
         offline + '\n        <section class="tool-help">',
       );
+  }
+
+  if (page === 'gallery.html') {
+    html = html.replace(
+      /<link rel="preload" as="image" [^>]+>/,
+      galleryPreload(),
+    );
+    html = html.replace(
+      /(<!-- fleet:start -->)[\s\S]*?(<!-- fleet:end -->)/,
+      (_, start, end) => start + '\n' + galleryMarkup() + '\n        ' + end,
+    );
   }
 
   let count = 0;

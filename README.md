@@ -26,7 +26,7 @@ The build only uses Node.js built-ins. It fills in the shared layout, Latin Serb
 | `/etikete-za-palete` | Number, preview, print and reprint package labels on A4 paper |
 | `/konvertor-valuta` | Currency conversion for freight expenses |
 | `/about-us` | Company |
-| `/gallery` | Fleet gallery |
+| `/gallery` | Fleet photos, vehicle filters and a full-screen viewer |
 | `/zaposlenje` | Driver applications |
 | `/kontakt` | Business details, downloadable contact, map, enquiries and pickup worksheet |
 
@@ -75,6 +75,14 @@ The Save tools button appears on calculator pages in browsers with service worke
 - `src/js/offline.js` installs `offline-worker.js` only on request. The worker uses the network first and falls back to public same-origin files on network failure. It never writes visitor input. Stored keys contain no query strings.
 - Save a copy before leaving coverage. Refresh it from any tool after a release. An interrupted asset download keeps the last working package. Remove saved copy unregisters this worker and deletes its named cache. A browser can evict stored files.
 - Live rates, maps, traffic sites and submissions need connectivity. The site does not queue or automatically resend messages. A draft can be copied while offline.
+
+## Fleet gallery
+
+Edit `scripts/gallery.mjs` to change the order, category tags, intrinsic dimensions and crop positions of the photos. Each identifier refers to an alt text in `src/js/translations.js`. The gallery grid, category list and ImageGallery metadata use the same source. Keep JPEG, WebP and AVIF files for each photo. Run `npm run thumbnails` when adding photos and include the previews in the offline package.
+
+Open a photo for its original framing, or start a slideshow for just the selected category. In the viewer, use the arrows, swipe or select a thumbnail. Home and End skip to the first and last photo. Select the magnifier to zoom and drag to pan. Escape closes the viewer. Plain image links work without JavaScript.
+
+The link button copies the address of the open photo. A URL such as `/gallery#foto-kombi` opens the original frame and falls back to the corresponding tile without JavaScript. Keep the slug of each published photo stable when changing its position or categories.
 
 ## Navigation and images
 

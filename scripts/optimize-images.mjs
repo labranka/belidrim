@@ -13,6 +13,7 @@
 // width/height attributes (prevents layout shift).
 
 import sharp from 'sharp';
+import { photos, thumbnailWidth } from './gallery.mjs';
 import pngToIco from 'png-to-ico';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -78,7 +79,8 @@ async function processOg() {
 }
 
 async function buildThumbnails() {
-  for (const [image, width] of [['bd1', 640], ['bd7', 460], ['bd9', 460], ['bd10', 460]]) {
+  for (const { file: image } of photos) {
+    const width = thumbnailWidth(image);
     await sharp(join(IMG, image + '.jpg'))
       .resize({ width })
       .avif({ quality: 48, effort: 5 })

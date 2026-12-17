@@ -2,6 +2,8 @@
 // a static JSON-LD @graph (LocalBusiness + WebSite + BreadcrumbList) so the
 // LocalBusiness signal is crawlable on the first non-rendering pass, and a few
 // completeness meta tags. Re-run after editing page meta:  npm run seo
+import { photos } from './gallery.mjs';
+import { translations } from '../src/js/translations.js';
 import { site } from '../src/js/site.config.js';
 import { writeOfflineIndex } from './offline-pack.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -147,6 +149,23 @@ function jsonLd(crumb) {
         url: `${ORIGIN}/transport-robe#${id}`,
       });
     }
+  }
+  if (crumb?.path === '/gallery') {
+    graph.push({
+      '@type': 'ImageGallery',
+      '@id': ORIGIN + '/gallery#fleet',
+      url: ORIGIN + '/gallery',
+      name: translations.sr['gallery.title'],
+      isPartOf: { '@id': website['@id'] },
+      about: { '@id': localBusiness['@id'] },
+      image: photos.map(({ file, id, width, height }) => ({
+        '@type': 'ImageObject',
+        contentUrl: ORIGIN + '/src/img/' + file + '.jpg',
+        caption: translations.sr['gallery.alt' + id],
+        width,
+        height,
+      })),
+    });
   }
   if (crumb) {
     graph.push({

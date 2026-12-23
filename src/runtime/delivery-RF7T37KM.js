@@ -1,4 +1,4 @@
-import{e as F}from"./chunk-WQENGXWH.js";var Q=`<svg xmlns="http://www.w3.org/2000/svg" class="run__model" viewBox="0 0 960 276" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+import{e as F}from"./chunk-WQENGXWH.js";var U=`<svg xmlns="http://www.w3.org/2000/svg" class="run__model" viewBox="0 0 960 276" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
   <defs>
     <linearGradient id="kv-fabric" x2="0" y2="1">
       <stop stop-color="#657990"/><stop offset=".04" stop-color="#cfd8e1"/><stop offset=".18" stop-color="#f8fafc"/>
@@ -222,149 +222,221 @@ import{e as F}from"./chunk-WQENGXWH.js";var Q=`<svg xmlns="http://www.w3.org/200
 </svg>
 `;var W=`<div class="run__sky" aria-hidden="true">
   <span class="run__sun"></span>
-  <svg aria-hidden="true" class="run__hills" viewBox="0 0 1600 240" preserveAspectRatio="none">
+  <svg class="run__hills" viewBox="0 0 1600 240" preserveAspectRatio="none">
     <defs>
-      <radialGradient id="kv-window">
-        <stop stop-color="#fff5c3" />
-        <stop offset="1" stop-color="#ff9d4c" stop-opacity="0" />
+      <linearGradient id="drim-peaks">
+        <stop stop-color="#1b374f" />
+        <stop offset=".31" stop-color="#bf7272" />
+        <stop offset=".52" stop-color="#654e68" />
+        <stop offset="1" stop-color="#18304d" />
+      </linearGradient>
+      <linearGradient id="drim-water" x2="0" y2="1">
+        <stop stop-color="#93d4c7" />
+        <stop offset=".24" stop-color="#3caaa9" />
+        <stop offset=".63" stop-color="#156582" />
+        <stop offset="1" stop-color="#0b3859" />
+      </linearGradient>
+      <linearGradient id="drim-falls">
+        <stop stop-color="#4ca6b7" />
+        <stop offset=".21" stop-color="#cff9ec" />
+        <stop offset=".69" stop-color="#fffce1" />
+        <stop offset="1" stop-color="#83d7dd" />
+      </linearGradient>
+      <radialGradient id="drim-mist">
+        <stop stop-color="#e2fff7" stop-opacity=".85" />
+        <stop offset="1" stop-color="#97f4ef" stop-opacity="0" />
       </radialGradient>
-      <linearGradient id="kv-peak" x2="0" y2="1">
-        <stop stop-color="#314361" />
-        <stop offset="1" stop-color="#965d64" />
-      </linearGradient>
-      <linearGradient id="kv-ridge" x2="0" y2="1">
-        <stop stop-color="#173552" />
-        <stop offset="1" stop-color="#34415c" />
-      </linearGradient>
-      <linearGradient id="kv-river">
-        <stop stop-color="#0e2d44" />
-        <stop offset=".27" stop-color="#d88f66" />
-        <stop offset=".47" stop-color="#12304c" />
-        <stop offset="1" stop-color="#102538" />
-      </linearGradient>
-      <g id="kv-poplar">
-        <path d="M0 0v-36" stroke="#071a2c" stroke-width="2" />
-        <path
-          d="M0-51C-3-48-2-41-4-40Q-7-32-5-26C-8-22-9-17-6-11Q-6-5 0-5C4-5 9-9 5-18Q8-21 5-27C7-36 3-37 4-42Z"
-          fill="#081c2e"
-        />
-      </g>
-      <pattern id="kv-city" width="103" height="66" patternUnits="userSpaceOnUse" y="146">
-        <path fill="#10253c" d="M0 66V41h10V25h13v34h5V43h13V30h6v-8h8v8h7v21h8V35h14v9h3V16h13v37h3v13z" />
-        <path
-          stroke="#f6bf7a"
-          stroke-dasharray="3 4"
-          opacity=".8"
-          d="M14 30h8m-8 7h3m12 13h11m3-15h19m-9 5h8m13 1h9m8-18h7m-6 10h8m-10 6h3"
-        />
-      </pattern>
-      <g id="kv-lantern">
-        <path d="M0 0v-12l3-3h4" stroke="#061c30" stroke-width="1.4" fill="none" />
-        <circle cx="7" cy="-15" r="8" fill="url(#kv-window)" />
-        <circle cx="7" cy="-15" r="2" fill="#ffdf91" />
-      </g>
-      <g id="kv-stand">
-        <use href="#kv-poplar" />
-        <use href="#kv-poplar" transform="translate(15) scale(1.25)" />
-        <use href="#kv-poplar" transform="translate(28) scale(.8)" />
-      </g>
-    </defs>
-    <path
-      stroke="#f3f5ff"
-      stroke-width="1.8"
-      stroke-linecap="round"
-      opacity=".49"
-      d="M45 42h.1M108 68h.1M172 29h.1M212 42h.1M272 25h.1M291 44h.1M346 36h.1M385 24h.1M412 62h.1M456 33h.1M504 48h.1M537 61h.1M571 21h.1M619 31h.1M680 56h.1M749 49h.1M806 17h.1M918 57h.1M946 49h.1M1039 27h.1M1199 42h.1M1320 22h.1M1450 39h.1M1505 46h.1"
-    />
-    <path
-      fill="#fdc491"
-      opacity=".29"
-      d="M201 110h86l48 2H227zm130 18h47l21 2h-52zm174-45h150l-20 1-49 2zm33 7h182l-122 2zm480-19h202l-56 4zm-68 5h93l30 2h-66zm-548 24h18l42 1h-23z"
-    />
-    <path
-      fill="#ffc187"
-      opacity=".5"
-      d="M296 141h66l50 2-108-1zm68-23 27-1 35 1h28l27 2h-61zm92 8h46l80 1-75 1zm-8 9 10-1h18l22 2z"
-    />
-    <path
-      fill="url(#kv-peak)"
-      d="M0 130l59-28 44 14 43-12 15 3 19-9 45 14 13 9 23 3 52 15 16-2 34 8 50 12 23-5 47-3 15-6 34-1 53-18 17 2 46-22 24-1 52-28 29 5 27-11 60 41 41 10 54-7 58-19 38-15 64 12 36-9 65 20 53-13 19 3 51-36 13 6 42-19 44 33 55 21 24-8L1600 119v121H0Z"
-    />
-    <path
-      fill="#de9882"
-      opacity=".47"
-      d="M520 144l58-19 18 2 51-24 23 1 54-29-39 29 8 1-42 9-5-5-50 24-16-2zm209-63 23 1 24-12-24 17zm389 8 27-14 32-1-25 11-20-2z"
-    />
-    <path
-      fill="url(#kv-ridge)"
-      d="M0 87L45 80l32 21 48 10 12 10 29-8 33 9 33 10 38 24 11-2 22 3 17 9 38 4 44 14 47-15 33 2 43-15 79-14 58-11 38-15 42-4 42-17 56 26 61 19 37 10 54-19 102-34 34 14 26 2 51 24L1303 104l30-7 46 12 68-17 68-12 18-21 67-9V240H0Z"
-    />
-    <path
-      fill="#112a40"
-      d="M0 125l38-10 34 18 49-6 41 7 62 29 21 0 56 20 42 23 144-16 46-14 68-4 74-11 92-26 72-13 39 5 79 42 71-21 95 8 102-21 31 5 40-12 73-3 62-23 68 18 74-28 77-13v168H0Z"
-    />
-    <path fill="url(#kv-city)" d="M0 146H153l53 26 128 23 160-9 107-19 97-13v54H0zM782 146h818v62H782z" />
-    <g transform="translate(714 148)" fill="#0b2137">
-      <path d="M0 60V31l8-5h8V10h1Q21 5 22-4q2 11 6 14h1v18h12l12 6v26ZM21-5v-8h2v8m-4-6h6v1h-6Z" />
-      <path fill="#ffc585" d="M21 15h3v7h-3zm-2 22h3v6h-3zm9 0h3v6h-3zm8 0h3v6h-3z" />
-    </g>
-    <rect y="207" width="1600" height="33" fill="url(#kv-river)" />
-    <path
-      d="M299 208h19m62 1h21m18 4h27m-89 2h34m28 7h56m-82 3h31m-74-4h18m34-4h42m13 1h20m10-7h25"
-      stroke="#ffd491"
-      stroke-width="1.4"
-      opacity=".65"
-    />
-    <g fill="none" stroke="#091b2b">
-      <path d="M134 201H703" stroke-width="8" />
-      <path d="M135 197H703" stroke="#a58068" stroke-width=".8" />
-      <path d="M170 199V232M301 199v42m131-42v38m131-38v59m131-59v57" stroke-width="9" />
-      <path d="M170 201q65-87 131 0" stroke-width="3" />
-      <path d="M301 201q65-87 131 0" stroke-width="3" />
-      <path d="M432 201q65-87 131 0" stroke-width="3" />
-      <path d="M563 201q65-87 131 0" stroke-width="3" />
+      <radialGradient id="drim-glint">
+        <stop stop-color="#ffce83" />
+        <stop offset="1" stop-color="#ff905c" stop-opacity="0" />
+      </radialGradient>
       <path
-        d="M180 200v-12M190 200v-23M200 200v-31M210 200v-37M220 200v-41M230 200v-43M240 200v-43M250 200v-41M260 200v-37M270 200v-31M280 200v-23M290 200v-12M311 200v-12M321 200v-23M331 200v-31M341 200v-37M351 200v-41M361 200v-43M371 200v-43M381 200v-41M391 200v-37M401 200v-31M411 200v-23M421 200v-12M442 200v-12M452 200v-23M462 200v-31M472 200v-37M482 200v-41M492 200v-43M502 200v-43M512 200v-41M522 200v-37M532 200v-31M542 200v-23M552 200v-12M573 200v-12M583 200v-23M593 200v-31M603 200v-37M613 200v-41M623 200v-43M633 200v-43M643 200v-41M653 200v-37M663 200v-31M673 200v-23M683 200v-12"
-        stroke-width="1.25"
+        id="drim-grove"
+        d="M0 0q1-12 8-13-3-9 5-9 2-6 8-3 4-10 10-3 7-3 8 2 1-9 9-7 7-8 12 4 7-5 13 4 1-9 7-9 2-7 9-4 7-6 10 5 8-1 9 8 5-5 11 4 10-1 15 10l6 11z"
       />
-      <path stroke-width="2.5" d="M300 202l-5 8h13l-6-8m130 0-5 8h13l-6-8m130 0-5 8h13l-6-8" />
-    </g>
-    <g transform="translate(161 198)">
-      <use href="#kv-lantern" x="0" />
-      <use href="#kv-lantern" x="40" />
-      <use href="#kv-lantern" x="80" />
-      <use href="#kv-lantern" x="120" />
-      <use href="#kv-lantern" x="160" />
-      <use href="#kv-lantern" x="200" />
-      <use href="#kv-lantern" x="240" />
-      <use href="#kv-lantern" x="280" />
-      <use href="#kv-lantern" x="320" />
-      <use href="#kv-lantern" x="360" />
-      <use href="#kv-lantern" x="400" />
-      <use href="#kv-lantern" x="440" />
-      <use href="#kv-lantern" x="480" />
-      <use href="#kv-lantern" x="520" />
+      <path
+        id="drim-pines"
+        d="M0 0l7-21-2 11 7-23 5 16 6-14 3 10 5-26 5 26 6-13 5 18 2-5 6 9 6-18 6 22 5-17 4 9 7-30 5 27 3-5 5 10 7-18 3 14 2-5 8 23Z"
+      />
+      <path id="drim-stone" d="M0 0l6-3 2-4 13-5 8 1 3 3 5-1 11 9Z" />
+    </defs>
+
+    <!-- Sunset above the valley. -->
+    <path
+      stroke="#e9eaff"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      opacity=".48"
+      d="M52 48h.1M108 22h.1M191 34h.1M259 24h.1M310 47h.1M391 16h.1M420 32h.1M551 22h.1M596 40h.1M609 29h.1M658 53h.1M731 18h.1M851 38h.1M944 52h.1M1052 26h.1M1173 45h.1M1218 23h.1M1320 36h.1M1480 48h.1M1556 19h.1"
+    />
+    <path
+      fill="#ffb988"
+      opacity=".54"
+      d="M304 56h73l40 2h-98zm62 14h80l30 2h-93zm44 24h51l31 2h-62zm66-12h92l34 3h-99zm80-17h115l-72 3h-33zm20 29h147l-38 3H568zm326-25h139l-95 4zm239-14h131l-76 2z"
+    />
+    <path
+      fill="url(#drim-peaks)"
+      d="M0 74l56-22 60 17 30-12 75 29 66-16 19 6 42-13 37 15 13-1 55 31 12-1 38 16 69-22 25-18 15 3 65-42 22 6 25-15 58 32 20-6 75 36 87-12 80-31 16 9 15-4 49 32 53-19 42 13 54-39 19 7 38-25 43 23 62 29 33-11 56 13L1600 41v114H0Z"
+    />
+    <path
+      fill="#ffad83"
+      opacity=".72"
+      d="M572 101l25-18 15 3 65-42-21 25-14 4-12 13-16 9-12-3zm105-33 47-33-10 16-23 10-9 10zM1219 85l54-39 19 7-19-1-17 16-9-1zm73-32 38-25-16 17z"
+    />
+    <path
+      fill="#283f56"
+      d="M0 115l90-57 43 26 131-36 81 27 29 28 48 9 40 14 34 8 73-16 84-37 33 8 48-15 82 32 114-47 82 40 57-21 89 30 55-29 20 1 80-35 46 12 112 46 149-35v99H0Z"
+    />
+    <path
+      fill="#142e41"
+      d="M0 142l110-55 180-15 71 8 85 60 70-2 80-23 48-3 73-21 46 5 47-18 44 14 74 28 46 4 137-43 92 14 72-15 45 12 117-30 34 14 129-47v135H0Z"
+    />
+    <g fill="#132f40">
+      <use href="#drim-pines" transform="translate(537 140) scale(.8 .48)" />
+      <use href="#drim-pines" transform="translate(635 127) scale(1.05 .68)" />
+      <use href="#drim-pines" x="755" y="126" />
+      <use href="#drim-pines" x="1332" y="115" />
+      <use href="#drim-pines" x="1446" y="106" />
+      <use href="#drim-pines" x="1530" y="97" />
     </g>
     <path
-      fill="#061a2b"
-      d="M0 189l15 5 43-7 12 9 18-3 14 8 41-4 14 19h-157zM690 224l14-26 20 7 28-5 24-9 61 2 76-5 95-1 312-11 280 14v45z"
+      fill="#0d2735"
+      d="M515 145l164-27 53 5 63-17 68-3 73 32 150-41 169 10 36-9 62 5 58-15 56 9 57-18 76-5v133H515Z"
     />
-    <use href="#kv-stand" x="16" y="217" />
-    <use href="#kv-stand" x="79" y="206" />
-    <use href="#kv-stand" x="126" y="223" />
-    <use href="#kv-stand" x="775" y="210" />
-    <use href="#kv-stand" x="899" y="216" />
-    <use href="#kv-stand" x="1257" y="222" />
-    <use href="#kv-stand" x="1438" y="215" />
-    <path d="M0 209q129-10 210 1t99 23l94 3 193-10 51-13 39 3 88-10 826-8v48H0Z" fill="#071729" />
+    <path fill="#172f44" d="M422 46q6 0 10 4 3-5 10-6-8 4-10 10-4-6-10-8zm28-9q5 0 8 3 3-4 8-4-5 2-8 7-3-4-8-6z" />
+
+    <!-- Two cascades meet at the spring of the Beli Drim. -->
+    <path fill="#153d41" d="M0 63l129-13 34 20 58-5 27 13 41-15 49 19 31 3 37-2 20 22 43 15 31 25H0Z" />
+    <g fill="#21534c">
+      <use href="#drim-grove" x="105" y="82" />
+      <use href="#drim-grove" x="236" y="88" />
+      <use href="#drim-grove" transform="translate(357 104) scale(.74 .74)" />
+    </g>
+    <path
+      fill="#0d2534"
+      d="M0 64l61-6 72 33 94-18 37-12 37-13 12 27 19 9 4 26 17-2 6-14 21-1 46-37 9 16-11 30 22 5 9 19 35 13 35 16H0Z"
+    />
+    <path
+      fill="#405563"
+      d="M358 102l64-45-27 31-19 7 22-4-30 22 5 9zm13 24 48-34-10 21-23 7zm-91-66 18-11 9 29-8 17-2-26zm33 24 11 3 2 20-7-8z"
+    />
+    <path fill="#e1a273" d="M360 100l65-46-16 16-12 6-5 6zm25-10 14-9-5 6zM293 52l9-5 6 23-7-15z" />
+    <path fill="#0c2532" d="M0 113l172-36 63 44 69-25 26 15 8 22 34-2 14 6 41-26 13 13 62 9 84 11v22H0Z" />
+    <path fill="url(#drim-water)" d="M0 148l329-7 189 3 150 3 133 1 116 6 151-5 172 9 116-12 244-1v95H0Z" />
+    <ellipse cx="498" cy="170" rx="131" ry="49" fill="url(#drim-glint)" opacity=".85" />
+    <path
+      fill="url(#drim-falls)"
+      d="M326 82q15-4 27 0l5 8-2 6 6 11q3 19 21 36l-48 4 3-11-8-13 2-11-9-17zm47 61 19-25 16-2q-12 8-14 16l-8 12z"
+    />
+    <path
+      fill="#fafce9"
+      d="M327 83l14-2-5 5 3 5-2 8-4-9zm19 1 7 3 1 9-4-4 9 24-10-13 10 25-14-31zm-5 9q0 26 21 49l-12-3-10-25zm39 45 14-18 6-1-8 5-4 8z"
+    />
+    <path fill="#7ccad2" d="M327 94l8 13-1 7 12 23-13-12zm29 18 9 16 10 12-10-6z" />
+    <ellipse cx="365" cy="142" rx="70" ry="23" fill="url(#drim-mist)" />
+    <path fill="#b9f4e3" d="M311 147l30-8 7 2 3-5 5 3 8-5 7 3 9-3 5 5 14-2 14 9-57 4zm62 6h64l-16 2h-43z" />
+    <g fill="#164548">
+      <use href="#drim-grove" x="193" y="128" />
+      <use href="#drim-grove" transform="translate(401 143) scale(.78 .77)" />
+      <use href="#drim-grove" x="68" y="120" />
+      <use href="#drim-grove" x="580" y="152" />
+      <use href="#drim-grove" x="827" y="155" />
+      <use href="#drim-grove" x="1426" y="148" />
+    </g>
+    <path
+      fill="#0a2735"
+      d="M0 70l137 30 25 12 78-14 77 19 11 25 30 6-108 5c45 4 86 5 87 13Q342 176 0 188zm382 78 35-8 18-14 47 12 56-3 18 7 203-10 52-13 65 21 274-32 119 28 105-18 116 10 110-24v87l-225-35-172 6-118-13-238 7-170-8-132 1z"
+    />
+    <path fill="#133643" d="M0 146l82-15 78 17 78-5 93 23-87-8-75 7 44 8-213 10zm394-2 32-9 42 8 56 4-111-1z" />
+    <path
+      fill="#0a2432"
+      d="M592 160l91-15 95 5 45-12 136 23 81-4 91 15 114-13 266 1 89 13v67H730C695 183 378 204 378 182Q382 173 592 160Z"
+    />
+    <path
+      fill="#206272"
+      d="M380 182Q384 174 570 162q-58 6-131 13-100 9 41 16l143 17q-254-17-243-26ZM0 182l122-11q200 4 214-6 7 14-148 16L0 199z"
+    />
+    <path
+      fill="#74c1b2"
+      d="M241 153l88 2 29-3-6 4-68 1zm42 18q38-2 53-6-8 9-93 11zm106 9 35-5 64-4-32 4zm25-25 51-2-8 3z"
+    />
+    <path
+      fill="#ffdc99"
+      d="M478 147h68l-42 3-20-1zm-21 5h56l-7 2h-62zm23 5h52l-40 3zm-78 9 103-5-23 4zm60 1h34l-46 4h-28z"
+    />
+    <path
+      d="M75 199q206-10 287-25-68 20-287 25zm109 40q229-12 151-38-25-8 20-12-28 4 2 11 92 20-173 39zm217-36q28 10 203 13-128-7-203-13z"
+      fill="#418a98"
+    />
+    <path
+      fill="#d0fdeb"
+      opacity=".8"
+      d="M294 147l15-3 9 1q8-10 21-7l15 7-22 1-8-2zm40 17q18 5-95 16 104-13 95-16zm0 23q-10 6 51 9-69-1-51-9zm41 18 70 7-41-1zm-72 0-54 9 37-3z"
+    />
+    <path fill="#196076" d="M413 228q101-18 183-1l178-15q25-67 225-34l-136 17-11 36-214 7z" />
+    <path fill="#338094" d="M538 222q125 0 257-36-54 3-124 21l80-9zm231-26 128-7-81-1z" />
+    <g class="run__current" fill="none" stroke-linecap="round">
+      <path
+        stroke="#d3fff2"
+        stroke-width="2"
+        d="M319 148h53m-32 2h37m30-2h18m-103 6h23m20 6 34-1m-18 6-28 1m-75 15 34-4m-115 8 25-2m111 8 22-1m-93 14h55m66 5 70 3m40-4h39m-99 11h30"
+      />
+      <path
+        stroke="#ffedc2"
+        stroke-width="2"
+        d="M463 153h35m10 3h25m-56 4 36-1m-98 9 36-1m-28 27 78 6m5 3h22m-83 3h58"
+      />
+      <path
+        stroke="#8bd4da"
+        d="M166 203h60m12-5h17m21-4h33m-97 19h51m22 3h73m-49 6h45m-26-23 54 3m-36-14h21m137 26h51m-17-62h32"
+      />
+    </g>
+    <path d="M578 206l33-20 37-3 72-18 134-21 52 22 59-10v28l-87-10-130 16-65 4 25-6-76 6z" fill="#0b2835" />
+    <path d="M528 211q82 4 136-9l38-4-91 15zM338 195q2-9 44-5-26 0-44 5z" fill="#64a5a9" />
+    <g fill="#071d2c">
+      <use href="#drim-stone" x="209" y="163" />
+      <use href="#drim-stone" x="324" y="174" />
+      <use href="#drim-stone" x="143" y="194" />
+      <use href="#drim-stone" transform="translate(358 208) scale(1.5)" />
+      <use href="#drim-stone" x="303" y="211" />
+      <use href="#drim-stone" x="405" y="197" />
+      <use href="#drim-pines" x="603" y="192" />
+      <use href="#drim-pines" x="708" y="172" />
+      <use href="#drim-pines" x="1448" y="185" />
+    </g>
+    <path fill="#3c7180" d="M332 167l13-5 8 1-10 1zm37 31 21-8 12 3-22 1zm-57 6 12-5 8 1-11 2z" />
+    <path
+      fill="#091a2b"
+      d="M0 128l66 10 57 29 38 29 53 9 16 9 71 8 35 18H0zm442 112 137-19 57-7 32-11 65 4 63-23 112 2 128-58 66 23 67-28 112 35 104-12 111 16 104-36v114z"
+    />
+    <g fill="#081e2d">
+      <use href="#drim-grove" x="20" y="185" />
+      <use href="#drim-grove" x="700" y="219" />
+      <use href="#drim-grove" x="824" y="217" />
+      <use href="#drim-pines" x="1488" y="192" />
+    </g>
+    <path
+      fill="#eafff3"
+      opacity=".8"
+      d="M346 144q-6-3-11-3 7-6 17 2 4-4 10 0 7-9 13-2l3 2q-8-4-11 1zm-18-60 12-3 8 2-9 1 2 6-4-5z"
+    />
+    <path
+      d="M326 139h1m1-4h.3m45-4h.5m-8 1h.4m28 6h.6m-2-3h.4m10 6h.2"
+      stroke="#fff"
+      stroke-width="2.4"
+      stroke-linecap="round"
+    />
   </svg>
 </div>
 <div class="run__rail" aria-hidden="true"></div>
 <div class="run__road" aria-hidden="true"></div>
 <div class="run__sign" aria-hidden="true">
   <div>
-    <strong>Краљево</strong>
-    <strong>Kraljevo</strong>
+    <strong>Бели Дрим</strong>
+    <strong>Beli Drim</strong>
+    <svg viewBox="0 0 48 9" fill="none" stroke="currentColor" stroke-width="1.8">
+      <path d="M0 3q4-4 8 0t8 0 8 0 8 0 8 0 8 0M0 7q4-4 8 0t8 0 8 0 8 0 8 0"/>
+    </svg>
   </div>
 </div>
 <div class="run__delivery">
@@ -445,4 +517,4 @@ import{e as F}from"./chunk-WQENGXWH.js";var Q=`<svg xmlns="http://www.w3.org/200
     <use href="#kv-truck" />
   </svg>
 </dialog>
-`;function wt(i,D){i.innerHTML=W.replace("<!--truck-->",()=>Q);for(let e of i.querySelectorAll("[data-i18n-aria]"))e.setAttribute("aria-label",F(e.dataset.i18nAria));let s=e=>i.querySelector(e),l=s(".run__rig"),h=s(".run__delivery"),B=s("[data-kv-cab]"),Y=Array.from(l.querySelectorAll("[data-kv-rim]"),e=>[e,Number(e.dataset.kvRim)]),X=s(".run__arrow"),N=s(".run__glow"),J=s(".run__lift"),$=s(".run__lift i"),tt=s("[data-kv-brake]"),et=s(".run__light"),rt=s(".run__pool"),g=s(".run__cargo"),u=s(".run__again"),H=s(".run__sign div"),f=matchMedia("(prefers-reduced-motion: reduce)"),y,w,G,M,c,b,x,R,T,d=0,q,v,n=!1,A=!1,p=!1,L=500;function V(){let e=l.getBoundingClientRect().width;G=h.getBoundingClientRect().width,c=Math.min(e*.148,i.clientWidth*.063),y=l.offsetLeft+e*1.26-c,M=e*.0835,w=Math.max(1,e)/960,b=i.clientWidth<740?1720:2030,x=b+2440,R=i.clientWidth-l.offsetLeft+e*.09,T=H.parentElement.offsetLeft+H.offsetWidth/2,h.style.marginLeft=-c+"px"}let a=s(".run__detail");if(typeof a.showModal=="function"){let t=function(){a.open&&a.close(),e?.(),e=null},e;l.setAttribute("aria-haspopup","dialog"),l.addEventListener("click",r=>{if(!(r.metaKey||r.ctrlKey||r.shiftKey||r.altKey)&&(r.preventDefault(),!(!n||a.open))){l.focus({preventScroll:!0}),e=D();try{a.showModal()}finally{a.open||t()}}}),a.addEventListener("click",r=>{(r.target===a||r.target.closest("button"))&&t()}),a.addEventListener("cancel",t),a.addEventListener("close",()=>{a.open||t()}),window.addEventListener("popstate",t,!0),window.addEventListener("pagehide",t,!0)}let E=e=>Math.max(0,Math.min(1,e)),o=e=>{let t=E(e);return t*t*(3-2*t)},I=(e,t,r)=>e.style.transform="translate3d("+t+"px,"+r+"px,0)";function C(e){for(let[t,r]of Y)t.setAttribute("transform","rotate("+e/(r*w)*180/Math.PI+")")}function ot(e){let t=E(e/L),r=R*t*t;I(l,r,0),C(y+c+r),B.setAttribute("transform","rotate("+-.88*Math.sin(t*Math.PI)+" 806 239)"),h.style.opacity=1-o(t*1.6)}function m(e){let t=e-b,r=E(e/b),st=(4*r-r*r*r*r)/3,z=o((t-1740)/690),j=y*st+c*z,P=j-y-c,lt=o((t+480)/480)*(1-o(t/235)),at=t>0&&t<440?Math.sin(t*.024)*Math.exp(-t/122):0,it=lt*.9-at*1.3-.5*Math.sin(z*2*Math.PI);I(l,P,r<1?.29*Math.sin(P*.056)*(1-r):0),(r<1||t<30||z>0)&&C(j);let ht=j-w*960*.28;H.style.setProperty("--beam",o(1-Math.abs((T-ht)/(w*960)-.16)/.27)),B.setAttribute("transform","rotate("+it+" 806 239)");let S=o((t+540)/200)*(1-o((t-1520)/270));tt.style.opacity=.12+S*.83,et.style.opacity=.9-.46*S-.28*z,rt.style.opacity=1-.34*S;let dt=o((t-30)/290),_=o((t-310)/495),K=o((t-825)/495),ft=o((t-1400)/310),nt=t>1320&&t<1575?Math.abs(Math.sin((t-1320)*.023))*Math.exp(-(t-1320)/85):0;J.style.transform="translateY("+(M-3)*K+"px) scaleX("+dt*(1-ft)+")";let U=M*.51-(M-3)*K;$.style.transform="translateY("+U+"px) rotate("+Math.atan2(U,G*.84)+"rad)",I(h,(1-_)*G*1.14,-(M+4)*(1-K)-nt*2.7),h.style.visibility=_>0?"visible":"hidden",h.style.clipPath=_===1?"none":"inset(-5px "+(1-_)*100+"% -5px 0)";let pt=o((t-1530)/182)*(1-o((t-1712)/210));X.setAttribute("transform","translate(0 "+-pt*9+")"),N.style.opacity=o((t-1330)/110)*(1-.66*o((t-1440)/540))}function k(){cancelAnimationFrame(d),d=0,n=!0,p=!1,h.style.removeProperty("opacity"),m(x),i.removeAttribute("data-moving"),g.disabled=!1,l.removeAttribute("tabindex"),u.removeAttribute("aria-disabled")}function O(e){if(v+=Math.max(0,Math.min(100,e-q)),q=e,v>=x)return k();p&&v<0?ot(v+L):(p&&(p=!1,h.style.removeProperty("opacity")),m(Math.max(0,v))),d=requestAnimationFrame(O)}function Z(){d||f.matches||document.hidden||(p=n,n=!1,V(),u.setAttribute("aria-disabled","true"),g.disabled=!0,l.tabIndex=-1,i.setAttribute("data-moving",""),q=performance.now(),v=p?-L:0,p||m(0),d=requestAnimationFrame(O))}if(u.addEventListener("click",Z),g.addEventListener("click",()=>{let e=document.querySelector("main");e.setAttribute("tabindex","-1"),e.focus({preventScroll:!0}),window.scrollTo({top:0,behavior:f.matches?"instant":"smooth"})}),document.addEventListener("visibilitychange",()=>{document.hidden&&d?k():A&&!n&&Z()}),window.addEventListener("pagehide",()=>{d&&k()}),V(),typeof ResizeObserver<"u"&&new ResizeObserver(()=>{V(),n&&m(x)}).observe(i),f.addEventListener?.("change",()=>{u.hidden=f.matches,f.matches&&k()}),u.hidden=f.matches,f.matches||!("IntersectionObserver"in window))return k();m(0),g.disabled=!0,l.tabIndex=-1,new IntersectionObserver(([e])=>{A=e.intersectionRatio>=.56,A&&!n?Z():!e.isIntersecting&&d&&k()},{threshold:[0,.56]}).observe(i)}export{wt as initDelivery};
+`;function zt(a,Q){a.innerHTML=W.replace("<!--truck-->",()=>U);for(let e of a.querySelectorAll("[data-i18n-aria]"))e.setAttribute("aria-label",F(e.dataset.i18nAria));let l=e=>a.querySelector(e),s=l(".run__rig"),d=l(".run__delivery"),T=l("[data-kv-cab]"),Y=Array.from(s.querySelectorAll("[data-kv-rim]"),e=>[e,Number(e.dataset.kvRim)]),X=l(".run__arrow"),N=l(".run__glow"),J=l(".run__lift"),$=l(".run__lift i"),tt=l("[data-kv-brake]"),et=l(".run__light"),rt=l(".run__pool"),g=l(".run__cargo"),u=l(".run__again"),H=l(".run__sign div"),f=matchMedia("(prefers-reduced-motion: reduce)"),y,z,q,v,c,b,w,K,R,h=0,G,k,n=!1,A=!1,p=!1,L=500;function Z(){let e=s.getBoundingClientRect().width;q=d.getBoundingClientRect().width,c=Math.min(e*.148,a.clientWidth*.063),y=s.offsetLeft+e*1.26-c,v=e*.0835,z=Math.max(1,e)/960,b=a.clientWidth<740?1720:2030,w=b+2440,K=a.clientWidth-s.offsetLeft+e*.09,R=H.parentElement.offsetLeft+H.offsetWidth/2,d.style.marginLeft=-c+"px"}let i=l(".run__detail");if(typeof i.showModal=="function"){let t=function(){i.open&&i.close(),e?.(),e=null},e;s.setAttribute("aria-haspopup","dialog"),s.addEventListener("click",r=>{if(!(r.metaKey||r.ctrlKey||r.shiftKey||r.altKey)&&(r.preventDefault(),!(!n||i.open))){s.focus({preventScroll:!0}),e=Q();try{i.showModal()}finally{i.open||t()}}}),i.addEventListener("click",r=>{(r.target===i||r.target.closest("button"))&&t()}),i.addEventListener("cancel",t),i.addEventListener("close",()=>{i.open||t()}),window.addEventListener("popstate",t,!0),window.addEventListener("pagehide",t,!0)}let E=e=>Math.max(0,Math.min(1,e)),o=e=>{let t=E(e);return t*t*(3-2*t)},I=(e,t,r)=>e.style.transform="translate3d("+t+"px,"+r+"px,0)";function P(e){for(let[t,r]of Y)t.setAttribute("transform","rotate("+e/(r*z)*180/Math.PI+")")}function ot(e){let t=E(e/L),r=K*t*t;I(s,r,0),P(y+c+r),T.setAttribute("transform","rotate("+-.88*Math.sin(t*Math.PI)+" 806 239)"),d.style.opacity=1-o(t*1.6)}function M(e){let t=e-b,r=E(e/b),lt=(4*r-r*r*r*r)/3,x=o((t-1740)/690),S=y*lt+c*x,C=S-y-c,st=o((t+480)/480)*(1-o(t/235)),it=t>0&&t<440?Math.sin(t*.024)*Math.exp(-t/122):0,at=st*.9-it*1.3-.5*Math.sin(x*2*Math.PI);I(s,C,r<1?.29*Math.sin(C*.056)*(1-r):0),(r<1||t<30||x>0)&&P(S);let dt=S-z*960*.28;H.style.setProperty("--beam",o(1-Math.abs((R-dt)/(z*960)-.16)/.27)),T.setAttribute("transform","rotate("+at+" 806 239)");let V=o((t+540)/200)*(1-o((t-1520)/270));tt.style.opacity=.12+V*.83,et.style.opacity=.9-.46*V-.28*x,rt.style.opacity=1-.34*V;let ht=o((t-30)/290),_=o((t-310)/495),j=o((t-825)/495),ft=o((t-1400)/310),nt=t>1320&&t<1575?Math.abs(Math.sin((t-1320)*.023))*Math.exp(-(t-1320)/85):0;J.style.transform="translateY("+(v-3)*j+"px) scaleX("+ht*(1-ft)+")";let D=v*.51-(v-3)*j;$.style.transform="translateY("+D+"px) rotate("+Math.atan2(D,q*.84)+"rad)",I(d,(1-_)*q*1.14,-(v+4)*(1-j)-nt*2.7),d.style.visibility=_>0?"visible":"hidden",d.style.clipPath=_===1?"none":"inset(-5px "+(1-_)*100+"% -5px 0)";let pt=o((t-1530)/182)*(1-o((t-1712)/210));X.setAttribute("transform","translate(0 "+-pt*9+")"),N.style.opacity=o((t-1330)/110)*(1-.66*o((t-1440)/540))}function m(){cancelAnimationFrame(h),h=0,n=!0,p=!1,d.style.removeProperty("opacity"),M(w),a.removeAttribute("data-moving"),g.disabled=!1,s.removeAttribute("tabindex"),u.removeAttribute("aria-disabled")}function O(e){if(k+=Math.max(0,Math.min(100,e-G)),G=e,k>=w)return m();p&&k<0?ot(k+L):(p&&(p=!1,d.style.removeProperty("opacity")),M(Math.max(0,k))),h=requestAnimationFrame(O)}function B(){h||f.matches||document.hidden||(p=n,n=!1,Z(),u.setAttribute("aria-disabled","true"),g.disabled=!0,s.tabIndex=-1,a.setAttribute("data-moving",""),G=performance.now(),k=p?-L:0,p||M(0),h=requestAnimationFrame(O))}if(u.addEventListener("click",B),g.addEventListener("click",()=>{let e=document.querySelector("main");e.setAttribute("tabindex","-1"),e.focus({preventScroll:!0}),window.scrollTo({top:0,behavior:f.matches?"instant":"smooth"})}),document.addEventListener("visibilitychange",()=>{document.hidden&&h?m():A&&!n&&B()}),window.addEventListener("pagehide",()=>{h&&m()}),Z(),typeof ResizeObserver<"u"&&new ResizeObserver(()=>{Z(),n&&M(w)}).observe(a),f.addEventListener?.("change",()=>{u.hidden=f.matches,f.matches&&m()}),u.hidden=f.matches,f.matches||!("IntersectionObserver"in window))return m();M(0),g.disabled=!0,s.tabIndex=-1,new IntersectionObserver(([e])=>{A=e.intersectionRatio>=.56,A&&!n?B():!e.isIntersecting&&h&&m()},{threshold:[0,.56]}).observe(a)}export{zt as initDelivery};

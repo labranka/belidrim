@@ -6,12 +6,12 @@
   --road: calc(var(--asphalt) * 0.51);
   --right: max(4.5vw, (100% - 1300px)/2);
   --stop: calc(100% - var(--right) - var(--t));
-  --sun-x: 27%;
+  --sun-x: 31.25%;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   width: 100%;
-  height: clamp(182px, 17.4vw, 264px);
+  height: clamp(196px, 17.4vw, 264px);
   color: white;
   background: #051425;
   contain: layout paint;
@@ -27,18 +27,18 @@
   inset: 0 0 var(--asphalt);
   background:
     radial-gradient(
-      ellipse 32% 67% at var(--sun-x) 76%,
-      #ffc26b 0%,
-      #fe9550a1 34%,
-      #ec785525 68%,
+      ellipse 27% 62% at var(--sun-x) 54%,
+      #ffcc78 0%,
+      #ff9959a8 34%,
+      #ef795029 68%,
       transparent 100%
     ),
     linear-gradient(
       #051425 1%,
-      #0d213d 23%,
-      #334666 44%,
-      #a06163 64%,
-      #f7a963 86%
+      #162e4b 20%,
+      #87526a 41%,
+      #f59463 55%,
+      #ffbf78 68%
     );
 }
 .run__hills {
@@ -52,10 +52,10 @@
 .run__sun {
   position: absolute;
   display: block;
-  width: clamp(37px, 3.8vw, 58px);
+  width: clamp(30px, 3.3vw, 50px);
   aspect-ratio: 1;
   left: var(--sun-x);
-  bottom: 41%;
+  bottom: 56%;
   transform: translate(-50%, 50%);
   background: linear-gradient(#fffbd2, #ffe494 55%, #ffaa48);
   border-radius: 50%;
@@ -64,12 +64,25 @@
     0 0 42px 12px #ff884566,
     0 0 90px 20px #ff994546;
 }
-@media (max-width: 959px) {
+/* Keep the waterfall at the left shoulder of the trailer on small screens.
+   The sun lines up with its reflection at x=500 in the 1600-unit panorama. */
+@media (max-width: 960px) {
   .run {
-    --sun-x: min(36%, 252px);
+    --sun-x: clamp(230px, 100% - 290px, 300px);
   }
   .run__hills {
-    left: calc(var(--sun-x) - 252px);
+    left: calc(var(--sun-x) - 300px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .run[data-moving] .run__current {
+    animation: river-light 1s ease-in-out 4 alternate;
+  }
+}
+@keyframes river-light {
+  to {
+    opacity: 0.48;
+    transform: translate(-6px, 1px);
   }
 }
 .run__rail {
@@ -141,11 +154,11 @@
   transform: skew(-51deg);
 }
 .run__sign {
-  width: clamp(79px, 7vw, 114px);
+  width: clamp(84px, 8vw, 128px);
   position: absolute;
-  left: max(5.5%, (100% - 1400px)/2 + 5.5%);
+  left: 8%;
   bottom: var(--asphalt);
-  height: calc(53% - var(--asphalt) / 2);
+  height: calc(61% - var(--asphalt) / 2);
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -168,22 +181,26 @@
   display: grid;
   place-items: center;
   width: 100%;
-  aspect-ratio: 1.98;
+  aspect-ratio: 1.77;
   font:
     700 clamp(13px, 1.15vw, 19px)/1.04 'Arial',
     sans-serif;
-  color: #16191a;
+  color: #fff;
   letter-spacing: -0.02em;
-  background: linear-gradient(172deg, #ffde65, #f8bb35);
-  border: 2px solid #101e30;
-  outline: 1.5px solid #edc04d;
-  border-radius: 3px;
-  box-shadow: 0 3px 4px #0006;
+  background: linear-gradient(170deg, #1664a8, #043773);
+  border: 1.5px solid #f1f8ff;
+  outline: 2px solid #063672;
+  border-radius: 4px;
+  box-shadow: 0 4px 5px #0008;
   padding-block: 0.22em;
 }
 .run__sign strong:nth-child(2) {
   font-size: 0.87em;
   letter-spacing: 0.01em;
+}
+.run__sign svg {
+  width: 42%;
+  color: #c5f3ff;
 }
 .run__sign div::after {
   content: '';
@@ -387,11 +404,12 @@
   .run {
     --t: min(324px, 62.4vw);
     --right: 4.7vw;
-    --sun-x: min(47%, 252px);
+    /* Leave the cascades visible above the parked trailer. */
+    height: clamp(206px, 43vw, 228px);
   }
   .run__sign {
-    left: 6.5%;
-    height: calc(69% - var(--asphalt) / 2);
+    left: 5.5%;
+    height: calc(72% - var(--asphalt) / 2);
   }
   .run__again {
     top: 4px;
@@ -443,11 +461,6 @@
   .run__cargo:before {
     left: 0;
     transform: translateX(-22%);
-  }
-}
-@media (min-width: 740px) and (max-width: 980px) {
-  .run__sign {
-    left: 4.7%;
   }
 }
 .run__detail {

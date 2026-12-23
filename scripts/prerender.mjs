@@ -15,6 +15,7 @@ import {
   localizePage,
 } from '../src/js/i18n.js';
 import { galleryMarkup, galleryPreload } from './gallery.mjs';
+import { planningFields, palletExamples } from './freight.mjs';
 import { toolNav } from './tool-nav.mjs';
 import { headerMarkup, footerMarkup } from '../src/js/layout.js';
 
@@ -140,6 +141,21 @@ for (const page of PAGES) {
   // and we throw on a miss: a silent non-match would ship a page with NO navbar
   // (reverting to the JS late-paint this build exists to fix) behind a green log.
   const nav = headerMarkup(activeSlug(page));
+  html = html
+    .replace(
+      /(<!-- plan:start -->)[\s\S]*?(<!-- plan:end -->)/,
+      (_, start, end) =>
+        start +
+        '\n                  ' +
+        planningFields() +
+        '\n                  ' +
+        end,
+    )
+    .replace(
+      /(<!-- pallets:start -->)[\s\S]*?(<!-- pallets:end -->)/,
+      (_, start, end) =>
+        start + '\n' + palletExamples() + '\n              ' + end,
+    );
   let navInjected = false;
   html = html.replace(
     /(<header\b[^>]*\bid=["']site-header["'][^>]*>)[\s\S]*?(<\/header>)/i,

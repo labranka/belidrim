@@ -1,4 +1,5 @@
 import { copyFrom, locale } from './tool-ui.js';
+import { dateLabel, describePlan, initPickups } from './pickups.js';
 // Handles Contact + Careers form submissions via Web3Forms (no backend needed).
 // Forms must have class "js-form" and a [data-form-status] element for feedback.
 import { site } from './site.config.js';
@@ -56,6 +57,13 @@ async function handleSubmit(form) {
   const original = snapshot(form);
   const originalDraft = draft;
   const data = new FormData(form);
+  if (enquiry) {
+    const frequency = data.get('Ucestalost');
+    if (frequency && frequency !== 'once')
+      data.set('subject', 'Beli Drim · Upit za redovne ture');
+    describePlan(data);
+    if (source) data.set('Izvor', source);
+  }
   data.append('access_key', site.web3formsKey);
   pending.add(enquiry);
   sending(form, true);
@@ -91,15 +99,47 @@ async function handleSubmit(form) {
     notice(current, 'form.changed', true);
   } else {
     current.reset();
-    notice(current, 'form.success', true);
+    notice(current, enquiry ? 'plan.sent' : 'form.success', true);
   }
 }
 
 // Keep a draft across the detour to the cargo calculator. Never put contact
 // details in the address, persistent storage, analytics or a prefetch.
 let draft = null;
+// Only known public campaign tags are carried through this visit. Never send
+// raw URLs, referring pages, search phrases or arbitrary query strings.
+export function leadSource(search) {
+  const tag = new URLSearchParams(search).get('utm_source');
+  return [
+    'google_maps',
+    'linkedin',
+    'facebook',
+    'instagram',
+    'prevoznici',
+  ].includes(tag)
+    ? tag
+    : '';
+}
+const source =
+  typeof location === 'undefined' ? '' : leadSource(location.search);
+
+function restoreFields(root) {
+  const fields = root.querySelectorAll('.form__control[name]');
+  for (const field of fields) {
+    if (draft?.[field.name] != null) field.value = draft[field.name];
+  }
+  root.addEventListener('input', () => {
+    draft = { ...draft };
+    for (const field of fields) draft[field.name] = field.value;
+  });
+  initPickups(root);
+}
+
 function restoreEnquiry(form) {
-  const fields = form.querySelectorAll('.form__control[name]');
+  restoreFields(form);
+  const { Email, Telefon, Utovar, Istovar, Roba, Teret, Poruka } =
+    form.elements;
+  const messageLabel = form.querySelector('[for="k-message"]');
   const copy = form.querySelector('[data-copy-quote]');
   const summary = form.querySelector('[data-quote-text]');
   const clear = form.querySelector('[data-clear-quote]');
@@ -107,6 +147,8 @@ function restoreEnquiry(form) {
   const print = form.querySelector('[data-job-print]');
   const note = form.querySelector('#job-note');
   const sheet = form.closest('main').querySelector('.job-sheet');
+  const sheetDate =
+    sheet.querySelector('[data-job="Datum"]').previousElementSibling;
   const rows = sheet.querySelectorAll('[data-job]');
   function hideSheet() {
     sheet.hidden = true;
@@ -134,15 +176,28 @@ function restoreEnquiry(form) {
   const keys = {
     Utovar: 'form.origin',
     Istovar: 'form.destination',
+    Ucestalost: 'plan.frequency',
+    Dani: 'plan.days',
     Datum: 'form.date',
-    Roba: 'form.goods',
+    'Predlog za prve 4 nedelje': 'plan.preview',
+    Roba: 'plan.cargo',
     Teret: 'cargo.total',
+    Firma: 'plan.company',
     Ime: 'form.name',
     Email: 'form.email',
     Telefon: 'form.phone',
     Poruka: 'form.message',
   };
   function refresh() {
+    Email.required = !Telefon.value.trim();
+    Telefon.required = !Email.value.trim();
+    Poruka.required =
+      Teret.disabled && ![Utovar, Istovar, Roba].every(el => el.value.trim());
+    messageLabel.dataset.i18n = Poruka.required ? 'form.note' : 'form.details';
+    messageLabel.textContent = t(messageLabel.dataset.i18n);
+    keys.Datum = dateLabel(form.elements.Ucestalost.value);
+    sheetDate.dataset.i18n = keys.Datum;
+    sheetDate.textContent = t(keys.Datum);
     summary.hidden = true;
     summary.value = '';
     copy.textContent = t('contact.copyQuote');
@@ -154,7 +209,7 @@ function restoreEnquiry(form) {
     actions.hidden = !Object.keys(keys).some(key => data.get(key)?.trim());
   }
   copy.addEventListener('click', () => {
-    const data = new FormData(form);
+    const data = describePlan(new FormData(form));
     const lines = [t('contact.quote')];
     for (const [name, key] of Object.entries(keys)) {
       const value = data.get(name)?.trim();
@@ -170,23 +225,54 @@ function restoreEnquiry(form) {
   });
   form.closest('main').addEventListener('languagechange', refresh);
   form.addEventListener('cargochanged', refresh);
-  if (draft) {
-    for (const field of fields) field.value = draft[field.name] ?? '';
-  }
   refresh();
-  form.addEventListener('input', () => {
-    refresh();
-    draft = Object.fromEntries(
-      Array.from(fields, field => [field.name, field.value]),
-    );
-  });
+  form.addEventListener('input', refresh);
   form.addEventListener('reset', () => {
     draft = null;
     queueMicrotask(refresh);
   });
 }
 
+function initPositions(position) {
+  const roles = document.querySelectorAll('#main .position');
+  function reflectChoice() {
+    for (const role of roles) {
+      if (role.dataset.i18n === position.selectedOptions[0]?.dataset.i18n)
+        role.setAttribute('aria-current', 'true');
+      else role.removeAttribute('aria-current');
+    }
+  }
+  for (const role of roles) {
+    role.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey)
+        return;
+      const option = Array.from(position.options).find(
+        entry => entry.dataset.i18n === role.dataset.i18n,
+      );
+      if (!option) return;
+      position.value = option.value;
+      position.dispatchEvent(new Event('input', { bubbles: true }));
+      reflectChoice();
+    });
+  }
+  position.addEventListener('change', reflectChoice);
+  position.form.addEventListener('reset', () => queueMicrotask(reflectChoice));
+  reflectChoice();
+}
+
 export function initForms() {
+  const position = document.querySelector('#main #c-position');
+  if (position) initPositions(position);
+  const planner = document.querySelector('#main [data-pickup-planner]');
+  if (planner) {
+    restoreFields(planner);
+    planner.parentNode
+      .querySelector('[data-plan-next]')
+      .addEventListener('click', event => {
+        if (!planner.querySelector('[name="Datum"]').reportValidity())
+          event.preventDefault();
+      });
+  }
   document.querySelectorAll('#main form.js-form').forEach(form => {
     if (isEnquiry(form)) restoreEnquiry(form);
     if (pending.has(isEnquiry(form))) sending(form, true);

@@ -21,6 +21,8 @@ The build only uses Node.js built-ins. It fills in the shared layout, Latin Serb
 | --- | --- |
 | `/` | Freight services, fleet highlights, tools and the interactive pallet preview at `#palete` |
 | `/transport-robe` | Domestic and international freight, interactive checklist at `#priprema` and questions |
+| `/redovne-ture` | Regular business freight, pickup planner at `#plan` and repeat business enquiries |
+| `/prevoz-paleta` | Pallet shipping, full truckloads at `#ceo-kamion` and calculator examples |
 | `/kalkulator-tereta` | Mixed loads, volume, gross weight, loading metres and a printable layout |
 | `/kalkulator-troskova` | Compare two trips, including empty kilometres, fuel, tolls and other costs |
 | `/etikete-za-palete` | Number, preview, print and reprint package labels on A4 paper |
@@ -46,6 +48,12 @@ The magnifier opens a local search of pages, common questions and tools. Use Ctr
 ## Transport tools and forms
 
 ### Cargo and dispatch
+
+The seven confirmed service areas are Serbia, Kosovo, Montenegro, Bosnia and Herzegovina, Albania, North Macedonia and Bulgaria. Other locations are available by arrangement. Describe coverage in terms of locations and use `Place` for the individual areas in structured data. Update the homepage count, copy, search aliases, service metadata and tests together when coverage changes.
+
+The business planner and the quote form use the same controls from `scripts/freight.mjs`. The current visit keeps a single draft in memory. Dates are requests only. Daily, weekly and selected weekday pickups show a four-week preview calculated from the requested start. Monthly and flexible pickups are agreed directly. No calendars are synced and no availability is published. A telephone number or email is sufficient to respond. Full page reloads and opening a second tab start a separate draft.
+
+The first page can carry one of five optional `utm_source` tags (`google_maps`, `linkedin`, `facebook`, `instagram`, `prevoznici`). A matching tag is sent as `Izvor` only with the freight enquiry. It does not record phone calls. The quote form does not read other parameters into the source, persist attribution or forward referrer URLs. Keep private plans and reports in the ignored `lokalno/` folder, outside the published files.
 
 `src/js/shipment.js` accepts up to eight groups. Each group has a count, three measurements in centimetres and the gross weight of one unit in kilograms. Include the pallet and packaging. The homepage, search and calculator start from a 120 × 80 × 150 cm, 300 kg example. Replace the sample values before requesting a quote.
 

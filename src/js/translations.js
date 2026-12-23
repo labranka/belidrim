@@ -5,6 +5,98 @@ import { site } from './site.config.js';
 // gets a Cyrillic variant. URLs, field values and currency codes stay intact.
 export const translations = {
   sr: {
+    'nav.business': 'Za firme',
+    'areas.title': 'Gde vozimo',
+    'areas.list':
+      'Srbija, Kosovo, Crna Gora, Bosna i Hercegovina, Albanija, Severna Makedonija, Bugarska i druge lokacije po dogovoru.',
+    'areas.other': 'Druge lokacije po dogovoru.',
+    'areas.hint':
+      'U upitu navedite mesta utovara i istovara sa poštanskim brojevima. Ako vam treba i prevoz u povratku, dodajte šta preuzimamo i kada je roba spremna.',
+    'areas.rs': 'Srbija',
+    'areas.kosovo': 'Kosovo',
+    'areas.me': 'Crna Gora',
+    'areas.ba': 'Bosna i Hercegovina',
+    'areas.al': 'Albanija',
+    'areas.mk': 'Severna Makedonija',
+    'areas.bg': 'Bugarska',
+    'areas.action': 'Proverite relaciju',
+    'business.short': 'Redovne ture',
+    'business.hint': 'Plan utovara za firme',
+    'business.title': 'Redovan prevoz robe za firme',
+    'business.intro':
+      'Šaljete robu svake nedelje? Dogovorite prevoz između fabrike, magacina i kupaca direktno sa našim timom.',
+    'business.plan': 'Plan utovara',
+    'business.next': 'Nastavite na upit',
+    'business.note':
+      'Unesite željene termine. Javićemo vam se da potvrdimo raspoloživost vozila i cenu.',
+    'business.steps': 'Kako ugovaramo redovne ture',
+    'business.step1': 'Pošaljite plan isporuka',
+    'business.detail1':
+      'Navedite mesta utovara i istovara, koliko često šaljete robu i koliko prostora obično zauzima. Ako se količina menja, korisno je da znamo najmanji i najveći broj paleta.',
+    'business.step2': 'Proveravamo vozilo i cenu',
+    'business.detail2':
+      'Usklađujemo termin sa radnim vremenom magacina. Na cenu utiču i dodatna mesta istovara, vreme čekanja i zahtevi za utovar.',
+    'business.step3': 'Potvrđujemo termine',
+    'business.detail3':
+      'Dogovaramo koji dani ostaju stalni, koliko ranije javljate tačnu količinu robe i kome se obraćate ako se termin promeni.',
+    'business.faq': 'Dogovor o saradnji',
+    'business.q1': 'Da li možemo prvo da dogovorimo jednu turu?',
+    'business.a1':
+      'Da. Izaberite jednokratni prevoz i u napomeni navedite koliko često planirate naredne isporuke. Raspored možemo usaglasiti posle prve vožnje.',
+    'business.q2': 'Šta ako se datumi menjaju svake nedelje?',
+    'business.a2':
+      'Izaberite opciju „Po dogovoru” i navedite okviran broj utovara mesečno. Ako znate do kada kupac prima robu, navedite i taj rok.',
+    'business.q3': 'Možemo li da planiramo i povratni teret?',
+    'business.a3':
+      'U napomeni navedite mesto preuzimanja, vrstu robe i termin za povratak. Proverićemo da li oba smera mogu da se uklope u istu vožnju.',
+    'business.link': 'Isplanirajte redovne ture',
+    'business.save': 'Sačuvajte kontakt za sledeću turu',
+    'plan.frequency': 'Učestalost prevoza',
+    'plan.choose': 'Izaberite po želji',
+    'plan.once': 'Jednokratno',
+    'plan.weekly': 'Jednom nedeljno',
+    'plan.several': 'Više puta nedeljno',
+    'plan.daily': 'Svakog dana',
+    'plan.monthly': 'Jednom mesečno',
+    'plan.flexible': 'Po dogovoru',
+    'plan.start': 'Počev od datuma',
+    'plan.first': 'Prvi utovar',
+    'plan.days': 'Željeni dani utovara',
+    'plan.preview': 'Predlog za prve četiri nedelje',
+    'plan.pick': 'Izaberite dane da vidite predlog termina.',
+    'plan.dateHint':
+      'Izaberite datum za pregled termina ili ga ostavite praznog ako još nije poznat.',
+    'plan.company': 'Firma (po izboru)',
+    'plan.contact':
+      'Ostavite telefon ili adresu e-pošte da bismo mogli da vam odgovorimo.',
+    'plan.cargo': 'Roba, broj paleta i masa po turi',
+    'pallets.space': 'Utovarni metri',
+    'plan.quote': 'Ponuda za redovne ture',
+    'plan.call': 'Pozovite nas',
+    'plan.confirm':
+      'Slanjem upita tražite ponudu. Termin važi tek kad ga zajedno potvrdimo.',
+    'plan.sent':
+      'Hvala! Primili smo upit. Javićemo vam se radi dogovora o ceni i terminu.',
+    'pallets.short': 'Prevoz paleta',
+    'pallets.title': 'Prevoz paletirane robe',
+    'pallets.intro':
+      'Koliko prostora zauzima vaša pošiljka? Proverite mere, izračunajte ukupnu masu i pošaljite nam obračun za ponudu.',
+    'pallets.calc': 'Izračunajte prostor',
+    'pallets.example': 'Primeri za evro palete',
+    'pallets.explain':
+      'Svaka paleta u ovim primerima meri 120 × 80 × 150 cm i ima 300 kg sa robom. Računamo jedan sloj bez slaganja u visinu. Otvorite primer i prilagodite ga svojoj pošiljci.',
+    'pallets.count': 'Broj paleta',
+    'pallets.edit': 'Prilagodite',
+    'pallets.load': 'Palete ili ceo kamion?',
+    'pallets.loadText':
+      'Ako šaljete nekoliko paleta, navedite mere svake grupe, bruto masu i da li roba sme da se slaže u visinu. Za dužu ili širu robu merite do najisturenijeg dela ambalaže.',
+    'pallets.full': 'Kompletan utovar kamiona',
+    'pallets.fullText':
+      'Ako vam je potrebno celo vozilo samo za vašu robu, naglasite to u upitu. Navedite da li se utovara sa strane ili otpozadi, postoji li rampa i koliko je mesta za istovar. Proveravamo dimenzije i nosivost pre potvrde.',
+    'pallets.price': 'Šta utiče na cenu prevoza paleta?',
+    'pallets.priceText':
+      'Četiri palete mogu zauzeti isti prostor, a zahtevati različita vozila zbog mase ili prilaza magacinu. Za ponudu su važni i relacija, termini prijema i broj adresa.',
+    'pallets.ask': 'Zatražite ponudu za prevoz',
     'nav.home': 'Početna',
     'nav.about': 'O nama',
     'nav.gallery': 'Vozni park',
@@ -25,16 +117,16 @@ export const translations = {
     'notFound.back': 'Nazad na početnu',
 
     'hero.subtitle':
-      'Preuzimamo i isporučujemo robu širom Srbije i regiona. Mesta utovara i istovara birate vi.',
+      'Jedna tura ili redovne ture u Srbiji i regionu. Mesta utovara i istovara birate vi.',
     'hero.ctaPrimary': 'Zatražite ponudu',
     'hero.eyebrow': 'Domaći i međunarodni transport',
     'hero.title': 'Prevoz robe',
-    'hero.accent': 'bez stresa.',
+    'hero.accent': 'za firme',
     'hero.more': 'Istražite usluge',
 
     'stats.years': 'godina iskustva',
     'stats.trucks': 'vozila u floti',
-    'stats.countries': 'zemalja regiona',
+    'stats.areas': 'područja prevoza',
 
     'home.aboutEyebrow': 'Beli Drim',
     'home.aboutTitle': 'Porodična firma od 2014.',
@@ -64,7 +156,7 @@ export const translations = {
     'guide.domestic2':
       'U upitu, na primer, možete navesti da šaljete četiri palete dimenzija 120 × 80 × 150 cm, ukupne mase 1.200 kg zajedno sa robom i ambalažom.',
     'guide.abroad':
-      'Uz mesta utovara i istovara unesite i države. Navedite da li je roba spremna za polazak i da li već imate dogovor sa špediterom. Ako znate gde se roba carini, dodajte i taj podatak.',
+      'Unesite adrese utovara i istovara sa poštanskim brojevima. Navedite da li je roba spremna za polazak i da li već imate dogovor sa špediterom. Ako znate gde se roba carini, dodajte i taj podatak.',
     'guide.abroad2':
       'Pre potvrde proveravamo da li vozilo može da stigne na utovar u traženom terminu. Za isporuku sa fiksnim rokom navedite i najkasniji termin prijema robe.',
     'guide.domesticCta': 'Ponuda za domaći prevoz',
@@ -96,14 +188,16 @@ export const translations = {
       'Naš vozni park čini najmanje deset vozila. Pre polaska proveravamo dimenzije i masu tereta, pristup magacinu i termine utovara i istovara. Tako biramo vozilo za svaku pošiljku.',
     'about.p3':
       'Kad prevozite robu na istoj relaciji više puta, recite nam koliko često imate utovar i da li se količina menja. To nam pomaže da isplaniramo naredne vožnje.',
-    'about.valuesTitle': 'Zašto baš mi?',
-    'about.value1.title': 'Pouzdanost',
+    'about.valuesTitle': 'Kako radimo',
+    'about.value1.title': 'Provera pre polaska',
     'about.value1.text':
-      'Planiranje preuzimanja i isporuke u dogovorenim terminima.',
-    'about.value2.title': 'Iskustvo',
-    'about.value2.text': 'Dugogodišnje iskustvo i tim proverenih vozača.',
+      'Proveravamo mere i masu tereta, kao i pristup magacinu.',
+    'about.value2.title': 'Dogovoreni termini',
+    'about.value2.text':
+      'Utovar i istovar planiramo u vreme koje dogovorimo sa vama.',
     'about.value3.title': 'Sopstveni vozni park',
-    'about.value3.text': 'Savremena i redovno održavana vozila.',
+    'about.value3.text':
+      'Imamo najmanje deset vozila i biramo ono koje odgovara vašoj pošiljci.',
     'about.value4.title': 'Direktan kontakt',
     'about.value4.text':
       'O relaciji i uslovima prevoza razgovarate direktno sa našim timom.',
@@ -131,11 +225,11 @@ export const translations = {
     'gallery.alt11': 'Pogled na zadnja vrata prikolice Beli Drim',
 
     'careers.eyebrow': 'Zaposlenje',
-    'careers.title': 'Pridružite se našem timu',
+    'careers.title': 'Posao za vozače C i CE kategorije',
     'careers.intro':
       'Imate iskustva u prevozu robe? Upoznajte naše otvorene pozicije.',
     'careers.seoText':
-      'Tražimo vozače C i CE kategorije za domaći i međunarodni transport. Nudimo redovna primanja i rad u porodičnoj firmi.',
+      'Vozite na domaćim i međunarodnim relacijama. Nudimo redovna primanja i rad u porodičnoj firmi.',
     'careers.openTitle': 'Otvorene pozicije',
     'careers.role1': 'Vozač kamiona (kategorije C/CE)',
     'careers.role2': 'Vozač u domaćem transportu',
@@ -152,7 +246,7 @@ export const translations = {
     'contact.emailLabel': 'E-pošta',
     'contact.addressLabel': 'Sedište firme',
     'contact.hoursLabel': 'Radno vreme',
-    'contact.hoursValue': 'Radnim danima od 8 do 16 časova',
+    'contact.hoursValue': 'Radnim danima od 8 do 20 časova',
     'contact.formTitle': 'Pošaljite upit',
     'contact.map': 'Mapa sedišta firme Beli Drim',
 
@@ -165,9 +259,9 @@ export const translations = {
     'form.sending': 'Slanje…',
     'form.success': 'Hvala! Vaša poruka je uspešno poslata.',
     'form.error': 'Došlo je do greške. Pokušajte ponovo ili nas pozovite.',
-    'form.route': 'Relacija i datum za ponudu',
-    'form.origin': 'Mesto utovara',
-    'form.destination': 'Mesto istovara',
+    'form.route': 'Relacija i termini',
+    'form.origin': 'Lokacija utovara',
+    'form.destination': 'Lokacija istovara',
     'form.date': 'Datum utovara',
     'form.goods': 'Vrsta robe',
     'form.remove': 'Ukloni obračun',
@@ -431,7 +525,7 @@ export const translations = {
 
     'find.label': 'Pretraži sajt',
     'find.close': 'Zatvori pretragu',
-    'find.example': 'Probajte „12 paleta”, „kurs” ili „PIB”',
+    'find.example': 'Npr. 12 paleta ili kurs',
     'find.popular': 'Brze prečice',
     'find.results': 'Pronađeno',
     'find.empty':
@@ -497,6 +591,97 @@ export const translations = {
     'footer.madeBy': 'Izradila',
   },
   en: {
+    'nav.business': 'Business',
+    'areas.title': 'Where we operate',
+    'areas.list':
+      'Serbia, Kosovo, Montenegro, Bosnia and Herzegovina, Albania, North Macedonia, Bulgaria and other locations by arrangement.',
+    'areas.other': 'Other locations by arrangement.',
+    'areas.hint':
+      'Include the town and postal code for both pickup and delivery. For a return load, tell us what needs collecting and when it will be ready.',
+    'areas.rs': 'Serbia',
+    'areas.kosovo': 'Kosovo',
+    'areas.me': 'Montenegro',
+    'areas.ba': 'Bosnia and Herzegovina',
+    'areas.al': 'Albania',
+    'areas.mk': 'North Macedonia',
+    'areas.bg': 'Bulgaria',
+    'areas.action': 'Check your route',
+    'business.short': 'Regular freight',
+    'business.hint': 'Plan recurring pickups',
+    'business.title': 'Scheduled freight for businesses',
+    'business.intro':
+      'Shipping every week? Arrange transport between your factory, warehouses and customers directly with our team.',
+    'business.plan': 'Pickup plan',
+    'business.next': 'Continue to enquiry',
+    'business.note':
+      'Choose your preferred dates. We will contact you to confirm vehicle availability and pricing.',
+    'business.steps': 'How we arrange regular transport',
+    'business.step1': 'Send your delivery plan',
+    'business.detail1':
+      'Tell us both locations, how often you ship and how much space a typical load takes. If quantities vary, include the minimum and maximum pallet counts.',
+    'business.step2': 'We check the vehicle and price',
+    'business.detail2':
+      'We plan around warehouse hours. Additional stops, waiting times and loading requirements can also affect the quote.',
+    'business.step3': 'We confirm the schedule',
+    'business.detail3':
+      'Together we agree on regular pickup days, how much notice we need for final quantities and who to contact if a date changes.',
+    'business.faq': 'Working together',
+    'business.q1': 'Can we start with a single load?',
+    'business.a1':
+      'Yes. Choose a one-off pickup and tell us how often you expect to ship. We can agree on a schedule after the first trip.',
+    'business.q2': 'What if our dates change every week?',
+    'business.a2':
+      'Select “By arrangement” and give us an approximate number of pickups per month. Include any delivery deadlines you already know.',
+    'business.q3': 'Can we arrange a return load?',
+    'business.a3':
+      'Include the return pickup location, cargo and timing in your notes. We will check if we can combine both directions in a single trip.',
+    'business.link': 'Plan regular pickups',
+    'business.save': 'Save our contact for your next shipment',
+    'plan.frequency': 'Pickup frequency',
+    'plan.choose': 'Optional',
+    'plan.once': 'One-off',
+    'plan.weekly': 'Once a week',
+    'plan.several': 'Several times a week',
+    'plan.daily': 'Every day',
+    'plan.monthly': 'Once a month',
+    'plan.flexible': 'By arrangement',
+    'plan.start': 'Starting on or after',
+    'plan.first': 'First pickup',
+    'plan.days': 'Preferred pickup days',
+    'plan.preview': 'First four weeks of requested pickups',
+    'plan.pick': 'Choose days to preview your schedule.',
+    'plan.dateHint':
+      'Choose a date to preview your schedule or leave it blank if you are still planning.',
+    'plan.company': 'Company (optional)',
+    'plan.contact': 'Leave a phone number or email address so we can reply.',
+    'plan.cargo': 'Goods, pallet count and weight per load',
+    'pallets.space': 'Loading metres',
+    'plan.quote': 'Regular freight enquiry',
+    'plan.call': 'Call us',
+    'plan.confirm':
+      'This is a request for a quote. Your pickup is booked once we confirm the date together.',
+    'plan.sent':
+      'Thank you! We received your enquiry and will contact you about the price and pickup date.',
+    'pallets.short': 'Pallet transport',
+    'pallets.title': 'Palletised freight transport',
+    'pallets.intro':
+      'How much space does your shipment need? Check the dimensions, calculate the total weight and include the figures in your quote request.',
+    'pallets.calc': 'Calculate space',
+    'pallets.example': 'Euro pallet examples',
+    'pallets.explain':
+      'Each sample pallet measures 120 × 80 × 150 cm and weighs 300 kg including goods. We assume a single layer without stacking. Open an example to adjust it to your shipment.',
+    'pallets.count': 'Pallets',
+    'pallets.edit': 'Adjust',
+    'pallets.load': 'Pallets or a full truck?',
+    'pallets.loadText':
+      'For a few pallets, specify dimensions for each group, gross weight and whether they can be stacked. Include any packaging overhang in your measurements.',
+    'pallets.full': 'Full truckload',
+    'pallets.fullText':
+      'Tell us if you need a vehicle dedicated to your shipment. Specify side or rear loading, dock availability and the number of delivery stops. We check dimensions and payload before confirming.',
+    'pallets.price': 'What affects the price of pallet transport?',
+    'pallets.priceText':
+      'Four pallets can occupy the same space yet require different vehicles because of weight or warehouse access. The route, receiving hours and number of stops also affect pricing.',
+    'pallets.ask': 'Request a freight quote',
     'nav.home': 'Home',
     'nav.about': 'About us',
     'nav.gallery': 'Fleet',
@@ -517,16 +702,16 @@ export const translations = {
     'notFound.back': 'Back to home',
 
     'hero.subtitle':
-      'We pick up and deliver freight across Serbia and the region. You choose both locations.',
+      'One shipment or regular runs across Serbia and the region, between locations you choose.',
     'hero.ctaPrimary': 'Request a quote',
     'hero.eyebrow': 'Domestic and international transport',
-    'hero.title': 'Freight transport',
-    'hero.accent': 'made simple.',
+    'hero.title': 'Road freight',
+    'hero.accent': 'for businesses',
     'hero.more': 'Explore services',
 
     'stats.years': 'years of experience',
     'stats.trucks': 'vehicles in our fleet',
-    'stats.countries': 'countries served',
+    'stats.areas': 'areas served',
 
     'home.aboutEyebrow': 'Beli Drim',
     'home.aboutTitle': 'Family-owned since 2014',
@@ -556,7 +741,7 @@ export const translations = {
     'guide.domestic2':
       'For example, you could specify four pallets measuring 120 × 80 × 150 cm each, weighing 1,200 kg in total including goods and packaging.',
     'guide.abroad':
-      'Include both countries as well as pickup and delivery towns. Tell us when the goods are ready and whether a freight forwarder is already involved. Include the customs location if known.',
+      'Include pickup and delivery addresses with postal codes. Tell us when the goods are ready and whether a freight forwarder is already involved. Include the customs location if known.',
     'guide.abroad2':
       'We check vehicle availability for your requested pickup time. If delivery has a firm deadline, include the latest time the recipient can accept the goods.',
     'guide.domesticCta': 'Domestic freight quote',
@@ -588,14 +773,15 @@ export const translations = {
       'Our fleet has at least ten vehicles. To choose a vehicle, we check the dimensions and weight of the cargo, warehouse access and loading and unloading times.',
     'about.p3':
       'For recurring shipments, let us know how often you need pickups and whether volumes change. This helps us plan future trips.',
-    'about.valuesTitle': 'Why choose us?',
-    'about.value1.title': 'Reliability',
+    'about.valuesTitle': 'How we work',
+    'about.value1.title': 'Checks before departure',
     'about.value1.text':
-      'We plan collections and deliveries around agreed time slots.',
-    'about.value2.title': 'Experience',
-    'about.value2.text': 'Years of experience and a team of proven drivers.',
+      'We check cargo dimensions, weight and warehouse access.',
+    'about.value2.title': 'Agreed times',
+    'about.value2.text': 'We schedule pickup and delivery together with you.',
     'about.value3.title': 'Our own fleet',
-    'about.value3.text': 'Modern, regularly maintained vehicles.',
+    'about.value3.text':
+      'We have at least ten vehicles and match one to each shipment.',
     'about.value4.title': 'Direct contact',
     'about.value4.text':
       'Discuss your route and requirements directly with our team.',
@@ -623,11 +809,11 @@ export const translations = {
     'gallery.alt11': 'Rear doors of a Beli Drim trailer',
 
     'careers.eyebrow': 'Careers',
-    'careers.title': 'Join our team',
+    'careers.title': 'Jobs for C and CE drivers',
     'careers.intro':
       'Have experience in freight transport? Explore our open positions.',
     'careers.seoText':
-      'Our family business is hiring drivers with category C and CE licences for domestic and international routes. We offer regular pay.',
+      'Drive domestic and international routes for a family business that offers regular pay.',
     'careers.openTitle': 'Open positions',
     'careers.role1': 'Truck driver (category C/CE)',
     'careers.role2': 'Domestic transport driver',
@@ -644,7 +830,7 @@ export const translations = {
     'contact.emailLabel': 'Email',
     'contact.addressLabel': 'Head office',
     'contact.hoursLabel': 'Working hours',
-    'contact.hoursValue': 'Monday to Friday, 8 am to 4 pm',
+    'contact.hoursValue': 'Monday to Friday, 8 am to 8 pm',
     'contact.formTitle': 'Send an enquiry',
     'contact.map': 'Map of the Beli Drim head office',
 
@@ -657,7 +843,7 @@ export const translations = {
     'form.sending': 'Sending…',
     'form.success': 'Thank you! Your message has been sent successfully.',
     'form.error': 'Something went wrong. Please try again or call us.',
-    'form.route': 'Route and date for a quote',
+    'form.route': 'Route and pickup dates',
     'form.origin': 'Pickup location',
     'form.destination': 'Delivery location',
     'form.date': 'Pickup date',
@@ -925,7 +1111,7 @@ export const translations = {
 
     'find.label': 'Search site',
     'find.close': 'Close search',
-    'find.example': 'Try “12 pallets”, “EUR” or “contact”',
+    'find.example': 'Try 12 pallets or EUR',
     'find.popular': 'Quick links',
     'find.results': 'Results',
     'find.empty': 'No results. Try a shorter search or send an enquiry.',

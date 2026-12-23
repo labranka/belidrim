@@ -8,6 +8,7 @@ import { site } from './site.config.js';
 const NAV_ITEMS = [
   { href: '/', match: 'index', key: 'nav.home' },
   { href: 'transport-robe', key: 'nav.transport' },
+  { href: 'redovne-ture', key: 'nav.business' },
   { href: 'about-us', key: 'nav.about' },
   { href: 'gallery', key: 'nav.gallery' },
   { href: 'kalkulator-tereta', key: 'nav.tools' },
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
 function matches(item, slug) {
   return (
     (item.match || item.href) === slug ||
+    (item.key === 'nav.transport' && slug === 'prevoz-paleta') ||
     (item.key === 'nav.tools' &&
       ['konvertor-valuta', 'kalkulator-troskova', 'etikete-za-palete'].includes(
         slug,
@@ -151,6 +153,8 @@ function renderCredit() {
 export function footerMarkup(year) {
   const quickLinks = [
     ...NAV_ITEMS,
+    { href: 'transport-robe#relacije', key: 'areas.title' },
+    { href: 'prevoz-paleta', key: 'pallets.short' },
     { href: 'kalkulator-troskova', key: 'tools.trip' },
     { href: 'konvertor-valuta', key: 'tools.currency' },
     { href: 'etikete-za-palete', key: 'labels.title' },
@@ -243,7 +247,7 @@ export function closeMenu({ restoreFocus = true } = {}) {
 // Let the page scroll again while the menu is still covering the screen, so
 // the next page can be positioned underneath it before it is revealed.
 export function unlockMenuScroll() {
-  document.documentElement.style.overflow = '';
+  document.documentElement.classList.remove('menu-lock');
 }
 
 // Called by navigation.js once soft navigation is live: from then on it closes
@@ -259,27 +263,23 @@ function initMobileMenu() {
   const menu = document.querySelector('#primary-menu');
   if (!navbar || !toggle || !menu) return;
 
-  let lastFocused = null;
-
   const setOpen = (open, restoreFocus = true) => {
     if (open === menu.classList.contains('is-open')) return;
     menu.classList.toggle('is-open', open);
     toggle.classList.toggle('is-active', open);
     navbar.classList.toggle('is-menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
-    document.documentElement.style.overflow = open ? 'hidden' : '';
+    document.documentElement.classList.toggle('menu-lock', open);
 
     if (open) {
-      lastFocused = document.activeElement;
+      window.scrollTo({ top: window.scrollY, behavior: 'instant' });
       menu.scrollTop = 0;
       // Focus the menu panel itself (not the first link) so opening on touch
       // doesn't draw a focus ring around the first item; keyboard users still
       // Tab into the links from here.
       menu.focus({ preventScroll: true });
-    } else {
-      if (restoreFocus && lastFocused)
-        lastFocused.focus({ preventScroll: true });
-      lastFocused = null;
+    } else if (restoreFocus) {
+      toggle.focus({ preventScroll: true });
     }
   };
 
@@ -292,25 +292,27 @@ function initMobileMenu() {
     setOpen(!menu.classList.contains('is-open')),
   );
 
-  // Open menu behaves as a modal: Escape closes it, Tab is trapped inside.
-  menu.addEventListener('keydown', e => {
+  // The logo, language switcher, search and close button remain visible.
+  navbar.addEventListener('keydown', e => {
     if (!menu.classList.contains('is-open')) return;
     if (e.key === 'Escape') {
       setOpen(false);
       return;
     }
     if (e.key !== 'Tab') return;
-    const items = menu.querySelectorAll('a[href], button:not([disabled])');
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
+    // Mobile WebKit can skip links and buttons entirely when leaving the
+    // panel with Tab. Include the visible controls above it in both directions.
+    const items = [...navbar.querySelectorAll('a[href], button:enabled')];
+    const current = items.indexOf(document.activeElement);
+    const step = e.shiftKey ? -1 : 1;
+    const next =
+      current === -1
+        ? e.shiftKey
+          ? toggle
+          : menu.querySelector('a[href]')
+        : items[(current + step + items.length) % items.length];
+    e.preventDefault();
+    next?.focus();
   });
 
   // Close the menu after navigating (unless navigation.js times that itself)
@@ -323,6 +325,7 @@ function initMobileMenu() {
   window.addEventListener('resize', () => {
     if (window.innerWidth >= 1100) setOpen(false);
   });
+  window.addEventListener('pagehide', () => setOpen(false, false));
 }
 
 // Make the transparent navbar turn solid once the user scrolls past the top.
@@ -330,8 +333,10 @@ let navScrollUpdate = null;
 function initNavScroll() {
   const navbar = document.querySelector('.navbar');
   if (!navbar) return;
-  navScrollUpdate = () =>
-    navbar.classList.toggle('is-scrolled', window.scrollY > 30);
+  navScrollUpdate = () => {
+    if (!document.documentElement.classList.contains('finder-lock'))
+      navbar.classList.toggle('is-scrolled', window.scrollY > 30);
+  };
   navScrollUpdate();
   window.addEventListener('scroll', navScrollUpdate, { passive: true });
 }

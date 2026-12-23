@@ -12,23 +12,34 @@ import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = site.siteUrl;
-const OG_IMG = `${ORIGIN}/src/img/og-default.jpg?v=6`;
-const OG_ALT =
-  'Kamion firme Beli Drim na putu, transport robe u Srbiji i regionu';
+const OG_IMG = `${ORIGIN}/src/img/og-default.jpg?v=7`;
+const OG_ALT = translations.sr['gallery.alt8'];
 
 // ---- Per-page title / description / OG title (services + brand)   ----------
 const PAGES = {
   'index.html': {
-    title: 'Prevoz robe u Srbiji i regionu | Beli Drim',
-    desc: 'Beli Drim preuzima i isporučuje robu širom Srbije i regiona. Izračunajte prostor za teret i zatražite ponudu za svoju relaciju.',
-    ogTitle: 'Beli Drim | Prevoz robe u Srbiji i regionu',
+    title: 'Prevoz robe za firme u Srbiji i regionu | Beli Drim',
+    desc: 'Kamionski prevoz robe za firme. ' + translations.sr['areas.list'],
+    ogTitle: 'Beli Drim | Prevoz robe za firme u Srbiji i regionu',
     crumb: null,
   },
   'transport-robe.html': {
     title: 'Domaći i međunarodni transport robe | Beli Drim',
-    desc: 'Kamionski prevoz robe u Srbiji i regionu sa utovarom na adresi koju navedete. Saznajte od čega zavisi cena i kako da pripremite upit za prevoz.',
+    desc: 'Prevoz robe u Srbiji, na Kosovu, u Crnoj Gori, Bosni i Hercegovini, Albaniji, Severnoj Makedoniji i Bugarskoj. Za druge lokacije pošaljite upit.',
     ogTitle: 'Drumski transport robe u Srbiji i regionu | Beli Drim',
     crumb: { name: 'Transport robe', path: '/transport-robe' },
+  },
+  'redovne-ture.html': {
+    title: 'Redovne ture i ugovorni prevoz robe za firme | Beli Drim',
+    desc: 'Isplanirajte redovne utovare za fabriku, magacin ili prodajna mesta. Unesite relaciju i dane preuzimanja, pa zatražite ponudu direktno od prevoznika.',
+    ogTitle: 'Redovan prevoz za firme | Isplanirajte utovare sa Belim Drimom',
+    crumb: { name: 'Redovne ture', path: '/redovne-ture' },
+  },
+  'prevoz-paleta.html': {
+    title: 'Prevoz paleta i kompletan utovar kamiona | Beli Drim',
+    desc: 'Prevoz paletirane robe u Srbiji i regionu. Izračunajte prostor i masu za svoj broj paleta i pošaljite podatke za ponudu za palete ili ceo kamion.',
+    ogTitle: 'Beli Drim | Prevoz paletirane robe i kompletni utovari',
+    crumb: { name: 'Prevoz paleta', path: '/prevoz-paleta' },
   },
   'kalkulator-tereta.html': {
     title: 'Kalkulator tereta za palete, kubikažu i LDM | Beli Drim',
@@ -84,6 +95,10 @@ const PAGES = {
 // ---- Static JSON-LD @graph --------------------------------------------------
 // Kraljevo is the head office. Customers specify both ends of each route.
 const serviceArea = 'Srbija i region';
+const areas = ['rs', 'kosovo', 'me', 'ba', 'al', 'mk', 'bg'].map(code => ({
+  '@type': 'Place',
+  name: translations.sr['areas.' + code],
+}));
 const localBusiness = {
   '@type': 'LocalBusiness',
   '@id': `${ORIGIN}/#localbusiness`,
@@ -111,7 +126,7 @@ const localBusiness = {
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
     opens: '08:00',
-    closes: '16:00',
+    closes: '20:00',
   },
   contactPoint: {
     '@type': 'ContactPoint',
@@ -133,7 +148,25 @@ const website = {
 
 function jsonLd(crumb) {
   const graph = [localBusiness, website];
-  if (!crumb || crumb.path === '/transport-robe') {
+  const page = crumb?.path;
+  for (const [path, key] of [
+    ['/redovne-ture', 'business.title'],
+    ['/prevoz-paleta', 'pallets.title'],
+    ['/prevoz-paleta#ceo-kamion', 'pallets.full'],
+  ]) {
+    if (page && page !== '/transport-robe' && path.split('#')[0] !== page)
+      continue;
+    graph.push({
+      '@type': 'Service',
+      '@id': ORIGIN + path + (path.includes('#') ? '' : '#service'),
+      name: translations.sr[key],
+      serviceType: 'Drumski prevoz robe',
+      areaServed: areas,
+      provider: { '@id': localBusiness['@id'] },
+      url: ORIGIN + path,
+    });
+  }
+  if (!crumb || page === '/transport-robe') {
     for (const [id, name] of [
       ['srbija', 'Domaći transport robe'],
       ['region', 'Međunarodni transport robe'],
@@ -143,8 +176,7 @@ function jsonLd(crumb) {
         '@id': `${ORIGIN}/transport-robe#${id}`,
         name,
         serviceType: 'Drumski prevoz robe',
-        areaServed:
-          id === 'srbija' ? { '@type': 'Country', name: 'Srbija' } : serviceArea,
+        areaServed: id === 'srbija' ? translations.sr['areas.rs'] : serviceArea,
         provider: { '@id': localBusiness['@id'] },
         url: `${ORIGIN}/transport-robe#${id}`,
       });

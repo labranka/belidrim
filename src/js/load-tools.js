@@ -297,12 +297,7 @@ function initQuote(main, box, load) {
   const field = box.querySelector('input');
   const form = box.closest('form');
   const calculator = form.querySelector('a[href="kalkulator-tereta"]');
-  const message = form.querySelector('#k-message');
-  const label = form.querySelector('[for="k-message"]');
   function setAttached(attached) {
-    message.required = !attached;
-    label.dataset.i18n = attached ? 'form.details' : 'form.note';
-    label.textContent = t(label.dataset.i18n);
     field.disabled = box.hidden = !attached;
     calculator.hidden = attached;
   }
@@ -425,6 +420,15 @@ export function initLoads(main) {
   entrance?.disconnect();
   const preview = main.querySelector('#palete');
   if (preview) initPreview(main, preview);
+  const examples = main.querySelectorAll('.sample-loads [data-quantity]');
+  if (examples.length) {
+    function formatExamples() {
+      for (const cell of examples)
+        cell.textContent = number(Number(cell.dataset.quantity));
+    }
+    main.addEventListener('languagechange', formatExamples);
+    formatExamples();
+  }
   const cargo = main.querySelector('#cargo');
   const quote = main.querySelector('.quote-cargo');
   if (!cargo && !quote) return;

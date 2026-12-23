@@ -1,8 +1,12 @@
 # Homepage artwork
 
+The homepage and [social preview](../src/img/og-default.jpg) use the [fleet photo](../src/img/bd7.jpg). Keep the AVIF candidates and sizes in the homepage preload and picture element identical. Run `npm run og` to rebuild the social preview.
+
+## Previous artwork
+
 The built-in ImageGen tool created an illustrative driving scene using [the fleet photo](../src/img/bd7.jpg) as the vehicle reference. The blue truck now carries the KV plate prefix in both images.
 
-The website serves [900 px](../src/img/transport-900.avif), [1280 px](../src/img/transport-1280.avif), [1440 px](../src/img/transport-1440.avif) and [1860 px](../src/img/transport-1860.avif) AVIF files, plus a [JPEG fallback](../src/img/transport.jpg). The JPEG is also the source for [the social preview](../src/img/og-default.jpg). Keep the image candidates in the homepage preload and picture element identical.
+The [driving scene](../src/img/transport.jpg) and its four AVIF variants are retained for reference.
 
 ## Plate update
 

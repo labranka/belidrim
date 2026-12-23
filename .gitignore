@@ -6,3 +6,5 @@ dist/
 *.log
 npm-debug.log*
 .cache/
+# Private working materials. Keep them out of GitHub Pages.
+/lokalno/

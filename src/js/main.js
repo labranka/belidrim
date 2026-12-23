@@ -21,11 +21,11 @@ function initPage(root = document) {
   initLoads(main);
   initCalculators(main);
   initPreparation(main);
-  initReveal();
 }
 
 renderLayout();
 initLanguageToggle();
 initFinder();
 initPage();
+initReveal();
 initNavigation(initPage);

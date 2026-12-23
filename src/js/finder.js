@@ -3,6 +3,26 @@ import { searchText } from './serbian.js';
 import { number } from './tool-ui.js';
 import { defaultUnit, shipment, shipmentQuery } from './shipment.js';
 import { closeMenu } from './layout.js';
+import { site } from './site.config.js';
+
+const quoteHref = 'kontakt#ponuda';
+const shortcuts = [
+  ['kalkulator-tereta#cargo', 'tools.cargo'],
+  ['gallery', 'nav.gallery'],
+  ['transport-robe#relacije', 'areas.title'],
+  ['konvertor-valuta#fx', 'tools.currency'],
+];
+
+function contactActions() {
+  return [
+    { href: quoteHref, title: t('contact.quote') },
+    {
+      href: `tel:${site.phoneHref}`,
+      title: t('plan.call'),
+      hint: site.phoneDisplay,
+    },
+  ];
+}
 
 // Curated anchors let a dispatcher go straight to a tool or section.
 // Results use normal links, so one router owns navigation and history.
@@ -34,18 +54,18 @@ const pages = [
     'nalepnice nalepnica stampa etiketa paleta paket labels print pdf',
   ],
   [
-    'kontakt#ponuda',
+    quoteHref,
     'contact.quote',
     'tools.guideHint',
-    'ponuda cenu prevoza posalji upit koliko kosta cena transporta kontakt relacija quote price',
-    'cena prevoza|cena transporta|ponuda|upit',
+    'ponuda cenu prevoza posalji upit obrazac koliko kosta cena cene cenovnik tarifa transporta kontakt relacija quote price prices',
+    'cena prevoza|cene prevoza|cena transporta|cene transporta|cena|cene|ponuda|upit',
   ],
   [
     'transport-robe',
     'guide.title',
     'nav.transport',
-    'prevoz robe kamionski drumski transport srbija region logistika freight serbia utovar istovar preuzimanje dostava pickup delivery',
-    'prevoz robe|transport robe|transport|prevoz',
+    'prevoz robe kamionski drumski transport srbija region logistika freight serbia utovar istovar preuzimanje dostava isporuka pickup delivery',
+    'prevoz robe|transport robe|transport|prevoz|isporuka|dostava|delivery',
   ],
   [
     'kalkulator-troskova#na-putu',
@@ -58,7 +78,43 @@ const pages = [
     'kontakt#contact-info',
     'nav.contact',
     'find.business',
-    'broj telefona telefon adresa mail email radno vreme pib mb lokacija poslovni podaci phone address sediste firme kraljevo head office',
+    'broj telefona telefon adresa mejl mail email e posta kontakti radno vreme pib mb lokacija mapa kako do vas poslovni podaci phone number address sediste firme kraljevo head office',
+    'broj telefona|telefon|phone number',
+  ],
+  [
+    'redovne-ture',
+    'business.title',
+    'business.hint',
+    'redovne redovan ture nedeljno zakazivanje dogovor ugovorni prevoz transport robe firme saradnja dugorocna stalni stalne redovni povratna tura utovari business freight regular recurring weekly pickup scheduled contract',
+    'redovne ture|redovan prevoz|ugovorni prevoz|za firme|prevoz za firme|regular freight',
+  ],
+  [
+    'redovne-ture#plan',
+    'business.plan',
+    'business.short',
+    'kalendar utovara raspored termin planiranje rezervacija izaberi datum calendar dates schedule',
+    'plan utovara|utovar|kalendar|raspored',
+  ],
+  [
+    'prevoz-paleta',
+    'pallets.title',
+    'pallets.example',
+    'prevoz paleta palete paletne paletirana paletirane robe transport pallets pallet transport shipping',
+    'prevoz paleta|prevoz paletirane robe|transport paleta|pallet transport',
+  ],
+  [
+    'prevoz-paleta#ceo-kamion',
+    'pallets.full',
+    'pallets.short',
+    'ceo kamion kamionski prevoz sleper pun utovar kompletan tovar ftl full truckload',
+    'ceo kamion|ftl|full truckload',
+  ],
+  [
+    'transport-robe#relacije',
+    'areas.title',
+    'areas.list',
+    'relacije relacija gde vozite pravci rute drugim lokacijama ostale destinacije prevoz robe za u na iz do transport srbije srbiju srbiji crnu goru crne gore crnoj gori bih bosnu bosne bosni hercegovinu hercegovine hercegovini kosova kosovu albanije albaniju albaniji severnu makedoniju makedonije makedoniji bugarsku bugarske bugarskoj service areas routes freight from to',
+    'relacije|relacija|gde vozimo|gde vozite|routes|srbija|serbia',
   ],
   [
     'transport-robe#srbija',
@@ -94,7 +150,8 @@ const pages = [
     'zaposlenje',
     'nav.careers',
     'careers.title',
-    'posao prijava vozac vozaci radna mesta konkurs karijera zaposlenje c ce driver jobs',
+    'posao prijava vozac vozaci radna mesta konkurs karijera zaposlenje c i ce kategorija driver jobs',
+    'ce|c i ce',
   ],
   [
     'about-us',
@@ -118,7 +175,15 @@ function catalog() {
     const words = searchText(
       [title, t(hint, 'sr'), t(hint, 'en'), aliases].join(' '),
     );
-    return { href, key, hint, title, words, priority: priority.split('|') };
+    return {
+      href,
+      key,
+      hint,
+      title,
+      titleWords: title.split(' '),
+      words: words.split(' '),
+      priority: priority.split('|'),
+    };
   }));
 }
 function pallets(raw) {
@@ -138,24 +203,67 @@ function pallets(raw) {
 }
 
 export function searchSite(raw) {
+  if (!raw.trim())
+    return [
+      ...contactActions(),
+      ...shortcuts.map(([href, key]) => ({ href, title: t(key) })),
+    ];
   const query = searchText(raw);
+  if (!query) return [];
   const preset = pallets(raw);
   if (preset) return [preset];
-  const terms = query.split(' ').filter(Boolean);
+  const terms = query.split(' ');
   return catalog()
     .map(row => {
       let score = 0;
       for (const term of terms) {
-        if (!row.words.includes(term)) return null;
-        score += row.title.includes(term) ? 4 : 1;
+        if (row.titleWords.includes(term)) score += 4;
+        else if (row.words.includes(term)) score += 2;
+        else if (
+          term.length > 1 &&
+          row.words.some(word => word.startsWith(term))
+        )
+          score++;
+        else return null;
       }
-      if (query && row.title.startsWith(query)) score += 5;
-      if (query && row.priority.includes(query)) score += 20;
+      if (row.title.startsWith(query)) score += 5;
+      if (row.priority.includes(query)) score += 20;
       return { href: row.href, title: t(row.key), hint: t(row.hint), score };
     })
     .filter(Boolean)
     .sort((a, b) => b.score - a.score)
-    .slice(0, query ? 7 : 5);
+    .slice(0, 7);
+}
+
+function pinPage() {
+  const root = document.documentElement;
+  const { scrollX: left, scrollY: top, innerWidth } = window;
+  const body = document.body;
+  const width = body.getBoundingClientRect().width;
+  const offsets = {
+    '--finder-lock-x': `${-left}px`,
+    '--finder-lock-y': `${-top}px`,
+  };
+  for (const [property, value] of Object.entries(offsets))
+    root.style.setProperty(property, value);
+  if (innerWidth > root.clientWidth) root.classList.add('finder-lock--gutter');
+  root.classList.add('finder-lock');
+  // Keep the content width in browsers without stable scrollbar gutters.
+  const gutter = Math.max(0, body.getBoundingClientRect().width - width);
+  root.style.setProperty('--finder-lock-gutter', `${gutter}px`);
+  // Cancel an in-flight smooth scroll after the body has been pinned.
+  window.scrollTo({ left: 0, top: 0, behavior: 'instant' });
+  return () => {
+    root.classList.remove('finder-lock', 'finder-lock--gutter');
+    for (const property of [...Object.keys(offsets), '--finder-lock-gutter'])
+      root.style.removeProperty(property);
+    window.scrollTo({ left, top, behavior: 'instant' });
+  };
+}
+
+let closeDialog;
+export function closeFinder() {
+  closeDialog?.();
 }
 
 export function initFinder() {
@@ -165,21 +273,26 @@ export function initFinder() {
   const field = dialog.querySelector('input');
   const list = dialog.querySelector('.finder__list');
   const status = dialog.querySelector('.finder__status');
+  const viewport = window.visualViewport;
+  let restoreScroll;
+  let matchedQuery;
+
   function render() {
     const query = field.value.trim();
     const results = searchSite(query);
-    field.dataset.found = String(results.length);
+    matchedQuery = results.length ? query : '';
     status.textContent = !query
       ? t('find.popular')
       : results.length
         ? t('find.results') + ' · ' + results.length
         : t('find.empty');
-    if (!results.length)
-      results.push({ title: t('contact.quote'), href: 'kontakt#ponuda' });
+    const links = results.length ? results : contactActions();
     list.replaceChildren(
-      ...results.map(({ href, title, hint }) => {
+      ...links.map(({ href, title, hint }) => {
         const link = document.createElement('a');
         link.href = href;
+        if (href === quoteHref && !matchedQuery)
+          link.className = 'finder__quote';
         const name = document.createElement('strong');
         name.textContent = title;
         link.append(name);
@@ -193,22 +306,62 @@ export function initFinder() {
     );
     list.scrollTop = 0;
   }
+
+  function fitViewport() {
+    // Let pinch zoom use the browser's normal pan and zoom behavior.
+    const unzoomed = viewport && Math.abs(viewport.scale - 1) < 0.01;
+    dialog.classList.toggle(
+      'finder--short',
+      Boolean(unzoomed && viewport.height < 300),
+    );
+    if (unzoomed) {
+      dialog.style.setProperty('--finder-height', `${viewport.height}px`);
+      dialog.style.setProperty('--finder-top', `${viewport.offsetTop}px`);
+    } else {
+      dialog.style.removeProperty('--finder-height');
+      dialog.style.removeProperty('--finder-top');
+    }
+  }
+
+  function unlock() {
+    if (!restoreScroll) return;
+    viewport?.removeEventListener('resize', fitViewport);
+    viewport?.removeEventListener('scroll', fitViewport);
+    dialog.classList.remove('finder--short');
+    dialog.style.removeProperty('--finder-height');
+    dialog.style.removeProperty('--finder-top');
+    restoreScroll();
+    restoreScroll = null;
+  }
+
   function open() {
+    if (dialog.open) return;
+    // Capture the position before closing the menu. Releasing root overflow
+    // can temporarily report scrollY = 0 in Firefox.
+    restoreScroll = pinPage();
     closeMenu({ restoreFocus: false });
     field.value = '';
     render();
     // Safari can leave focus inside a closed dialog after a pointer click.
     // Give native focus restoration an explicit return target.
     button.focus({ preventScroll: true });
-    dialog.showModal();
+    fitViewport();
+    try {
+      dialog.showModal();
+    } finally {
+      if (!dialog.open) unlock();
+    }
+    viewport?.addEventListener('resize', fitViewport);
+    viewport?.addEventListener('scroll', fitViewport);
     field.focus({ preventScroll: true });
   }
   function close() {
-    if (!dialog.open) return;
-    dialog.close();
+    if (dialog.open) dialog.close();
+    unlock();
     if (dialog.contains(document.activeElement))
       button.focus({ preventScroll: true });
   }
+  closeDialog = close;
   button.disabled = false;
   button.addEventListener('click', open);
   field.addEventListener('input', render);
@@ -225,14 +378,23 @@ export function initFinder() {
     )
       close();
   });
+  dialog.addEventListener('cancel', e => {
+    e.preventDefault();
+    close();
+  });
+  // Native close events are queued. Clean up during the close where supported.
+  dialog.addEventListener('beforetoggle', e => {
+    if (e.newState === 'closed') unlock();
+  });
   dialog.addEventListener('close', () => {
     if (!dialog.open) {
+      close();
       field.value = '';
       list.replaceChildren();
     }
   });
-  window.addEventListener('popstate', close);
-  window.addEventListener('pagehide', close);
+  window.addEventListener('popstate', close, true);
+  window.addEventListener('pagehide', close, true);
   dialog.addEventListener('keydown', e => {
     if (e.isComposing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
       return;
@@ -243,7 +405,14 @@ export function initFinder() {
     }
     if (e.target === field && e.key === 'Enter') {
       e.preventDefault();
-      if (field.dataset.found !== '0') list.firstElementChild?.click();
+      const first = list.firstElementChild;
+      if (
+        first &&
+        matchedQuery &&
+        matchedQuery === field.value.trim() &&
+        first.protocol !== 'tel:'
+      )
+        first.click();
     } else if (
       (e.target === field || list.contains(e.target)) &&
       ['ArrowDown', 'ArrowUp'].includes(e.key)

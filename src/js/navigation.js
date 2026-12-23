@@ -23,6 +23,8 @@
 // browser holding an older cached layout.js must not fail the whole module
 // graph over a missing export. They are called through `layout.x?.()`.
 import * as layout from './layout.js';
+import { closeFinder } from './finder.js';
+import { initReveal } from './reveal.js';
 import { t } from './i18n.js';
 
 const { setActiveNav, slugFromPath, syncNavScroll } = layout;
@@ -344,6 +346,8 @@ async function fadeGhost(ghost) {
 // frame, so nothing can flash in half-done. With `ghost`, the old view is put
 // back on top as a frozen layer in that same frame and returned for fading.
 function commit(doc, url, { push, entry, ghost = false }) {
+  // Search may have opened while the destination was still downloading.
+  closeFinder();
   const old = document.querySelector('main');
   const oldTop = ghost ? old.getBoundingClientRect().top : 0;
   const next = document.adoptNode(doc.querySelector('main'));
@@ -379,6 +383,8 @@ function commit(doc, url, { push, entry, ghost = false }) {
   if (typeof savedScroll === 'number') jumpTo(savedScroll);
   else if (!jumpToHash(url.hash)) jumpTo(0);
   syncNavScroll();
+  // Measure visibility only once the destination has its final scroll offset.
+  initReveal();
 
   idlePrefetch();
   if (ghostEl) document.body.appendChild(ghostEl);
@@ -457,6 +463,10 @@ function onClick(e) {
   const url = pageLink(e.target);
   if (!url) return;
   if (pathKey(url) === currentPath) {
+    ++navSeq;
+    progressEnd();
+    // A previous tap in the menu may have highlighted a pending destination.
+    setActiveNav(slugFromPath(location.pathname));
     if (url.hash) {
       layout.closeMenu?.();
       return; // let the browser scroll to the in-page anchor
@@ -480,8 +490,10 @@ function onPopState(e) {
   const id = e.state && typeof e.state.id === 'number' ? e.state.id : null;
   if (pathKey(url) === currentPath) {
     // Native fragment jumps may create entries without an id.
+    layout.closeMenu?.({ restoreFocus: false });
     ++navSeq;
     progressEnd();
+    setActiveNav(slugFromPath(location.pathname));
     scrollPositions.set(currentId, window.scrollY);
     currentId = id ?? ++entryId;
     if (id === null) history.replaceState({ id: currentId }, '', url);

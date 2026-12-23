@@ -1,6 +1,8 @@
 [
   "/",
   "/transport-robe",
+  "/redovne-ture",
+  "/prevoz-paleta",
   "/kalkulator-tereta",
   "/kalkulator-troskova",
   "/etikete-za-palete",
@@ -27,6 +29,7 @@
   "/src/js/main.js",
   "/src/js/navigation.js",
   "/src/js/offline.js",
+  "/src/js/pickups.js",
   "/src/js/preparation.js",
   "/src/js/rates.js",
   "/src/js/reveal.js",
@@ -67,10 +70,6 @@
   "/src/img/icon-192.png",
   "/src/img/icon-512.png",
   "/src/img/logoBD.svg",
-  "/src/img/transport-1280.avif",
-  "/src/img/transport-1440.avif",
-  "/src/img/transport-1860.avif",
-  "/src/img/transport-900.avif",
   "/src/img/truck1-small.avif",
   "/src/img/truck1.avif"
 ]

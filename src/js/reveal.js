@@ -7,8 +7,6 @@ const BLOCK_SELECTORS = [
   '.section__head',
   '.about-preview__img',
   '.about-preview__text',
-  '.about__img',
-  '.about__text',
   '.contact-info',
   '.form-card',
   '.map',

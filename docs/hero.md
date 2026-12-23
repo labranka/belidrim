@@ -1,16 +1,14 @@
 # Homepage artwork
 
-The homepage and [social preview](../src/img/og-default.jpg) use the [fleet photo](../src/img/bd7.jpg). Keep the AVIF candidates and sizes in the homepage preload and picture element identical. Run `npm run og` to rebuild the social preview.
-
-## Previous artwork
+The [social preview](../src/img/og-default.jpg) uses the [fleet photo](../src/img/bd7.jpg). Keep the AVIF candidates and sizes in the homepage preload and picture element identical. Run `npm run og` to rebuild the social preview.
 
 The built-in ImageGen tool created an illustrative driving scene using [the fleet photo](../src/img/bd7.jpg) as the vehicle reference. The blue truck now carries the KV plate prefix in both images.
 
-The [driving scene](../src/img/transport.jpg) and its four AVIF variants are retained for reference.
+The website serves [900 px](../src/img/transport-900.avif), [1280 px](../src/img/transport-1280.avif), [1440 px](../src/img/transport-1440.avif) and [1860 px](../src/img/transport-1860.avif) AVIF files, plus a [JPEG fallback](../src/img/transport.jpg).
 
 ## Plate update
 
-The built-in ImageGen tool edited a close crop of the plate. Only the two generated letters were placed back into the artwork and the fleet photo. Keep the KV prefix when rebuilding the [fleet preview](../src/img/bd7-small.avif), [full AVIF](../src/img/bd7.avif), [WebP](../src/img/bd7.webp) and the homepage images listed above. Run `npm run og` after replacing the homepage JPEG.
+The built-in ImageGen tool edited a close crop of the plate. Only the two generated letters were placed back into the artwork and the fleet photo. Keep the KV prefix when rebuilding the [fleet preview](../src/img/bd7-small.avif), [full AVIF](../src/img/bd7.avif), [WebP](../src/img/bd7.webp) and the homepage images listed above. Run `npm run og` after replacing the fleet JPEG.
 
 > Edit target: this single close crop of the blue Beli Drim truck's front number plate, a small detail of a website photo. Exact text replacement only. Replace just the two black letters “BG” between the blue strip and the small red crest with the two distinct uppercase Latin letters “KV” (K and V, for Kraljevo). Both letters must be very clearly legible, with a small gap between them, upright bold condensed black number-plate type, aligned with the digits. Keep the digits 1711, red separator and IT at the right unchanged. Preserve everything else including the original white/grey surface, blue stripe, red crest, angled frame, lighting, framing and black grille. No new elements, no annotations, no other writing, no zoom, no change to composition. Return the same full horizontal crop.
 

@@ -123,6 +123,8 @@ export const translations = {
     'hero.title': 'Prevoz robe',
     'hero.accent': 'za firme',
     'hero.more': 'Istražite usluge',
+    'hero.truckAlt':
+      'Plavi kamion firme Beli Drim na planinskom putu pred zalazak sunca',
 
     'stats.years': 'godina iskustva',
     'stats.trucks': 'vozila u floti',
@@ -708,6 +710,7 @@ export const translations = {
     'hero.title': 'Road freight',
     'hero.accent': 'for businesses',
     'hero.more': 'Explore services',
+    'hero.truckAlt': 'Blue Beli Drim truck on a mountain road at sunset',
 
     'stats.years': 'years of experience',
     'stats.trucks': 'vehicles in our fleet',

@@ -1,4 +1,4 @@
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Public documents and their local dependencies only. No caches, test files,
@@ -9,16 +9,25 @@ export function writeOfflineIndex(root, pages) {
       .filter(name => pattern.test(name))
       .sort()
       .map(name => dir + '/' + name);
+  // Cache the responsive candidates the published pages actually use.
+  // Older crops can remain on the server for visitors with cached HTML.
+  const photos = new Set();
+  for (const page of Object.keys(pages)) {
+    const html = readFileSync(join(root, page), 'utf8');
+    for (const path of html.match(/src\/img\/[\w-]+\.avif\b/g) ?? [])
+      photos.add(path);
+  }
+  const icons = assets(
+    'src/img',
+    /^(?:logoBD\.svg|apple-touch-icon\.png|favicon-\d+\.png|icon-\d+\.png)$/,
+  );
   const entries = [
     ...Object.keys(pages),
     'site.webmanifest',
     'beli-drim.vcf',
     ...assets('src/runtime', /\.(?:js|css)$/),
     ...assets('src/fonts', /\.woff2$/),
-    ...assets(
-      'src/img',
-      /^(?:logoBD\.svg|apple-touch-icon\.png|favicon-\d+\.png|icon-\d+\.png|(?:bd\d+|truck1)(?:-(?:small|phone|card|wide|preview|grid))?\.avif)$/,
-    ),
+    ...[...icons, ...photos].sort(),
   ];
   const size = entries.reduce(
     (bytes, name) => bytes + statSync(join(root, name)).size,

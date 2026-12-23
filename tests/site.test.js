@@ -322,7 +322,6 @@ test('mobile image preloads match their pictures and all AVIF candidates work of
     }
   }
   for (const [file, photo] of [
-    ['index', 'bd7'],
     ['about-us', 'bd2'],
     ['transport-robe', 'bd9'],
   ]) {
@@ -343,5 +342,31 @@ test('mobile image preloads match their pictures and all AVIF candidates work of
       readFileSync(phone).length <
         readFileSync('src/img/' + photo + '.avif').length,
     );
+  }
+});
+
+test('homepage preloads the blue truck at the sizes used by the hero', () => {
+  const html = read('index.html');
+  const picture = html.match(/<picture>[\s\S]*?<\/picture>/)[0];
+  const sources = picture.match(/<source [^>]+>/g);
+  const hints = html.match(/<link rel="preload" as="image" [^>]+>/g);
+  assert.equal(sources.length, 2);
+  assert.equal(hints.length, 2);
+  assert.match(picture, /class="hero__bg" src="src\/img\/transport\.jpg\?v=2"/);
+  assert.ok(picture.includes('alt="' + translations.sr['hero.truckAlt'] + '"'));
+  for (const [i, widths] of [
+    [0, [900, 1280]],
+    [1, [1280, 1440, 1860]],
+  ]) {
+    const media = i ? '(min-width: 761px)' : '(max-width: 760px)';
+    assert.ok(hints[i].includes('media="' + media + '"'));
+    if (!i) assert.ok(sources[i].includes('media="' + media + '"'));
+    const set = widths
+      .map(w => 'src/img/transport-' + w + '.avif?v=2 ' + w + 'w')
+      .join(', ');
+    assert.ok(sources[i].includes('srcset="' + set + '"'));
+    assert.ok(hints[i].includes('imagesrcset="' + set + '"'));
+    const sizes = sources[i].match(/ sizes="([^"]+)"/)[1];
+    assert.ok(hints[i].includes('imagesizes="' + sizes + '"'));
   }
 });

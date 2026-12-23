@@ -37,10 +37,14 @@ test('fleet previews, originals, translated captions and offline assets agree', 
     assert.ok(block.includes(`src="${src}.jpg${version}"`));
     assert.ok(block.includes(`srcset="${src}.webp${version}"`));
     assert.ok(
-      block.includes(
-        `${src}-small.avif${version} ${thumbnailWidth(file)}w, ${src}.avif${version} ${width}w`,
-      ),
+      block.includes(`${src}-small.avif${version} ${thumbnailWidth(file)}w`),
     );
+    assert.ok(block.includes(`${src}.avif${version} ${width}w`));
+    const extraWidth = { bd7: 760, bd1: 384 }[file];
+    if (extraWidth) {
+      assert.ok(block.includes(`${src}-grid.avif${version} ${extraWidth}w`));
+      assert.ok(offline.includes('/' + src + '-grid.avif'));
+    }
     assert.ok(block.includes('width="' + width + '" height="' + height + '"'));
     assert.ok(block.includes('data-groups="' + groups.join(' ') + '"'));
     assert.ok(block.includes('data-i18n-alt="gallery.alt' + id + '"'));

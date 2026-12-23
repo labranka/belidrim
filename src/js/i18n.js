@@ -97,10 +97,16 @@ export function localizePage(lang, dictionary, root = document) {
   const main = document.querySelector('#main');
   if (main) {
     main.dataset.defaultTitle ||= document.title;
+    const heading = main.querySelector('h1');
+    // About uses the brand as its H1. Use the section name in the tab.
+    const topic =
+      heading.dataset.i18n === 'about.title'
+        ? dictionary['about.eyebrow']
+        : heading.textContent;
     document.title =
       lang === 'sr'
         ? main.dataset.defaultTitle
-        : main.querySelector('h1').textContent.trim().replace(/\s+/g, ' ') +
+        : topic.trim().replace(/\s+/g, ' ').replace(/\.$/, '') +
           (lang === 'en' ? ' | Beli Drim' : ' | Бели Дрим');
   }
 }

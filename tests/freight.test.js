@@ -115,7 +115,7 @@ test('freight coverage and business services are crawlable and match the public 
     'prevoz-paleta',
   ]) {
     const html = page(name);
-    const main = html.match(/<main id="main">([\s\S]*?)<\/main>/)[1];
+    const main = html.match(/<main id="main"[^>]*>([\s\S]*?)<\/main>/)[1];
     const graph = JSON.parse(
       html.match(/id="ld-localbusiness">(.+?)<\/script>/)[1],
     )['@graph'];

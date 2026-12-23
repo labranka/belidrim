@@ -49,10 +49,6 @@ export function slugFromPath(pathname) {
   return file && file.length ? file : 'index';
 }
 
-function currentFile() {
-  return slugFromPath(location.pathname);
-}
-
 // Flag the navbar link for `active` (a page slug) and clear the others. Used
 // after a soft navigation, when the navbar stays in the DOM but the page
 // underneath it changed.
@@ -66,11 +62,7 @@ export function setActiveNav(active) {
   });
 }
 
-// Pure builder for the navbar markup given the active page slug. Shared by the
-// browser (renderHeader) AND the prerender build, so the static HTML and the
-// runtime fallback never drift. data-i18n leaves are left empty here: the build
-// fills the Serbian text into the static document, i18n.js fills them at runtime
-// (identical for SR, translated for EN).
+// Prerender the shared navigation for each page at build time.
 export function headerMarkup(active) {
   const links = NAV_ITEMS.map(
     item =>
@@ -92,9 +84,9 @@ export function headerMarkup(active) {
       </a>
 
       <div class="lang-switch" role="group" data-i18n-aria="lang.toggleLabel" aria-label="Izaberite pismo ili jezik">
-        <button type="button" lang="sr-Latn" data-lang-option="sr" aria-label="Latinica" aria-pressed="true">LAT</button>
-        <button type="button" lang="sr-Cyrl" data-lang-option="sr-Cyrl" aria-label="Ћирилица" aria-pressed="false">ЋИР</button>
-        <button type="button" lang="en" data-lang-option="en" aria-label="English" aria-pressed="false">EN</button>
+        <button type="button" lang="sr-Latn" data-lang-option="sr" aria-label="LAT, Latinica" aria-pressed="true">LAT</button>
+        <button type="button" lang="sr-Cyrl" data-lang-option="sr-Cyrl" aria-label="ЋИР, Ћирилица" aria-pressed="false">ЋИР</button>
+        <button type="button" lang="en" data-lang-option="en" aria-label="EN, English" aria-pressed="false">EN</button>
       </div>
       <button class="navbar__find" type="button" aria-controls="finder" aria-haspopup="dialog" data-i18n-aria="find.label" aria-label="Pretraži sajt" data-i18n-title="find.label" title="Pretraži sajt" disabled>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
@@ -130,10 +122,6 @@ export function headerMarkup(active) {
   </dialog>`;
 }
 
-function renderHeader() {
-  return headerMarkup(currentFile());
-}
-
 // Author credit shown in the footer corner. Renders a link only when a URL is
 // set in site.config (credit.url), so we never publish a broken/placeholder
 // link; until then the name shows as styled plain text.
@@ -145,11 +133,7 @@ function renderCredit() {
     : `<span class="footer__credit-link">${name}</span>`;
 }
 
-// Pure builder for the footer markup, shared by the browser (renderFooter) AND
-// the prerender build — same reasoning as headerMarkup(). Pre-rendering it puts
-// the full legal name (Beli Drim 2014 DOO), NAP and company IDs into the static
-// HTML, so crawlers that don't run JS still see them. `year` is passed in so the
-// function stays pure (no Date) and reusable from the Node build.
+// Generate a static footer with company details even without JavaScript.
 export function footerMarkup(year) {
   const quickLinks = [
     ...NAV_ITEMS,
@@ -174,7 +158,7 @@ export function footerMarkup(year) {
     );
   const socialBlock = socials.length
     ? `<div class="footer__col">
-        <h3 class="footer__heading" data-i18n="footer.followTitle"></h3>
+        <h2 class="footer__heading" data-i18n="footer.followTitle"></h2>
         <div class="footer__socials">${socials.join('')}</div>
       </div>`
     : '';
@@ -190,12 +174,12 @@ export function footerMarkup(year) {
       </div>
 
       <div class="footer__col">
-        <h3 class="footer__heading" data-i18n="footer.quicklinks"></h3>
+        <h2 class="footer__heading" data-i18n="footer.quicklinks"></h2>
         <ul class="footer__links">${quickLinks}</ul>
       </div>
 
       <div class="footer__col">
-        <h3 class="footer__heading" data-i18n="footer.contactTitle"></h3>
+        <h2 class="footer__heading" data-i18n="footer.contactTitle"></h2>
         <ul class="footer__contact">
           <li>${ICONS.phone}<a href="tel:${site.phoneHref}">${site.phoneDisplay}</a></li>
           <li>${ICONS.mail}<a href="mailto:${site.email}">${site.email}</a></li>
@@ -204,7 +188,7 @@ export function footerMarkup(year) {
       </div>
 
       <div class="footer__col">
-        <h3 class="footer__heading" data-i18n="footer.legalTitle"></h3>
+        <h2 class="footer__heading" data-i18n="footer.legalTitle"></h2>
         <p class="footer__legal">
           <span data-i18n="company.legal">${site.companyLegal}</span><br />
           <span data-i18n="company.tax"></span> ${site.pib}<br />
@@ -221,10 +205,6 @@ ${socialBlock}
       </p>
     </div>
   </div>`;
-}
-
-function renderFooter() {
-  return footerMarkup(new Date().getFullYear());
 }
 
 // The mobile menu, driven from here and (for navigation) from navigation.js.
@@ -270,6 +250,12 @@ function initMobileMenu() {
     navbar.classList.toggle('is-menu-open', open);
     toggle.setAttribute('aria-expanded', String(open));
     document.documentElement.classList.toggle('menu-lock', open);
+
+    // Limit screen-reader browsing to the visible navigation as well as Tab.
+    for (const el of document.querySelectorAll(
+      '#main, #site-footer, .skip-link',
+    ))
+      el.inert = open;
 
     if (open) {
       window.scrollTo({ top: window.scrollY, behavior: 'instant' });
@@ -347,19 +333,9 @@ export function syncNavScroll() {
   if (navScrollUpdate) navScrollUpdate();
 }
 
-// Injects header + footer and wires the mobile menu. Translation is applied
-// afterwards by initI18n() in main.js (covers injected + static content).
+// Enhance the pre-rendered layout once. It survives soft navigation.
 export function renderLayout() {
-  const header = document.querySelector('#site-header');
-  const footer = document.querySelector('#site-footer');
-  // The navbar is pre-rendered into the static <header> by the build, so it
-  // paints with the first frame instead of waiting for JS. Only inject it as a
-  // fallback when the placeholder is empty (e.g. running in dev before the
-  // prerender step). Behavior (mobile menu, scroll state) is wired below either
-  // way. Both stay in the DOM across soft navigations.
-  if (header && !header.children.length) header.innerHTML = renderHeader();
-  if (footer && !footer.children.length) footer.innerHTML = renderFooter();
-  const year = footer?.querySelector('[data-year]');
+  const year = document.querySelector('#site-footer [data-year]');
   if (year) year.textContent = new Date().getFullYear();
   initMobileMenu();
   initNavScroll();

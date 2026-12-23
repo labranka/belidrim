@@ -120,7 +120,7 @@ const localBusiness = {
     postalCode: '36000',
     addressCountry: 'RS',
   },
-  hasMap: 'https://www.google.com/maps?q=IV+Crnogorska+30g,+Kraljevo,+Srbija',
+  hasMap: 'https://maps.google.com/maps?q=' + encodeURIComponent(site.mapQuery),
   areaServed: serviceArea,
   openingHoursSpecification: {
     '@type': 'OpeningHoursSpecification',
@@ -146,9 +146,25 @@ const website = {
   publisher: { '@id': `${ORIGIN}/#localbusiness` },
 };
 
-function jsonLd(crumb) {
-  const graph = [localBusiness, website];
+function jsonLd({ crumb, title, desc }) {
   const page = crumb?.path;
+  const url = ORIGIN + (page || '/');
+  const types = {
+    '/about-us': 'AboutPage',
+    '/kontakt': 'ContactPage',
+    '/gallery': 'ImageGallery',
+  };
+  const doc = {
+    '@type': types[page] || 'WebPage',
+    '@id': url + (page === '/gallery' ? '#fleet' : '#webpage'),
+    url,
+    name: title,
+    description: desc,
+    inLanguage: website.inLanguage,
+    isPartOf: { '@id': website['@id'] },
+    about: { '@id': localBusiness['@id'] },
+  };
+  const graph = [localBusiness, website, doc];
   for (const [path, key] of [
     ['/redovne-ture', 'business.title'],
     ['/prevoz-paleta', 'pallets.title'],
@@ -182,26 +198,20 @@ function jsonLd(crumb) {
       });
     }
   }
-  if (crumb?.path === '/gallery') {
-    graph.push({
-      '@type': 'ImageGallery',
-      '@id': ORIGIN + '/gallery#fleet',
-      url: ORIGIN + '/gallery',
-      name: translations.sr['gallery.title'],
-      isPartOf: { '@id': website['@id'] },
-      about: { '@id': localBusiness['@id'] },
-      image: photos.map(({ file, id, width, height }) => ({
-        '@type': 'ImageObject',
-        contentUrl: ORIGIN + '/src/img/' + file + '.jpg',
-        caption: translations.sr['gallery.alt' + id],
-        width,
-        height,
-      })),
-    });
+  if (page === '/gallery') {
+    doc.image = photos.map(({ file, id, width, height }) => ({
+      '@type': 'ImageObject',
+      contentUrl: ORIGIN + '/src/img/' + file + '.jpg',
+      caption: translations.sr['gallery.alt' + id],
+      width,
+      height,
+    }));
   }
   if (crumb) {
+    doc.breadcrumb = { '@id': url + '#breadcrumb' };
     graph.push({
       '@type': 'BreadcrumbList',
+      '@id': doc.breadcrumb['@id'],
       itemListElement: [
         {
           '@type': 'ListItem',
@@ -303,7 +313,7 @@ for (const [page, cfg] of Object.entries(PAGES)) {
 
   // Static JSON-LD before </head> (id matches layout.js guard so the JS
   // injection becomes a no-op and never duplicates).
-  const ld = `    <script type="application/ld+json" id="ld-localbusiness">${jsonLd(cfg.crumb)}</script>`;
+  const ld = `    <script type="application/ld+json" id="ld-localbusiness">${jsonLd(cfg)}</script>`;
   if (html.includes('id="ld-localbusiness"')) {
     html = html.replace(
       /<script type="application\/ld\+json" id="ld-localbusiness">[\s\S]*?<\/script>/i,
@@ -315,16 +325,25 @@ for (const [page, cfg] of Object.entries(PAGES)) {
 
   writeFileSync(path, html);
 }
-// Cloudflare Web Analytics beacon on every page (incl. 404), inserted once
-// before </body>. Privacy-first, cookieless visitor/pageview analytics.
-const BEACON = `<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "4bbacdec2ebf44bf8f19fb2c37575831", "spa": true}'></script><!-- End Cloudflare Web Analytics -->`;
+// Only the published site should send page views. Keep the local, offline and
+// staging checks out of the production analytics account.
+const BEACON = `<!-- Cloudflare Web Analytics -->
+    <script>
+      if (location.origin === '${ORIGIN}' && navigator.onLine !== false) {
+        const beacon = document.createElement('script');
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        beacon.dataset.cfBeacon = '{"token": "4bbacdec2ebf44bf8f19fb2c37575831", "spa": true}';
+        document.head.append(beacon);
+      }
+    </script>
+    <!-- End Cloudflare Web Analytics -->`;
 for (const page of [...Object.keys(PAGES), '404.html']) {
   const path = join(root, page);
-  let html = readFileSync(path, 'utf8');
-  if (!html.includes('cloudflareinsights.com/beacon')) {
-    html = html.replace(/<\/body>/i, `    ${BEACON}\n  </body>`);
-    writeFileSync(path, html);
-  }
+  const html = readFileSync(path, 'utf8').replace(
+    /[ \t]*<!-- Cloudflare Web Analytics -->[\s\S]*?<!-- End Cloudflare Web Analytics -->\s*/,
+    '',
+  );
+  writeFileSync(path, html.replace(/[ \t]*<\/body>/i, '    ' + BEACON + '\n  </body>'));
 }
 
 console.log('SEO head build done.');

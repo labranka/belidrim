@@ -19,15 +19,18 @@
 //
 // Left to the browser: external links, mailto:/tel:, downloads, target=_blank,
 // modifier / middle clicks, same-page #anchors and anything with data-no-swap.
-// Namespace import on purpose: the menu helpers are newer than the rest, and a
-// browser holding an older cached layout.js must not fail the whole module
-// graph over a missing export. They are called through `layout.x?.()`.
-import * as layout from './layout.js';
+import {
+  setActiveNav,
+  slugFromPath,
+  syncNavScroll,
+  isMenuOpen,
+  closeMenu,
+  unlockMenuScroll,
+  claimMenuClose,
+} from './layout.js';
 import { closeFinder } from './finder.js';
 import { initReveal } from './reveal.js';
 import { t } from './i18n.js';
-
-const { setActiveNav, slugFromPath, syncNavScroll } = layout;
 
 const PAGE_CACHE_MAX = 12;
 const GHOST_FADE_MS = 180;
@@ -223,7 +226,7 @@ function jumpToHash(hash) {
   instantly(() =>
     target.scrollIntoView({ block: 'start', behavior: 'instant' }),
   );
-  return true;
+  return target;
 }
 
 // history.scrollRestoration is "manual" (Back/Forward are ours), which would
@@ -380,8 +383,12 @@ function commit(doc, url, { push, entry, ghost = false }) {
 
   // Back/Forward restore where the visitor was; a #hash scrolls to its
   // target; everything else starts at the top.
+  let destination;
   if (typeof savedScroll === 'number') jumpTo(savedScroll);
-  else if (!jumpToHash(url.hash)) jumpTo(0);
+  else {
+    destination = jumpToHash(url.hash);
+    if (!destination) jumpTo(0);
+  }
   syncNavScroll();
   // Measure visibility only once the destination has its final scroll offset.
   initReveal();
@@ -391,8 +398,14 @@ function commit(doc, url, { push, entry, ghost = false }) {
 
   // Focus the new content so keyboard / screen-reader users continue from
   // the page, not from the navbar.
-  next.setAttribute('tabindex', '-1');
-  next.focus({ preventScroll: true });
+  // A calculator can be inert until its module arrives. Place focus just
+  // outside it so the next Tab reaches the form without a delayed focus jump.
+  const target = destination && next.contains(destination) ? destination : next;
+  const focus = target.closest('[inert]')?.parentElement || target;
+  if (!focus.hasAttribute('tabindex') && focus.tabIndex < 0)
+    focus.setAttribute('tabindex', '-1');
+  // A photo deep link can open its own modal. Keep its focus inside.
+  if (!next.querySelector('dialog[open]')) focus.focus({ preventScroll: true });
   return { next, ghost: ghostEl };
 }
 
@@ -401,7 +414,7 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
   scrollPositions.set(currentId, window.scrollY); // remember for Back
   progressStart();
 
-  const viaMenu = !!layout.isMenuOpen?.();
+  const viaMenu = isMenuOpen();
   const motion =
     !!Element.prototype.animate && !reducedMotion() && (push || !IS_IOS);
   // Light up the tapped item right away; the menu stays put while we load.
@@ -416,7 +429,7 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
     if (seq !== navSeq) return;
     if (push && navigator.onLine === false) {
       progressEnd();
-      layout.closeMenu?.();
+      closeMenu();
       setActiveNav(slugFromPath(location.pathname));
       document.querySelector('.network-note')?.remove();
       const note = document.createElement('p');
@@ -439,11 +452,11 @@ async function navigate(url, { push = true, entry = 0 } = {}) {
   if (viaMenu) {
     // The open menu covers the whole screen: swap the page underneath it,
     // give the hero image a moment, then lift the menu off the new page.
-    layout.unlockMenuScroll?.();
+    unlockMenuScroll();
     const { next } = commit(doc, url, { push, entry });
     if (motion) await settleImages(next);
     if (seq !== navSeq) return;
-    layout.closeMenu?.({ restoreFocus: false });
+    closeMenu({ restoreFocus: false });
     return;
   }
 
@@ -468,12 +481,12 @@ function onClick(e) {
     // A previous tap in the menu may have highlighted a pending destination.
     setActiveNav(slugFromPath(location.pathname));
     if (url.hash) {
-      layout.closeMenu?.();
+      closeMenu();
       return; // let the browser scroll to the in-page anchor
     }
     // Same page again (e.g. the logo on Home): back to top, no reload.
     e.preventDefault();
-    layout.closeMenu?.();
+    closeMenu();
     if (location.hash) history.replaceState(history.state, '', currentPath);
     window.scrollTo({
       top: 0,
@@ -490,7 +503,7 @@ function onPopState(e) {
   const id = e.state && typeof e.state.id === 'number' ? e.state.id : null;
   if (pathKey(url) === currentPath) {
     // Native fragment jumps may create entries without an id.
-    layout.closeMenu?.({ restoreFocus: false });
+    closeMenu({ restoreFocus: false });
     ++navSeq;
     progressEnd();
     setActiveNav(slugFromPath(location.pathname));
@@ -529,7 +542,7 @@ export function initNavigation(onReady) {
   currentPath = clean + search;
   if (revisit) restoreSavedScroll();
 
-  layout.claimMenuClose?.(); // we close the mobile menu, timed with the swap
+  claimMenuClose(); // we close the mobile menu, timed with the swap
 
   progressEl = document.createElement('div');
   progressEl.className = 'page-progress';

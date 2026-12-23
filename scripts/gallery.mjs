@@ -41,7 +41,15 @@ const expand =
 const leadSize = '(max-width: 760px) 90vw, (max-width: 1440px) 60vw, 840px';
 function candidates({ file, width, version }) {
   const name = 'src/img/' + file;
-  return `${name}-small.avif${version} ${thumbnailWidth(file)}w, ${name}.avif${version} ${width}w`;
+  const widths = [
+    [thumbnailWidth(file), '-small'],
+    [width, ''],
+  ];
+  if (file === 'bd7') widths.splice(1, 0, [760, '-grid']);
+  if (file === 'bd1') widths.unshift([384, '-grid']);
+  return widths
+    .map(([w, suffix]) => `${name}${suffix}.avif${version} ${w}w`)
+    .join(', ');
 }
 
 export function galleryPreload() {

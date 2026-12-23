@@ -6,14 +6,14 @@ Static, mobile-first site for a family-owned carrier headquartered in Kraljevo. 
 
 Run `npm start` with Node.js and open [localhost:3000](http://127.0.0.1:3000/). The preview server supports the same extensionless paths as GitHub Pages. A basic Python file server only understands the filenames with the HTML extension.
 
-After changing a page, business details or translations, run the following commands and include the generated HTML, sitemap, public vCard and offline asset list in your changes.
+Run `npm ci` once after checkout. After editing a page, CSS, JS, business details or translations, rebuild and test. Commit the generated HTML, `src/runtime/`, sitemap, public vCard and offline asset list with the sources.
 
 ```sh
 npm run build
 npm test
 ```
 
-The build only uses Node.js built-ins. It fills in the shared layout, Latin Serbian copy, image descriptions, metadata, structured data and sitemap. Bump `version` in `package.json` before releasing stylesheet or module changes. The build updates their URLs, the module import map and preload hints together. GitHub Actions also runs the test suite on each push to main and pull request. Publishing still uses the existing GitHub Pages branch configuration.
+The build uses a pinned development copy of esbuild. Edit `src/js/` and `src/css/`. The build minifies both, splits calculator and offline modules on demand, and records the shared dependencies in each page for parallel loading. Bump `version` in `package.json` and the lockfile before releasing changes to JS or CSS. The entry points use the version in their URLs and the other modules use content hashes. GitHub Actions runs the tests on each push to main and pull request. Publishing still uses the existing GitHub Pages branch configuration.
 
 ## Pages
 
@@ -74,7 +74,7 @@ The converter loads the [current NBS middle exchange rate list](https://webappce
 
 Enter a thousand as 1000 or 1 000. A single comma or period is a decimal separator. Counts use digits only. Monetary calculations use integer ratios and half-up rounding to two decimal places. Currency swaps preserve the original manual rate and cross-currency conversions never use the rounded display rate. Run `npm test` for fixed examples, boundary conditions, all 64 currency pairs and 10,000 independent checks of trip costs.
 
-Edit `src/js/site.config.js` for company details, map location and Web3Forms configuration. Review the structured street address and service area in `scripts/seo-build.mjs` when moving. Keep the public email and delivery mailbox verified. Automated testing should intercept both form endpoints to avoid sending test messages to staff.
+Edit `src/js/site.config.js` for company details, map location and Web3Forms configuration. Review the structured street address and service area in `scripts/seo-build.mjs` when moving. Keep the public email and delivery mailbox verified. The embedded map loads only when the visitor opens the map section. The direct link also works without JavaScript. Automated testing should intercept both form endpoints to avoid sending test messages to staff.
 
 ## Working without a connection
 
@@ -96,4 +96,4 @@ The link button copies the address of the open photo. A URL such as `/gallery#fo
 
 `src/js/navigation.js` owns soft navigation, history restoration and prefetch. It keeps up to 12 page responses and four responsive image sets. It skips speculative requests for queries, slow networks, hidden tabs and data saver. The open mobile menu fades over the new page. Other links crossfade in about 180 ms. Reduced motion skips the effects. Use `data-no-swap` for links that require a full load. Initialize each page module in `src/js/main.js` and clean up timers and external listeners on swaps.
 
-Image processing is optional. To regenerate only the derived images, install the build tools temporarily with `npm install --no-save --no-package-lock sharp png-to-ico`, then use `npm run thumbnails`, `npm run icons` or `npm run og`. The original `npm run optimize:images` also recompresses source JPEGs in place. Run that command only on fresh source photos.
+Image processing is optional. To regenerate only the derived images, install the build tools temporarily with `npm install --no-save --no-package-lock sharp png-to-ico`, then use `npm run thumbnails`, `npm run crops`, `npm run icons` or `npm run og`. Run `npm run crops` after replacing photos used in the mobile headers, service cards, wide previews or grid. It preserves the gallery originals. The original `npm run optimize:images` also recompresses source JPEGs in place. Run that command only on fresh source photos.

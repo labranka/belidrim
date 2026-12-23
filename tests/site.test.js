@@ -116,24 +116,21 @@ test('all pages have translated copy, a single main heading and working internal
   const version = JSON.parse(read('package.json')).version;
   for (const page of pages) {
     const html = read(page);
+    const runtime = 'src/runtime/';
+    assert.ok(html.includes('src="' + runtime + 'main.js?v=' + version + '"'));
     assert.ok(
-      html.includes('main.js?v=' + version) &&
-        html.includes('style.css?v=' + version),
+      html.includes('href="' + runtime + 'style.css?v=' + version + '"'),
     );
-    const map = html.match(/<script type="importmap">(.+?)<\/script>/);
-    assert.ok(map && map.index < html.indexOf('<script type="module"'), page);
-    const { imports } = JSON.parse(map[1]);
-    for (const name of readdirSync('src/js').filter(
-      p => p.endsWith('.js') && p !== 'main.js',
-    )) {
-      const path = '/src/js/' + name;
-      assert.equal(imports[path], path + '?v=' + version);
+    const hints = new Set(
+      [...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m => m[1]),
+    );
+    for (const url of hints) {
+      assert.match(url, /^src\/runtime\/[a-z-]+-[A-Z0-9]{8}\.js$/);
+      assert.ok(existsSync(url), page + ' → ' + url);
     }
-    for (const [, url] of html.matchAll(
-      /rel="modulepreload" href="([^"]+)"/g,
-    )) {
-      assert.equal(imports['/' + url.split('?')[0]], '/' + url);
-    }
+    const main = read(runtime + 'main.js');
+    for (const [, name] of main.matchAll(/from\s*"\.\/([^"]+\.js)"/g))
+      assert.ok(hints.has(runtime + name), page + ' → ' + name);
     assert.equal(html.match(/<h1\b/g)?.length, 1, page);
     assert.equal(html.match(/alt="Бели Дрим"/g)?.length, 2, page);
     assert.doesNotMatch(html, /undefined|data-i18n="[^"]+">\s*<\//);
@@ -195,6 +192,20 @@ test('static SEO includes every public route exactly once, with both brand spell
     const graph = JSON.parse(
       html.match(/id="ld-localbusiness">(.*?)<\/script>/)[1],
     )['@graph'];
+    const doc = graph.find(row => row.url === url && row.isPartOf);
+    assert.ok(doc, file);
+    assert.equal(doc.name, html.match(/<title>(.+?)<\/title>/)[1]);
+    assert.equal(
+      doc.description,
+      html.match(/name="description"\s+content="([^"]+)"/)[1],
+    );
+    assert.equal(doc.isPartOf['@id'], site.siteUrl + '/#website');
+    assert.equal(doc.about['@id'], graph[0]['@id']);
+    if (file !== 'index.html') {
+      const trail = graph.find(row => row['@type'] === 'BreadcrumbList');
+      assert.equal(doc.breadcrumb['@id'], trail['@id']);
+      assert.equal(trail.itemListElement.at(-1).item, url);
+    }
     assert.equal(graph[0].name, 'Beli Drim');
     assert.ok(graph[0].alternateName.includes('Бели Дрим'));
     assert.equal(graph[0].telephone, site.phoneDisplay);
@@ -204,7 +215,11 @@ test('static SEO includes every public route exactly once, with both brand spell
       assert.ok(service.areaServed);
       assert.doesNotMatch(JSON.stringify(service.areaServed), /kraljev/i);
     }
-    assert.doesNotMatch(html, /(?:\b(?:iz|od|from) kraljev|(?:из|од) краљев)/iu, file);
+    assert.doesNotMatch(
+      html,
+      /(?:\b(?:iz|od|from) kraljev|(?:из|од) краљев)/iu,
+      file,
+    );
     for (const [, value] of html.matchAll(
       /(?:<title>|(?:og|twitter):(?:title|image:alt)"\s+content=")([^"<]+)/g,
     ))
@@ -225,13 +240,19 @@ test('offline kit contains the indexed pages and all runtime modules only under 
       .map(p => [new URL(canonical(p)).pathname, p]),
   );
   for (const route of documents.keys()) assert.ok(keys.includes(route), route);
-  for (const file of readdirSync('src/js').filter(p => p.endsWith('.js')))
-    assert.ok(keys.includes('/src/js/' + file), file);
+  for (const file of readdirSync('src/runtime')) {
+    if (!/\.(?:css|js)$/.test(file)) continue;
+    assert.ok(keys.includes('/src/runtime/' + file), file);
+    for (const [, child] of read('src/runtime/' + file).matchAll(
+      /"\.\/([^"]+\.js)"/g,
+    ))
+      assert.ok(keys.includes('/src/runtime/' + child), child);
+  }
   let bytes = 0;
   for (const key of keys) {
     assert.ok(
       documents.has(key) ||
-        /^\/(?:site\.webmanifest|beli-drim\.vcf|src\/(?:js|css|img|fonts)\/[a-zA-Z0-9._-]+\.(?:js|css|woff2|svg|png|avif))$/.test(
+        /^\/(?:site\.webmanifest|beli-drim\.vcf|src\/(?:runtime|img|fonts)\/[a-zA-Z0-9._-]+\.(?:js|css|woff2|svg|png|avif))$/.test(
           key,
         ),
       key,
@@ -257,4 +278,70 @@ test('phone contact uses the public company records and vCard line endings', () 
   ])
     assert.ok(card.includes(':' + site[field] + '\r\n'), field);
   assert.ok(read('kontakt.html').includes('href="beli-drim.vcf"'));
+});
+
+test('keyboard destinations and language names match the visible controls', () => {
+  for (const page of pages) {
+    const html = read(page);
+    assert.match(html, /href="#main" class="skip-link"/);
+    assert.match(html, /<main id="main" tabindex="-1"/);
+    const buttons = [
+      ...html.matchAll(
+        /data-lang-option="[^"]+" aria-label="([^"]+)"[^>]*>([^<]+)<\/button>/g,
+      ),
+    ];
+    assert.equal(buttons.length, 3, page);
+    for (const [, accessible, visible] of buttons)
+      assert.ok(accessible.startsWith(visible), page + ' ' + visible);
+    assert.match(html, /<h2 class="footer__heading"/);
+  }
+});
+
+test('the map waits for intent and an ordinary link works without scripts', () => {
+  const html = read('kontakt.html');
+  assert.match(html, /<details class="map">\s*<summary>/);
+  const frame = html.match(/<iframe\s+id="contact-map"[^>]+>/)[0];
+  assert.doesNotMatch(frame, /\ssrc=/);
+  assert.match(frame, /title="[^"]+"/);
+  assert.ok(
+    html.includes(
+      'href="https://maps.google.com/maps?q=' +
+        encodeURIComponent(site.mapQuery) +
+        '"',
+    ),
+  );
+});
+
+test('mobile image preloads match their pictures and all AVIF candidates work offline', () => {
+  const offline = new Set(JSON.parse(read('offline-assets.json')));
+  for (const page of pages) {
+    const html = read(page);
+    for (const [, path] of html.matchAll(/(src\/img\/[\w-]+\.avif)\b/g)) {
+      assert.ok(offline.has('/' + path), page + ' ' + path);
+      assert.ok(existsSync(path), path);
+    }
+  }
+  for (const [file, photo] of [
+    ['index', 'bd7'],
+    ['about-us', 'bd2'],
+    ['transport-robe', 'bd9'],
+  ]) {
+    const html = read(file + '.html');
+    const phone = 'src/img/' + photo + '-phone.avif';
+    assert.ok(html.includes('media="(max-width: 760px)" href="' + phone + '"'));
+    assert.ok(
+      html.includes(
+        'media="(max-width: 760px)" type="image/avif" srcset="' + phone + '"',
+      ),
+    );
+    assert.ok(
+      html.includes(
+        'media="(min-width: 761px)" href="src/img/' + photo + '.avif',
+      ),
+    );
+    assert.ok(
+      readFileSync(phone).length <
+        readFileSync('src/img/' + photo + '.avif').length,
+    );
+  }
 });

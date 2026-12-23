@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { site, mapEmbedSrc } from '../src/js/site.config.js';
+import { site } from '../src/js/site.config.js';
 import { translations } from '../src/js/translations.js';
 import {
   languageForCountry,
@@ -16,6 +16,7 @@ import {
 } from '../src/js/i18n.js';
 import { galleryMarkup, galleryPreload } from './gallery.mjs';
 import { planningFields, palletExamples } from './freight.mjs';
+import { buildRuntime } from './runtime.mjs';
 import { toolNav } from './tool-nav.mjs';
 import { headerMarkup, footerMarkup } from '../src/js/layout.js';
 
@@ -24,19 +25,7 @@ const sr = translations.sr;
 const { version } = JSON.parse(
   readFileSync(join(root, 'package.json'), 'utf8'),
 );
-// Use the same release for imports and preloads. Otherwise a visitor who
-// returns during the CDN cache window can load new HTML with old JS modules.
-const imports = Object.fromEntries(
-  readdirSync(join(root, 'src/js'))
-    .filter(name => name.endsWith('.js') && name !== 'main.js')
-    .sort()
-    .map(name => {
-      const url = '/src/js/' + name;
-      return [url, url + '?v=' + version];
-    }),
-);
-const importMap =
-  '    <script type="importmap">' + JSON.stringify({ imports }) + '</script>';
+const preloads = await buildRuntime(root);
 const PAGES = readdirSync(root).filter(page => page.endsWith('.html'));
 
 const escHtml = s =>
@@ -92,40 +81,28 @@ function firstPaint(html) {
 let total = 0;
 for (const page of PAGES) {
   const path = join(root, page);
-  let html = readFileSync(path, 'utf8').replace(
-    /(src\/(?:js\/main\.js|css\/style\.css))\?v=[\d.]+/g,
-    `$1?v=${version}`,
-  );
-
-  html = html.replace(
-    /    <script id="first-language">[\s\S]*?<\/script>\n/,
-    '',
-  );
-  // Discover shared dependencies without waiting for several sequential module
-  // fetches. Preload page-specific code only on direct visits to that tool.
-  const helpers = ['serbian', 'shipment', 'calculations'];
-  const toolModules = {
-    'etikete-za-palete.html': ['labels'],
-    'kalkulator-troskova.html': ['trip-tool', 'trip'],
-    'konvertor-valuta.html': ['currency', 'rates'],
-    'kalkulator-tereta.html': ['deck-view'],
-  };
-  const hints = [...helpers, ...(toolModules[page] || [])]
-    .map(
-      name =>
-        '    <link rel="modulepreload" href="src/js/' +
-        name +
-        '.js?v=' +
-        version +
-        '" />',
-    )
-    .join('\n');
-  html = html
-    .replace(/^    <script type="importmap">.*<\/script>\n/gm, '')
-    .replace(/^    <link rel="modulepreload" href="src\/js\/[^"]+" \/>\n/gm, '')
+  const source = readFileSync(path, 'utf8');
+  // Give the leading photo first use of the connection while still
+  // discovering scripts in parallel. Interactive tools retain normal priority.
+  const priority = source.includes('rel="preload" as="image"')
+    ? ' fetchpriority="low"'
+    : '';
+  let html = source
+    .replace(/    <script id="first-language">[\s\S]*?<\/script>\n/, '')
+    .replace(/<main id="main"(?! tabindex)/, '<main id="main" tabindex="-1"')
+    .replace(/^    <link rel="modulepreload" href="src\/[^"]+"[^>]*>\n/gm, '')
     .replace(
-      /    <script type="module" src="src\/js\/main.js[^"]+"><\/script>/,
-      script => importMap + '\n' + script + '\n' + hints,
+      /src\/runtime\/style\.css\?v=[\d.]+/,
+      'src/runtime/style.css?v=' + version,
+    )
+    .replace(
+      /    <script type="module" src="src\/runtime\/main\.js[^"]+"[^>]*><\/script>/,
+      '    <script type="module" src="src/runtime/main.js?v=' +
+        version +
+        '"' +
+        priority +
+        '></script>\n' +
+        preloads(page, priority),
     );
 
   html = html.replace(
@@ -134,7 +111,7 @@ for (const page of PAGES) {
   );
 
   // Pre-render the navbar into the static <header> so the top bar paints with
-  // the first frame instead of waiting for JS (layout.js skips re-injecting it).
+  // the first frame without copying the markup into the JS payload.
   // Re-built fresh each run from the shared headerMarkup(), then the fill loop
   // below writes the Serbian text into its data-i18n leaves like the body copy.
   // The open-tag match tolerates attribute order / quotes / extra whitespace,
@@ -254,17 +231,13 @@ for (const page of PAGES) {
         '"',
     );
 
-  // Keep the hero, contact details and map in sync with the shared footer.
+  // Keep the hero and contact details in sync with the shared footer.
   html = html
     .replace(/href="tel:[^"]*"/g, `href="tel:${site.phoneHref}"`)
     .replace(/\+381[\d ]+(?=<\/)/g, site.phoneDisplay)
     .replace(
       /href="mailto:[^"]*">[^<]+/g,
       `href="mailto:${site.email}">${escHtml(site.email)}`,
-    )
-    .replace(
-      /(<iframe\s+id="contact-map"[^>]+\ssrc=")[^"]*/g,
-      '$1' + escHtml(mapEmbedSrc),
     );
 
   html = html.replace(/<\/footer>\n/, end => end + firstPaint(html) + '\n');

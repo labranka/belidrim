@@ -1,11 +1,12 @@
 {
   "name": "belidrim",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "type": "module",
   "description": "Beli Drim 2014 DOO, drumski transport robe (sr-Latn, sr-Cyrl, en)",
   "scripts": {
     "start": "npm run serve",
     "serve": "npx --yes serve@14.2.6 -l tcp://127.0.0.1:3000 --no-clipboard .",
+    "crops": "node scripts/crops.mjs",
     "optimize:images": "node scripts/optimize-images.mjs",
     "prerender": "node scripts/prerender.mjs",
     "seo": "node scripts/seo-build.mjs",
@@ -16,5 +17,8 @@
     "thumbnails": "node scripts/optimize-images.mjs --thumbnails-only"
   },
   "author": "Branka Lakicevic",
-  "license": "ISC"
+  "license": "ISC",
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

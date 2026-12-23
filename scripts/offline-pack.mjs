@@ -13,12 +13,11 @@ export function writeOfflineIndex(root, pages) {
     ...Object.keys(pages),
     'site.webmanifest',
     'beli-drim.vcf',
-    'src/css/style.css',
-    ...assets('src/js', /^[a-z0-9.-]+\.js$/),
+    ...assets('src/runtime', /\.(?:js|css)$/),
     ...assets('src/fonts', /\.woff2$/),
     ...assets(
       'src/img',
-      /^(?:logoBD\.svg|apple-touch-icon\.png|favicon-\d+\.png|icon-\d+\.png|(?:bd\d+|truck1)(?:-small)?\.avif)$/,
+      /^(?:logoBD\.svg|apple-touch-icon\.png|favicon-\d+\.png|icon-\d+\.png|(?:bd\d+|truck1)(?:-(?:small|phone|card|wide|preview|grid))?\.avif)$/,
     ),
   ];
   const size = entries.reduce(

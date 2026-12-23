@@ -153,6 +153,30 @@ test('all pages have translated copy, a single main heading and working internal
   }
 });
 
+test('the delivery artwork stays off the initial load and works in each language', () => {
+  const lazy = read('src/runtime/main.js').match(
+    /import\("\.\/(delivery-[A-Z0-9]{8}\.js)"\)/,
+  );
+  assert.ok(lazy, 'expected a separate delivery module');
+  assert.ok(
+    JSON.parse(read('offline-assets.json')).includes('/src/runtime/' + lazy[1]),
+  );
+  for (const page of pages) {
+    const html = read(page);
+    assert.equal(html.match(/id="voznja"/g)?.length, 1, page);
+    assert.ok(
+      html.indexOf('id="voznja"') < html.indexOf('class="footer__bottom"'),
+      page,
+    );
+    assert.ok(!html.includes(lazy[1]), page);
+    assert.doesNotMatch(html, /data-kv-cab|run__model/, page);
+  }
+  const backdrop = read('src/js/delivery.html');
+  assert.equal(backdrop.match(/<!--truck-->/g)?.length, 1);
+  for (const [, key] of backdrop.matchAll(/data-i18n-aria="([^"]+)"/g))
+    for (const dict of Object.values(translations)) assert.ok(dict[key], key);
+});
+
 test('customers choose the route independently of the company address', () => {
   for (const [language, copy] of Object.entries(translations)) {
     for (const [key, value] of Object.entries(copy)) {

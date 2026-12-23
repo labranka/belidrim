@@ -94,6 +94,10 @@ The link button copies the address of the open photo. A URL such as `/gallery#fo
 
 ## Navigation and images
 
+Open `/#voznja` to preview the delivery in the shared footer. Its artwork and playback code load within 500 px of the viewport. The truck runs once across page changes. Select it for a closer look, select the pallet to return to the top, or use the replay button. Reduced motion shows the parked truck and pallet immediately.
+
+Edit `src/img/actros.svg` for the truck, `src/js/delivery.html` for the scenery, `src/css/delivery.css` for placement and `src/js/delivery.js` for timing. The wheel radius and cab pivot use the truck's 960 × 276 coordinate system.
+
 `src/js/navigation.js` owns soft navigation, history restoration and prefetch. It keeps up to 12 page responses and four responsive image sets. It skips speculative requests for queries, slow networks, hidden tabs and data saver. The open mobile menu fades over the new page. Other links crossfade in about 180 ms. Reduced motion skips the effects. Use `data-no-swap` for links that require a full load. Initialize each page module in `src/js/main.js` and clean up timers and external listeners on swaps.
 
 Image processing is optional. To regenerate only the derived images, install the build tools temporarily with `npm install --no-save --no-package-lock sharp png-to-ico`, then use `npm run thumbnails`, `npm run crops`, `npm run icons` or `npm run og`. Run `npm run crops` after replacing photos used in the mobile headers, service cards, wide previews or grid. It preserves the gallery originals. The original `npm run optimize:images` also recompresses source JPEGs in place. Run that command only on fresh source photos.

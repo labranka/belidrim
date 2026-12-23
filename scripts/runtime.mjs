@@ -16,6 +16,7 @@ export async function buildRuntime(root) {
     format: 'esm',
     charset: 'utf8',
     target: ['es2020', 'safari15'],
+    loader: { '.html': 'text', '.svg': 'text' },
     external: ['*.woff2'],
     minify: true,
     metafile: true,

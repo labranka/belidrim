@@ -198,6 +198,7 @@ export function footerMarkup(year) {
 ${socialBlock}
     </div>
 
+    <div id="voznja" class="run" data-freight-run></div>
     <div class="footer__bottom">
       <p>© <span data-year>${year}</span> <span data-i18n="company.legal">${site.companyLegal}</span>. <span data-i18n="footer.rights"></span></p>
       <p class="footer__credit">

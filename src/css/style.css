@@ -1,3 +1,5 @@
+@import './delivery.css';
+
 /* manrope-cyrillic-wght-normal */
 @font-face {
   font-family: 'Manrope Variable';
@@ -4102,7 +4104,7 @@ textarea.form__control {
 .footer__container {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 3rem var(--gutter) 2rem;
+  padding: 3rem var(--gutter) 0.8rem;
   display: grid;
   gap: 2rem;
 }
@@ -4165,7 +4167,7 @@ textarea.form__control {
     font-size: 0.875rem;
   }
   .footer__container {
-    padding-block: 2rem;
+    padding-block: 2rem 0.8rem;
     gap: 1.6rem;
   }
   .footer__heading {
@@ -4225,7 +4227,6 @@ textarea.form__control {
 }
 
 .footer__bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
   text-align: center;
   padding: 1.25rem
     max(var(--gutter), calc((100% - var(--container)) / 2 + var(--gutter)));

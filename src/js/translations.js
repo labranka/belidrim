@@ -591,6 +591,8 @@ export const translations = {
     'footer.followTitle': 'Pratite nas',
     'footer.rights': 'Sva prava zadržana.',
     'footer.madeBy': 'Izradila',
+    'footer.top': 'Na vrh stranice',
+    'footer.replay': 'Ponovi vožnju',
   },
   en: {
     'nav.business': 'Business',
@@ -1178,6 +1180,8 @@ export const translations = {
     'footer.followTitle': 'Follow us',
     'footer.rights': 'All rights reserved.',
     'footer.madeBy': 'Made by',
+    'footer.top': 'Back to top',
+    'footer.replay': 'Replay delivery',
   },
 };
 

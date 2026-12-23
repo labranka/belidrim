@@ -308,7 +308,7 @@ function settleImages(main) {
 // A frozen copy of what was on screen: the old <main> (plus a copy of the
 // footer, in case it was in view) pinned over the viewport at the scroll
 // offset it had. It sits above the new page and below the navbar.
-function buildGhost(oldMain, top) {
+function buildGhost(oldMain, top, visibleFooter) {
   const ghost = document.createElement('div');
   ghost.className = 'page-ghost';
   ghost.setAttribute('aria-hidden', 'true');
@@ -320,10 +320,11 @@ function buildGhost(oldMain, top) {
   oldMain.removeAttribute('tabindex');
   oldMain.classList.add('arrived');
   inner.appendChild(oldMain);
-  const footer = document.querySelector('#site-footer');
-  if (footer) {
-    const copy = footer.cloneNode(true);
+  if (visibleFooter) {
+    const copy = visibleFooter.cloneNode(true);
     copy.removeAttribute('id');
+    // Keep references to the original SVG definitions during the short fade.
+    copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
     inner.appendChild(copy);
   }
   ghost.appendChild(inner);
@@ -353,6 +354,11 @@ function commit(doc, url, { push, entry, ghost = false }) {
   closeFinder();
   const old = document.querySelector('main');
   const oldTop = ghost ? old.getBoundingClientRect().top : 0;
+  const footer = ghost && document.querySelector('#site-footer');
+  const visibleFooter =
+    footer && footer.getBoundingClientRect().top < window.innerHeight
+      ? footer
+      : null;
   const next = document.adoptNode(doc.querySelector('main'));
   // The old <main> leaves the document before the page modules run, so they
   // only ever see the new content.
@@ -373,7 +379,7 @@ function commit(doc, url, { push, entry, ghost = false }) {
   currentPath = pathKey(url);
 
   // Build the ghost before scrolling: it copies the footer as it stands.
-  const ghostEl = ghost ? buildGhost(old, oldTop) : null;
+  const ghostEl = ghost ? buildGhost(old, oldTop, visibleFooter) : null;
 
   try {
     onPageReady(next);

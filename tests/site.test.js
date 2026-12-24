@@ -410,6 +410,30 @@ test('mobile image preloads match their pictures and all AVIF candidates work of
   }
 });
 
+test('mobile service photos stay in one grid cell in every translation', () => {
+  // With display:contents on the picture, source elements used to take up
+  // extra cells and push the description into the thumbnail column.
+  const css = read('src/runtime/style.css');
+  assert.match(css, /picture>source\{[^}]*display:none/);
+  assert.match(css, /\.service-card>picture\{[^}]*display:block/);
+  assert.match(css, /\.service-card p\{[^}]*grid-column:1\s*\/\s*-1/);
+  for (const lang of languageCodes) {
+    const home = read('.' + prefix(lang) + '/index.html');
+    const cards = [
+      ...home.matchAll(/<a class="service-card"[^>]*>([\s\S]*?)<\/a>/g),
+    ];
+    assert.equal(cards.length, 3, lang);
+    for (const [, card] of cards) {
+      assert.match(
+        card,
+        /^\s*<picture>[\s\S]*?<\/picture>\s*<div>\s*<h3>/,
+        lang,
+      );
+      assert.match(card, /<\/h3>\s*<p [^>]+>[^<]+<\/p>\s*<\/div>\s*$/, lang);
+    }
+  }
+});
+
 test('homepage preloads the blue truck at the sizes used by the hero', () => {
   const html = read('index.html');
   const picture = html.match(/<picture>[\s\S]*?<\/picture>/)[0];

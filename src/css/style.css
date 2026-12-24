@@ -938,7 +938,7 @@ html.finder-lock--gutter {
   padding-top: calc(var(--header-h) + 2rem);
 }
 .hero__content {
-  padding-bottom: var(--scene-height);
+  padding-bottom: calc(var(--scene-height) + 1rem);
 }
 .hero .eyebrow,
 .page-hero .eyebrow,
@@ -1442,21 +1442,30 @@ html:not(:lang(sr)) .hero__title {
 }
 .service-card {
   display: grid;
-  grid-template-columns: clamp(72px, 22vw, 110px) minmax(0, 1fr);
-  gap: 1.15rem;
-  hyphens: auto;
+  grid-template-columns: min(22vw, 110px) minmax(0, 1fr);
+  gap: 0.75rem clamp(0.875rem, 3.6vw, 1.15rem);
   overflow-wrap: anywhere;
   align-items: center;
   border-top: 1px solid #d5deea;
-  padding: 1.45rem 0;
+  padding: 1.25rem 0;
 }
 .service-card:last-child {
   border-bottom: 1px solid #d5deea;
 }
+/* The whole picture occupies one cell, regardless of its source count. */
+.service-card > picture {
+  display: block;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.service-card > div {
+  grid-area: 1 / 2;
+  min-width: 0;
+}
 .service-card img {
   width: 100%;
   height: auto;
-  aspect-ratio: 0.86;
+  aspect-ratio: 0.88;
   object-fit: cover;
   object-position: 50% 62%;
   border-radius: var(--radius-sm);
@@ -1468,6 +1477,9 @@ html:not(:lang(sr)) .hero__title {
   gap: 0.65rem;
   margin-bottom: 0.45rem;
   font-size: clamp(1.13rem, 2.1vw, 1.8rem);
+}
+.service-card h3 span {
+  text-wrap: balance;
 }
 .service-card p {
   font-size: clamp(0.92rem, 1.18vw, 1rem);
@@ -1483,19 +1495,32 @@ html:not(:lang(sr)) .hero__title {
   color: var(--blue);
 }
 @media (max-width: 540px) {
-  .service-card {
-    align-items: start;
-    gap: 1rem;
-  }
-  .service-card img {
-    aspect-ratio: 0.75;
-  }
   .service-card h3 {
     align-items: flex-start;
+    gap: 0.5rem;
   }
   .service-card svg {
     width: 18px;
     height: 20px;
+  }
+}
+@media (max-width: 449px) {
+  .service-card {
+    grid-template-columns: clamp(68px, 19vw, 80px) minmax(0, 1fr);
+  }
+  .service-card img {
+    aspect-ratio: 1;
+  }
+  .service-card > div {
+    display: contents;
+  }
+  .service-card h3 {
+    grid-area: 1 / 2;
+    align-items: center;
+    margin-bottom: 0;
+  }
+  .service-card p {
+    grid-column: 1 / -1;
   }
 }
 @media (min-width: 900px) {
@@ -4642,6 +4667,21 @@ html.is-navigating .page-progress {
 .services-areas a:hover {
   color: var(--blue);
   text-decoration: underline;
+}
+@media (max-width: 540px) {
+  #usluge .section__title {
+    text-wrap: balance;
+  }
+  .services-areas {
+    font-size: 1rem;
+    line-height: 1.55;
+    margin-bottom: 1.5rem;
+  }
+  .services-areas .link-arrow {
+    display: flex;
+    width: fit-content;
+    margin-top: 0.625rem;
+  }
 }
 .pallets-link,
 .save-carrier {

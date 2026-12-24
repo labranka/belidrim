@@ -1,12 +1,13 @@
 // Renders the shared navbar + footer into the #site-header / #site-footer
 // placeholders present on every page, so they live in one place only.
+import { languages, prefix } from './languages.js';
 import { site } from './site.config.js';
 
 // Clean, extension-less URLs (GitHub Pages serves about-us.html at /about-us).
 // `href` is what we link to; `match` is the page slug used to flag the active
 // link (compared against the normalised current path). Home links to `/`.
 const NAV_ITEMS = [
-  { href: '/', match: 'index', key: 'nav.home' },
+  { href: './', match: 'index', key: 'nav.home' },
   { href: 'transport-robe', key: 'nav.transport' },
   { href: 'redovne-ture', key: 'nav.business' },
   { href: 'about-us', key: 'nav.about' },
@@ -18,7 +19,8 @@ const NAV_ITEMS = [
 function matches(item, slug) {
   return (
     (item.match || item.href) === slug ||
-    (item.key === 'nav.transport' && slug === 'prevoz-paleta') ||
+    (item.key === 'nav.transport' &&
+      ['prevoz-paleta', 'prevoz-robe-iz-albanije'].includes(slug)) ||
     (item.key === 'nav.tools' &&
       ['konvertor-valuta', 'kalkulator-troskova', 'etikete-za-palete'].includes(
         slug,
@@ -26,7 +28,7 @@ function matches(item, slug) {
   );
 }
 
-const LOGO_SRC = 'src/img/logoBD.svg?v=4';
+const LOGO_SRC = '/src/img/logoBD.svg?v=4';
 
 const ICONS = {
   phone:
@@ -62,6 +64,31 @@ export function setActiveNav(active) {
   });
 }
 
+// A single disclosure works before the app loads and with scripts disabled.
+// Normal link targets also allow opening a translated page in another tab.
+export function languageMenu(page, active = 'sr') {
+  const slug = ['index', '404'].includes(page) ? '' : page;
+  const links = Object.entries(languages)
+    .map(([code, [label, short, tag]]) => {
+      const current =
+        code === active ? ' id="lang-current" aria-current="true"' : '';
+      const separator = code === 'en' ? '<hr aria-hidden="true">' : '';
+      return `${separator}<a lang="${tag}" data-code="${short}" href="${prefix(code)}/${slug}"${current}>${label}</a>`;
+    })
+    .join('');
+  return `<details class="lang-switch" data-no-instant>
+        <summary id="language" data-i18n-aria="lang.toggleLabel" aria-describedby="lang-current">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+          <span aria-hidden="true" data-lang-code>${languages[active][1]}</span>
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+        </summary>
+        <div class="lang-panel">
+          <div class="lang-heading" data-i18n="lang.title"></div>
+          <div class="lang-options">${links}</div>
+        </div>
+      </details>`;
+}
+
 // Prerender the shared navigation for each page at build time.
 export function headerMarkup(active) {
   const links = NAV_ITEMS.map(
@@ -79,15 +106,11 @@ export function headerMarkup(active) {
   <a href="#main" class="skip-link" data-i18n="a11y.skip">Pređi na sadržaj</a>
   <nav class="navbar" aria-label="Beli Drim">
     <div class="navbar__container">
-      <a href="/" class="navbar__logo" aria-label="Бели Дрим" lang="sr-Cyrl">
+      <a href="./" class="navbar__logo" aria-label="Бели Дрим" lang="sr-Cyrl">
         <img src="${LOGO_SRC}" alt="Бели Дрим" width="895" height="468" />
       </a>
 
-      <div class="lang-switch" role="group" data-i18n-aria="lang.toggleLabel" aria-label="Izaberite pismo ili jezik">
-        <button type="button" lang="sr-Latn" data-lang-option="sr" aria-label="LAT, Latinica" aria-pressed="true">LAT</button>
-        <button type="button" lang="sr-Cyrl" data-lang-option="sr-Cyrl" aria-label="ЋИР, Ћирилица" aria-pressed="false">ЋИР</button>
-        <button type="button" lang="en" data-lang-option="en" aria-label="EN, English" aria-pressed="false">EN</button>
-      </div>
+      ${languageMenu(active)}
       <button class="navbar__find" type="button" aria-controls="finder" aria-haspopup="dialog" data-i18n-aria="find.label" aria-label="Pretraži sajt" data-i18n-title="find.label" title="Pretraži sajt" disabled>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
       </button>
@@ -167,7 +190,7 @@ export function footerMarkup(year) {
   <div class="footer">
     <div class="footer__container">
       <div class="footer__col footer__brand">
-        <a href="/" class="footer__logo-link" aria-label="Бели Дрим" lang="sr-Cyrl">
+        <a href="./" class="footer__logo-link" aria-label="Бели Дрим" lang="sr-Cyrl">
           <img src="${LOGO_SRC}" alt="Бели Дрим" class="footer__logo" width="895" height="468" />
         </a>
         <p class="footer__tagline" data-i18n="footer.tagline"></p>
@@ -289,7 +312,9 @@ function initMobileMenu() {
     if (e.key !== 'Tab') return;
     // Mobile WebKit can skip links and buttons entirely when leaving the
     // panel with Tab. Include the visible controls above it in both directions.
-    const items = [...navbar.querySelectorAll('a[href], button:enabled')];
+    const items = [
+      ...navbar.querySelectorAll('a[href], button:enabled, summary'),
+    ].filter(item => item.getClientRects().length);
     const current = items.indexOf(document.activeElement);
     const step = e.shiftKey ? -1 : 1;
     const next =

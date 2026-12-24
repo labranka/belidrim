@@ -2,18 +2,23 @@
 // a static JSON-LD @graph (LocalBusiness + WebSite + BreadcrumbList) so the
 // LocalBusiness signal is crawlable on the first non-rendering pass, and a few
 // completeness meta tags. Re-run after editing page meta:  npm run seo
-import { photos } from './gallery.mjs';
+import { languages, languageCodes, prefix } from '../src/js/languages.js';
+import { translate } from './translate.mjs';
+import { languageMenu } from '../src/js/layout.js';
+import { jsonLd } from '../src/js/structured-data.js';
 import { translations } from '../src/js/translations.js';
 import { site } from '../src/js/site.config.js';
 import { writeOfflineIndex } from './offline-pack.mjs';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORIGIN = site.siteUrl;
+const { version } = JSON.parse(
+  readFileSync(join(root, 'package.json'), 'utf8'),
+);
 const OG_IMG = `${ORIGIN}/src/img/og-default.jpg?v=7`;
-const OG_ALT = translations.sr['gallery.alt8'];
 
 // ---- Per-page title / description / OG title (services + brand)   ----------
 const PAGES = {
@@ -24,10 +29,19 @@ const PAGES = {
     crumb: null,
   },
   'transport-robe.html': {
-    title: 'Domaći i međunarodni transport robe | Beli Drim',
+    title: 'Prevoz robe po Balkanu i Srbiji | Beli Drim',
     desc: 'Prevoz robe u Srbiji, na Kosovu, u Crnoj Gori, Bosni i Hercegovini, Albaniji, Severnoj Makedoniji i Bugarskoj. Za druge lokacije pošaljite upit.',
     ogTitle: 'Drumski transport robe u Srbiji i regionu | Beli Drim',
     crumb: { name: 'Transport robe', path: '/transport-robe' },
+  },
+  'prevoz-robe-iz-albanije.html': {
+    title: 'Prevoz robe iz Albanije | Beli Drim',
+    desc: translations.sr['al.intro'],
+    ogTitle: 'Prevoz robe iz Albanije | Beli Drim',
+    crumb: {
+      name: translations.sr['al.title'],
+      path: '/prevoz-robe-iz-albanije',
+    },
   },
   'redovne-ture.html': {
     title: 'Redovne ture i ugovorni prevoz robe za firme | Beli Drim',
@@ -92,145 +106,6 @@ const PAGES = {
   },
 };
 
-// ---- Static JSON-LD @graph --------------------------------------------------
-// Kraljevo is the head office. Customers specify both ends of each route.
-const serviceArea = 'Srbija i region';
-const areas = ['rs', 'kosovo', 'me', 'ba', 'al', 'mk', 'bg'].map(code => ({
-  '@type': 'Place',
-  name: translations.sr['areas.' + code],
-}));
-const localBusiness = {
-  '@type': 'LocalBusiness',
-  '@id': `${ORIGIN}/#localbusiness`,
-  name: site.companyName,
-  alternateName: ['Бели Дрим', site.companyLegal],
-  legalName: site.companyLegal,
-  url: `${ORIGIN}/`,
-  logo: `${ORIGIN}/src/img/icon-512.png`,
-  image: `${ORIGIN}/src/img/bd7.jpg`,
-  telephone: site.phoneDisplay,
-  email: site.email,
-  taxID: site.pib,
-  foundingDate: site.foundingYear,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'IV Crnogorska 30g',
-    addressLocality: 'Kraljevo',
-    addressRegion: 'Raški okrug',
-    postalCode: '36000',
-    addressCountry: 'RS',
-  },
-  hasMap: 'https://maps.google.com/maps?q=' + encodeURIComponent(site.mapQuery),
-  areaServed: serviceArea,
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification',
-    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-    opens: '08:00',
-    closes: '20:00',
-  },
-  contactPoint: {
-    '@type': 'ContactPoint',
-    telephone: site.phoneHref,
-    contactType: 'customer service',
-    availableLanguage: ['Serbian', 'English'],
-  },
-};
-
-const website = {
-  '@type': 'WebSite',
-  '@id': `${ORIGIN}/#website`,
-  url: `${ORIGIN}/`,
-  name: site.companyName,
-  alternateName: ['Бели Дрим', site.companyLegal],
-  inLanguage: ['sr-Latn', 'sr-Cyrl', 'en'],
-  publisher: { '@id': `${ORIGIN}/#localbusiness` },
-};
-
-function jsonLd({ crumb, title, desc }) {
-  const page = crumb?.path;
-  const url = ORIGIN + (page || '/');
-  const types = {
-    '/about-us': 'AboutPage',
-    '/kontakt': 'ContactPage',
-    '/gallery': 'ImageGallery',
-  };
-  const doc = {
-    '@type': types[page] || 'WebPage',
-    '@id': url + (page === '/gallery' ? '#fleet' : '#webpage'),
-    url,
-    name: title,
-    description: desc,
-    inLanguage: website.inLanguage,
-    isPartOf: { '@id': website['@id'] },
-    about: { '@id': localBusiness['@id'] },
-  };
-  const graph = [localBusiness, website, doc];
-  for (const [path, key] of [
-    ['/redovne-ture', 'business.title'],
-    ['/prevoz-paleta', 'pallets.title'],
-    ['/prevoz-paleta#ceo-kamion', 'pallets.full'],
-  ]) {
-    if (page && page !== '/transport-robe' && path.split('#')[0] !== page)
-      continue;
-    graph.push({
-      '@type': 'Service',
-      '@id': ORIGIN + path + (path.includes('#') ? '' : '#service'),
-      name: translations.sr[key],
-      serviceType: 'Drumski prevoz robe',
-      areaServed: areas,
-      provider: { '@id': localBusiness['@id'] },
-      url: ORIGIN + path,
-    });
-  }
-  if (!crumb || page === '/transport-robe') {
-    for (const [id, name] of [
-      ['srbija', 'Domaći transport robe'],
-      ['region', 'Međunarodni transport robe'],
-    ]) {
-      graph.push({
-        '@type': 'Service',
-        '@id': `${ORIGIN}/transport-robe#${id}`,
-        name,
-        serviceType: 'Drumski prevoz robe',
-        areaServed: id === 'srbija' ? translations.sr['areas.rs'] : serviceArea,
-        provider: { '@id': localBusiness['@id'] },
-        url: `${ORIGIN}/transport-robe#${id}`,
-      });
-    }
-  }
-  if (page === '/gallery') {
-    doc.image = photos.map(({ file, id, width, height }) => ({
-      '@type': 'ImageObject',
-      contentUrl: ORIGIN + '/src/img/' + file + '.jpg',
-      caption: translations.sr['gallery.alt' + id],
-      width,
-      height,
-    }));
-  }
-  if (crumb) {
-    doc.breadcrumb = { '@id': url + '#breadcrumb' };
-    graph.push({
-      '@type': 'BreadcrumbList',
-      '@id': doc.breadcrumb['@id'],
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Početna',
-          item: `${ORIGIN}/`,
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: crumb.name,
-          item: `${ORIGIN}${crumb.path}`,
-        },
-      ],
-    });
-  }
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph });
-}
-
 // ---- Helpers ----------------------------------------------------------------
 const enc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
@@ -252,16 +127,68 @@ function insertAfter(html, anchorRe, snippet, guard) {
   return html.replace(anchorRe, m => `${m}\n${snippet}`);
 }
 
-// ---- Build ------------------------------------------------------------------
-for (const [page, cfg] of Object.entries(PAGES)) {
-  const path = join(root, page);
-  let html = readFileSync(path, 'utf8');
-  console.log(page);
+// Each public URL has its own HTML, title, search snippet and share card.
+const topics = {
+  index: ['hero.title', 'hero.subtitle'],
+  'transport-robe': ['areas.balkans', 'areas.list'],
+  'prevoz-robe-iz-albanije': ['al.title', 'al.intro'],
+  'redovne-ture': ['business.title', 'business.intro'],
+  'prevoz-paleta': ['pallets.title', 'pallets.intro'],
+  'kalkulator-tereta': ['tools.cargo', 'cargo.intro'],
+  'kalkulator-troskova': ['trip.title', 'trip.intro'],
+  'etikete-za-palete': ['labels.title', 'labels.intro'],
+  'konvertor-valuta': ['tools.currency', 'fx.intro'],
+  'about-us': ['about.eyebrow', 'about.p1'],
+  gallery: ['gallery.title', 'gallery.intro'],
+  zaposlenje: ['careers.title', 'careers.intro'],
+  kontakt: ['contact.title', 'contact.intro'],
+};
 
-  const url = ORIGIN + (cfg.crumb?.path || '/');
+function metadata(page, lang) {
+  const original = PAGES[page];
+  if (lang === 'sr') return original;
+  const copy = translations[lang];
+  const [heading, description] = topics[page.slice(0, -5)];
+  let name = copy[heading];
+  if (!original.crumb) name += ' ' + copy['hero.accent'];
+  const title = name + ' | ' + copy['about.title'];
+  return {
+    title,
+    ogTitle: title,
+    desc: copy[description],
+    crumb: original.crumb && { ...original.crumb, name },
+  };
+}
+
+function withSeo(html, page, lang, cfg) {
+  const copy = translations[lang];
+  const OG_ALT = copy['gallery.alt8'];
+  if (lang !== 'sr')
+    html = html.replace(
+      /<script id="first-language">[\s\S]*?<\/script>/,
+      `<link rel="modulepreload" href="/src/lang/${lang}.js?v=${version}" />`,
+    );
+  const path = cfg.crumb?.path || '/';
+  const url = ORIGIN + prefix(lang) + path;
+  const alternate = [...languageCodes, 'x-default']
+    .map(code => {
+      const tag = code === 'x-default' ? code : languages[code][2];
+      const folder = code === 'x-default' ? '' : prefix(code);
+      return `    <link rel="alternate" hreflang="${tag}" href="${ORIGIN}${folder}${path}" />`;
+    })
+    .join('\n');
+  html = html.replace(
+    /<details class="lang-switch"[^>]*>[\s\S]*?<\/details>/,
+    () => languageMenu(page.slice(0, -5), lang),
+  );
+  html = translate(html, copy, page)
+    .replace(/<html lang="[^"]+"/, '<html lang="' + languages[lang][2] + '"')
+    .replace(/^    <link rel="alternate" hreflang="[^"]+" .*\n/gm, '')
+    .replace(/^    <meta property="og:locale:alternate" .*\n/gm, '');
+  html = setMeta(html, 'property', 'og:locale', languages[lang][3]);
   html = html.replace(
     /<link rel="canonical" [^>]+>/,
-    `<link rel="canonical" href="${url}" />`,
+    `<link rel="canonical" href="${url}" />\n${alternate}`,
   );
   html = setMeta(html, 'property', 'og:url', url);
   // Title
@@ -304,16 +231,8 @@ for (const [page, cfg] of Object.entries(PAGES)) {
     '    <meta name="color-scheme" content="light" />',
     'color-scheme',
   );
-  html = insertAfter(
-    html,
-    /<meta property="og:locale"[^>]*>/i,
-    '    <meta property="og:locale:alternate" content="en_US" />',
-    'og:locale:alternate',
-  );
-
-  // Static JSON-LD before </head> (id matches layout.js guard so the JS
-  // injection becomes a no-op and never duplicates).
-  const ld = `    <script type="application/ld+json" id="ld-localbusiness">${jsonLd(cfg)}</script>`;
+  // The navigation module uses this same ID to update the graph on swaps.
+  const ld = `    <script type="application/ld+json" id="ld-localbusiness">${jsonLd(cfg, lang, copy)}</script>`;
   if (html.includes('id="ld-localbusiness"')) {
     html = html.replace(
       /<script type="application\/ld\+json" id="ld-localbusiness">[\s\S]*?<\/script>/i,
@@ -323,7 +242,7 @@ for (const [page, cfg] of Object.entries(PAGES)) {
     html = html.replace(/<\/head>/i, `${ld}\n  </head>`);
   }
 
-  writeFileSync(path, html);
+  return html;
 }
 // Only the published site should send page views. Keep the local, offline and
 // staging checks out of the production analytics account.
@@ -337,20 +256,45 @@ const BEACON = `<!-- Cloudflare Web Analytics -->
       }
     </script>
     <!-- End Cloudflare Web Analytics -->`;
-for (const page of [...Object.keys(PAGES), '404.html']) {
-  const path = join(root, page);
-  const html = readFileSync(path, 'utf8').replace(
-    /[ \t]*<!-- Cloudflare Web Analytics -->[\s\S]*?<!-- End Cloudflare Web Analytics -->\s*/,
-    '',
+const entries = [];
+const dictionaries = join(root, 'src/lang');
+mkdirSync(dictionaries, { recursive: true });
+for (const lang of languageCodes) {
+  const target = join(root, prefix(lang));
+  mkdirSync(target, { recursive: true });
+  const copy = translations[lang];
+  for (const key of Object.keys(translations.sr))
+    if (!copy[key]) throw Error('Missing translation: ' + lang + ' ' + key);
+  const seo = {};
+  for (const page of [...Object.keys(PAGES), '404.html']) {
+    if (page === '404.html' && lang !== 'sr') continue;
+    let html = readFileSync(join(root, page), 'utf8')
+      .replace(
+        /[ \t]*<!-- Cloudflare Web Analytics -->[\s\S]*?<!-- End Cloudflare Web Analytics -->\s*/,
+        '',
+      )
+      .replace(/[ \t]*<\/body>/i, '    ' + BEACON + '\n  </body>');
+    if (page !== '404.html') {
+      const cfg = metadata(page, lang);
+      seo[page.slice(0, -5)] = [
+        cfg.title,
+        cfg.desc,
+        cfg.crumb?.name,
+        cfg.ogTitle,
+      ];
+      html = withSeo(html, page, lang, cfg);
+      entries.push(
+        `  <url><loc>${ORIGIN}${prefix(lang)}${cfg.crumb?.path || '/'}</loc></url>`,
+      );
+    }
+    writeFileSync(join(target, page), html);
+  }
+  writeFileSync(
+    join(dictionaries, lang + '.js'),
+    'export default ' + JSON.stringify({ ...copy, seo }) + ';\n',
   );
-  writeFileSync(path, html.replace(/[ \t]*<\/body>/i, '    ' + BEACON + '\n  </body>'));
 }
-
-console.log('SEO head build done.');
-
-const entries = Object.values(PAGES).map(
-  ({ crumb }) => `  <url><loc>${ORIGIN}${crumb?.path || '/'}</loc></url>`,
-);
+console.log(entries.length + ' localized pages');
 writeFileSync(
   join(root, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>

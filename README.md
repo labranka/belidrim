@@ -6,7 +6,7 @@ Static, mobile-first site for a family-owned carrier headquartered in Kraljevo. 
 
 Run `npm start` with Node.js and open [localhost:3000](http://127.0.0.1:3000/). The preview server supports the same extensionless paths as GitHub Pages. A basic Python file server only understands the filenames with the HTML extension.
 
-Run `npm ci` once after checkout. After editing a page, CSS, JS, business details or translations, rebuild and test. Commit the generated HTML, `src/runtime/`, sitemap, public vCard and offline asset list with the sources.
+Run `npm ci` once after checkout. After editing a page, CSS, JS, business details or translations, rebuild and test. Commit the generated HTML, including the language folders, `src/lang/`, `src/runtime/`, sitemap, public vCard and offline asset list with the sources.
 
 ```sh
 npm run build
@@ -21,6 +21,7 @@ The build uses a pinned development copy of esbuild. Edit `src/js/` and `src/css
 | --- | --- |
 | `/` | Freight services, fleet highlights, tools and the interactive pallet preview at `#palete` |
 | `/transport-robe` | Domestic and international freight, interactive checklist at `#priprema` and questions |
+| `/prevoz-robe-iz-albanije` | Pickup in Albania, supplier checklist, pricing factors and editable four-pallet example |
 | `/redovne-ture` | Regular business freight, pickup planner at `#plan` and repeat business enquiries |
 | `/prevoz-paleta` | Pallet shipping, full truckloads at `#ceo-kamion` and calculator examples |
 | `/kalkulator-tereta` | Mixed loads, volume, gross weight, loading metres and a printable layout |
@@ -37,10 +38,12 @@ The root `404.html` page stays out of the sitemap. Update the page registry in `
 ## Language and identity
 
 - The [logo](src/img/logoBD.svg) keeps the original mountain and road artwork above the Cyrillic name in every language. Header, footer, icons and social previews use the same SVG.
-- Edit `src/js/translations.js` for Latin Serbian and English. `src/js/serbian.js` converts those Serbian strings into Cyrillic at runtime. Check unusual proper nouns, digraphs, acronyms and units when adding copy. User input stays in the original script.
-- Each page has one canonical URL. The complete Latin Serbian text is available to crawlers and visitors with JavaScript disabled. The build inlines the translations used on each page so visitors get their language before the interactive modules load. Run `npm run build` after edits to `src/js/i18n.js`.
-- A manual language choice in `belidrim_lang` wins on every page. With no saved choice the browser uses its time zone and falls back to its locale for UTC or unknown zones. Serbia opens in Cyrillic. Bosnia and Herzegovina, Montenegro, Croatia, Slovenia and North Macedonia use Latin Serbian. Other countries use English. The automatic choice is recalculated on a fresh page load and is never written to local storage.
-- The device settings are an estimate. GitHub Pages does not supply a visitor country to this site, and this version does not contact an external IP lookup service or request GPS access.
+- Maintain Latin Serbian and English in `src/js/translations.js`. The eight other translations and the shared route texts live in `src/js/locales/`. The build uses `src/js/serbian.js` to generate Serbian Cyrillic. Check proper nouns, digraphs, acronyms and units. User input stays in the original script.
+- Edit the HTML structure in the root files and add translation keys to the dictionaries. Run `npm run build` to generate 13 public pages for each of the eleven variants. The ten generated folders are `sr-cyrl/`, `sq/`, `mk/`, `hr/`, `sl/`, `en/`, `de/`, `fr/`, `it/` and `es/`. Keep the original root URLs for Serbian Latin and as default entry points. The existing slugs apply in every language.
+- Each of the 143 public URLs contains its own language, headings, metadata, canonical URL, reciprocal `hreflang` links and JSON-LD. Static text and navigation, including language links, work without JavaScript. The browser requests one dictionary from `src/lang/` and loads other languages on selection. A switch updates the URL in place, keeping the query, fragment and unsent form data.
+- The language menu in `src/js/layout.js` uses a native disclosure and links to the same page in each language. Keep the current selection and short code in sync in `src/js/i18n.js`. Check touch, Tab, arrow keys, Home, End, typing an initial and Escape when editing it. The first Escape closes the language list while the mobile navigation stays open.
+- A prefixed URL such as `/sq/prevoz-robe-iz-albanije` opens that language. On unprefixed visits an explicit choice in `belidrim_lang` takes precedence over device detection. Only using the selector saves a preference. On automatic entry, `src/js/languages.js` maps Tirana to Albanian, Skopje to Macedonian, Zagreb to Croatian, Ljubljana to Slovenian, Berlin and Vienna to German, Paris to French, Rome to Italian, Madrid, the Canary Islands and Ceuta to Spanish, Belgrade to Serbian Cyrillic, Sarajevo and Podgorica to Serbian Latin. Other devices use the browser locale or English. GitHub Pages supplies no visitor country to this script. A device set to another time zone may give a different result. Detection uses neither GPS nor an external IP lookup.
+- Confirm new routes and response languages with dispatch before making claims about availability. The language menu describes the website. The separate `contactPoint.availableLanguage` in `src/js/structured-data.js` describes customer service.
 - [Manrope](https://fontsource.org/fonts/manrope/about) is self-hosted with its [OFL license](src/fonts/Manrope-LICENSE.txt). The Latin extension file contains the Serbian letters č, ć, đ, š and ž in both cases. The [homepage artwork notes](docs/hero.md) include the reference and prompt.
 
 The magnifier opens a local search of pages, common questions and tools. Use Ctrl+/ or Cmd+/ outside form fields, then the arrow keys, Enter or Escape. Edit the aliases and deep links in `src/js/finder.js`. Both Serbian scripts, unaccented Latin and English work regardless of the page language. For example, `12 палета` opens the same editable example as `12 pallets`. The search string stays on the device.
@@ -53,7 +56,7 @@ The seven confirmed service areas are Serbia, Kosovo, Montenegro, Bosnia and Her
 
 The business planner and the quote form use the same controls from `scripts/freight.mjs`. The current visit keeps a single draft in memory. Dates are requests only. Daily, weekly and selected weekday pickups show a four-week preview calculated from the requested start. Monthly and flexible pickups are agreed directly. No calendars are synced and no availability is published. A telephone number or email is sufficient to respond. Full page reloads and opening a second tab start a separate draft.
 
-The first page can carry one of five optional `utm_source` tags (`google_maps`, `linkedin`, `facebook`, `instagram`, `prevoznici`). A matching tag is sent as `Izvor` only with the freight enquiry. It does not record phone calls. The quote form does not read other parameters into the source, persist attribution or forward referrer URLs. Keep private plans and reports in the ignored `lokalno/` folder, outside the published files.
+The first page can carry one of seven optional `utm_source` tags (`google_maps`, `linkedin`, `facebook`, `instagram`, `prevoznici`, `chatgpt.com`, `perplexity.ai`). A matching tag is sent as `Izvor` only with the freight enquiry. It does not record phone calls. The quote form does not read other parameters into the source, persist attribution or forward referrer URLs. Keep private plans and reports in the ignored `lokalno/` folder, outside the published files.
 
 `src/js/shipment.js` accepts up to eight groups. Each group has a count, three measurements in centimetres and the gross weight of one unit in kilograms. Include the pallet and packaging. The homepage, search and calculator start from a 120 × 80 × 150 cm, 300 kg example. Replace the sample values before requesting a quote.
 
@@ -74,11 +77,11 @@ The converter loads the [current NBS middle exchange rate list](https://webappce
 
 Enter a thousand as 1000 or 1 000. A single comma or period is a decimal separator. Counts use digits only. Monetary calculations use integer ratios and half-up rounding to two decimal places. Currency swaps preserve the original manual rate and cross-currency conversions never use the rounded display rate. Run `npm test` for fixed examples, boundary conditions, all 64 currency pairs and 10,000 independent checks of trip costs.
 
-Edit `src/js/site.config.js` for company details, map location and Web3Forms configuration. Review the structured street address and service area in `scripts/seo-build.mjs` when moving. Keep the public email and delivery mailbox verified. The embedded map loads only when the visitor opens the map section. The direct link also works without JavaScript. Automated testing should intercept both form endpoints to avoid sending test messages to staff.
+Edit `src/js/site.config.js` for company details, map location and Web3Forms configuration. Review the structured street address and service area in `src/js/structured-data.js` when moving. Keep the public email and delivery mailbox verified. The embedded map loads only when the visitor opens the map section. The direct link also works without JavaScript. Automated testing should intercept both form endpoints to avoid sending test messages to staff.
 
 ## Working without a connection
 
-The Save tools button appears on calculator pages in browsers with service worker and Cache Storage support on HTTPS or localhost. The first click downloads the public paths generated in `offline-assets.json`. The build in `scripts/offline-pack.mjs` limits the uncompressed package to 80 files and 2 MB. Include new local dependencies in this manifest.
+The Save tools button appears on calculator pages in browsers with service worker and Cache Storage support on HTTPS or localhost. The first click downloads the public paths generated in `offline-assets.json` plus the current language dictionary. Offline visits reuse the base documents with that dictionary. After switching language, save the tools again while connected to replace the saved language. The build in `scripts/offline-pack.mjs` limits the uncompressed package to 80 files and 2 MB. Include new local dependencies in this manifest.
 
 - `src/js/offline.js` installs `offline-worker.js` only on request. The worker uses the network first and falls back to public same-origin files on network failure. It never writes visitor input. Stored keys contain no query strings.
 - Save a copy before leaving coverage. Refresh it from any tool after a release. An interrupted asset download keeps the last working package. Remove saved copy unregisters this worker and deletes its named cache. A browser can evict stored files.
@@ -86,7 +89,7 @@ The Save tools button appears on calculator pages in browsers with service worke
 
 ## Fleet gallery
 
-Edit `scripts/gallery.mjs` to change the order, category tags, intrinsic dimensions and crop positions of the photos. Each identifier refers to an alt text in `src/js/translations.js`. The gallery grid, category list and ImageGallery metadata use the same source. Keep JPEG, WebP and AVIF files for each photo. Run `npm run thumbnails` when adding photos and include the previews in the offline package.
+Edit `scripts/gallery.mjs` to change the order, category tags, intrinsic dimensions and crop positions of the photos. Each identifier refers to an alt text in the language dictionaries. The gallery grid, category list and ImageGallery metadata use the same source. Keep JPEG, WebP and AVIF files for each photo. Run `npm run thumbnails` when adding photos and include the previews in the offline package.
 
 Open a photo for its original framing, or start a slideshow for just the selected category. In the viewer, use the arrows, swipe or select a thumbnail. Home and End skip to the first and last photo. Select the magnifier to zoom and drag to pan. Escape closes the viewer. Plain image links work without JavaScript.
 

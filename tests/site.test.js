@@ -10,6 +10,7 @@ import {
 import { readShipment } from '../src/js/shipment.js';
 import { cyrillic } from '../src/js/serbian.js';
 import { translations } from '../src/js/translations.js';
+import { languages, languageCodes, prefix } from '../src/js/languages.js';
 import { site } from '../src/js/site.config.js';
 
 const example = { units: 4, weight: 300, length: 120, width: 80, height: 150 };
@@ -116,7 +117,7 @@ test('all pages have translated copy, a single main heading and working internal
   const version = JSON.parse(read('package.json')).version;
   for (const page of pages) {
     const html = read(page);
-    const runtime = 'src/runtime/';
+    const runtime = '/src/runtime/';
     assert.ok(html.includes('src="' + runtime + 'main.js?v=' + version + '"'));
     assert.ok(
       html.includes('href="' + runtime + 'style.css?v=' + version + '"'),
@@ -125,10 +126,10 @@ test('all pages have translated copy, a single main heading and working internal
       [...html.matchAll(/rel="modulepreload" href="([^"]+)"/g)].map(m => m[1]),
     );
     for (const url of hints) {
-      assert.match(url, /^src\/runtime\/[a-z-]+-[A-Z0-9]{8}\.js$/);
-      assert.ok(existsSync(url), page + ' → ' + url);
+      assert.match(url, /^\/src\/runtime\/[a-z-]+-[A-Z0-9]{8}\.js$/);
+      assert.ok(existsSync(url.slice(1)), page + ' → ' + url);
     }
-    const main = read(runtime + 'main.js');
+    const main = read(runtime.slice(1) + 'main.js');
     for (const [, name] of main.matchAll(/from\s*"\.\/([^"]+\.js)"/g))
       assert.ok(hints.has(runtime + name), page + ' → ' + name);
     assert.equal(html.match(/<h1\b/g)?.length, 1, page);
@@ -138,11 +139,15 @@ test('all pages have translated copy, a single main heading and working internal
       for (const dict of Object.values(translations))
         assert.ok(dict[key], page + ' ' + key);
     }
-    for (const [, value] of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
+    for (const [, value] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
       const url = new URL(value, canonical(page));
       if (url.origin !== site.siteUrl) continue;
       const path = url.pathname.slice(1) || 'index.html';
-      const target = path.includes('.') ? path : path + '.html';
+      const target = path.endsWith('/')
+        ? path + 'index.html'
+        : path.includes('.')
+          ? path
+          : path + '.html';
       assert.ok(existsSync(target), page + ' → ' + value);
       if (url.hash)
         assert.ok(
@@ -184,7 +189,10 @@ test('customers choose the route independently of the company address', () => {
         assert.doesNotMatch(value, /kraljev|краљев/iu, language + ' ' + key);
     }
     assert.match(copy['company.address'], /Kraljevo|Краљево/);
-    assert.match(copy['contact.addressLabel'], /sedište|седиште|head office/iu);
+    assert.match(
+      copy['contact.addressLabel'],
+      /sedište|седиште|head office|sjedište|sedež|firmensitz|siège social|selia|^sede(?: central)?$/iu,
+    );
   }
   for (const name of ['Utovar', 'Istovar']) {
     const tag = read('kontakt.html').match(
@@ -204,7 +212,11 @@ test('static SEO includes every public route exactly once, with both brand spell
     sitemap.sort(),
     pages
       .filter(p => p !== '404.html')
-      .map(canonical)
+      .flatMap(file =>
+        languageCodes.map(lang =>
+          canonical(file).replace(site.siteUrl, site.siteUrl + prefix(lang)),
+        ),
+      )
       .sort(),
   );
   const titles = new Set();
@@ -234,7 +246,18 @@ test('static SEO includes every public route exactly once, with both brand spell
     assert.ok(graph[0].alternateName.includes('Бели Дрим'));
     assert.equal(graph[0].telephone, site.phoneDisplay);
     assert.equal(graph[0].address.addressLocality, 'Kraljevo');
-    assert.equal(graph[0].areaServed, 'Srbija i region');
+    assert.deepEqual(
+      graph[0].areaServed.map(place => place.name),
+      [
+        'Srbija',
+        'Kosovo',
+        'Crna Gora',
+        'Bosna i Hercegovina',
+        'Albanija',
+        'Severna Makedonija',
+        'Bugarska',
+      ],
+    );
     for (const service of graph.filter(row => row['@type'] === 'Service')) {
       assert.ok(service.areaServed);
       assert.doesNotMatch(JSON.stringify(service.areaServed), /kraljev/i);
@@ -250,7 +273,7 @@ test('static SEO includes every public route exactly once, with both brand spell
       assert.doesNotMatch(value, /kraljev|краљев/iu, file);
     titles.add(html.match(/<title>(.+?)<\/title>/)[1]);
   }
-  assert.equal(titles.size, sitemap.length);
+  assert.equal(titles.size * languageCodes.length, sitemap.length);
   assert.match(read('404.html'), /content="noindex"/);
 });
 
@@ -276,14 +299,20 @@ test('offline kit contains the indexed pages and all runtime modules only under 
   for (const key of keys) {
     assert.ok(
       documents.has(key) ||
-        /^\/(?:site\.webmanifest|beli-drim\.vcf|src\/(?:runtime|img|fonts)\/[a-zA-Z0-9._-]+\.(?:js|css|woff2|svg|png|avif))$/.test(
+        /^\/(?:site\.webmanifest|beli-drim\.vcf|src\/(?:runtime|img|fonts|lang)\/[a-zA-Z0-9._-]+\.(?:js|css|woff2|svg|png|avif))$/.test(
           key,
         ),
       key,
     );
     bytes += readFileSync(documents.get(key) || key.slice(1)).length;
   }
-  assert.ok(bytes < 2000000);
+  assert.ok(keys.includes('/src/lang/sr.js'));
+  assert.ok(keys.length + 1 <= 80);
+  for (const lang of languageCodes) {
+    const extra =
+      lang === 'sr' ? 0 : readFileSync('src/lang/' + lang + '.js').length;
+    assert.ok(bytes + extra < 2000000, lang);
+  }
   assert.ok(!keys.includes('/offline-worker.js'));
   assert.ok(!keys.includes('/offline-assets.json'));
 });
@@ -301,7 +330,7 @@ test('phone contact uses the public company records and vCard line endings', () 
     'siteUrl',
   ])
     assert.ok(card.includes(':' + site[field] + '\r\n'), field);
-  assert.ok(read('kontakt.html').includes('href="beli-drim.vcf"'));
+  assert.ok(read('kontakt.html').includes('href="/beli-drim.vcf"'));
 });
 
 test('keyboard destinations and language names match the visible controls', () => {
@@ -309,14 +338,24 @@ test('keyboard destinations and language names match the visible controls', () =
     const html = read(page);
     assert.match(html, /href="#main" class="skip-link"/);
     assert.match(html, /<main id="main" tabindex="-1"/);
-    const buttons = [
-      ...html.matchAll(
-        /data-lang-option="[^"]+" aria-label="([^"]+)"[^>]*>([^<]+)<\/button>/g,
+    const picker = html.match(
+      /<details class="lang-switch" data-no-instant>(.*?)<\/details>/s,
+    )[0];
+    assert.match(
+      picker,
+      /<summary id="language".*aria-describedby="lang-current".*aria-label="Izaberite pismo ili jezik"/,
+    );
+    assert.doesNotMatch(picker, /<select/);
+    const options = [
+      ...picker.matchAll(
+        /<a lang="([^"]+)" data-code="([^"]+)" [^>]+>([^<]+)<\/a>/g,
       ),
     ];
-    assert.equal(buttons.length, 3, page);
-    for (const [, accessible, visible] of buttons)
-      assert.ok(accessible.startsWith(visible), page + ' ' + visible);
+    assert.equal(options.length, languageCodes.length, page);
+    for (const [i, code] of languageCodes.entries()) {
+      const [label, short, tag] = languages[code];
+      assert.deepEqual(options[i].slice(1), [tag, short, label]);
+    }
     assert.match(html, /<h2 class="footer__heading"/);
   }
 });
@@ -351,15 +390,17 @@ test('mobile image preloads match their pictures and all AVIF candidates work of
   ]) {
     const html = read(file + '.html');
     const phone = 'src/img/' + photo + '-phone.avif';
-    assert.ok(html.includes('media="(max-width: 760px)" href="' + phone + '"'));
+    assert.ok(
+      html.includes('media="(max-width: 760px)" href="/' + phone + '"'),
+    );
     assert.ok(
       html.includes(
-        'media="(max-width: 760px)" type="image/avif" srcset="' + phone + '"',
+        'media="(max-width: 760px)" type="image/avif" srcset="/' + phone + '"',
       ),
     );
     assert.ok(
       html.includes(
-        'media="(min-width: 761px)" href="src/img/' + photo + '.avif',
+        'media="(min-width: 761px)" href="/src/img/' + photo + '.avif',
       ),
     );
     assert.ok(
@@ -376,7 +417,10 @@ test('homepage preloads the blue truck at the sizes used by the hero', () => {
   const hints = html.match(/<link rel="preload" as="image" [^>]+>/g);
   assert.equal(sources.length, 2);
   assert.equal(hints.length, 2);
-  assert.match(picture, /class="hero__bg" src="src\/img\/transport\.jpg\?v=2"/);
+  assert.match(
+    picture,
+    /class="hero__bg" src="\/src\/img\/transport\.jpg\?v=2"/,
+  );
   assert.ok(picture.includes('alt="' + translations.sr['hero.truckAlt'] + '"'));
   for (const [i, widths] of [
     [0, [900, 1280]],
@@ -386,7 +430,7 @@ test('homepage preloads the blue truck at the sizes used by the hero', () => {
     assert.ok(hints[i].includes('media="' + media + '"'));
     if (!i) assert.ok(sources[i].includes('media="' + media + '"'));
     const set = widths
-      .map(w => 'src/img/transport-' + w + '.avif?v=2 ' + w + 'w')
+      .map(w => '/src/img/transport-' + w + '.avif?v=2 ' + w + 'w')
       .join(', ');
     assert.ok(sources[i].includes('srcset="' + set + '"'));
     assert.ok(hints[i].includes('imagesrcset="' + set + '"'));

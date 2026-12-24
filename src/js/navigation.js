@@ -30,7 +30,7 @@ import {
 } from './layout.js';
 import { closeFinder } from './finder.js';
 import { initReveal } from './reveal.js';
-import { t } from './i18n.js';
+import { t, localPath } from './i18n.js';
 
 const PAGE_CACHE_MAX = 12;
 const GHOST_FADE_MS = 180;
@@ -151,7 +151,11 @@ function warmImages(html) {
 function prefetch(url) {
   // Only public static links. Never speculate about cargo data or other queries.
   if (!url || dataSaver() || url.search || pathKey(url) === currentPath) return;
-  if (!/^\/(?:[a-z-]+)?$/.test(url.pathname)) return;
+  if (
+    url.pathname !== localPath(url.pathname) ||
+    !/^\/(?:[a-z-]+)?$/.test(localPath(url.pathname, 'sr'))
+  )
+    return;
   fetchPage(url)
     .then(warmImages)
     .catch(() => {});
@@ -287,6 +291,8 @@ function syncHead(doc) {
     const attr = tag.hasAttribute('property') ? 'property' : 'name';
     copy(`meta[${attr}="${tag.getAttribute(attr)}"]`, 'content');
   }
+  for (const tag of doc.querySelectorAll('link[hreflang]'))
+    copy('link[hreflang="' + tag.hreflang + '"]', 'href');
   const ldFrom = doc.querySelector('#ld-localbusiness');
   const ldTo = document.querySelector('#ld-localbusiness');
   if (ldFrom && ldTo) ldTo.textContent = ldFrom.textContent;
@@ -374,6 +380,8 @@ function commit(doc, url, { push, entry, ghost = false }) {
     currentId = entryId;
   } else {
     currentId = entry;
+    if (location.pathname !== url.pathname)
+      history.replaceState(history.state, '', url);
     savedScroll = scrollPositions.get(entry);
   }
   currentPath = pathKey(url);
@@ -416,6 +424,7 @@ function commit(doc, url, { push, entry, ghost = false }) {
 }
 
 async function navigate(url, { push = true, entry = 0 } = {}) {
+  url.pathname = localPath(url.pathname);
   const seq = ++navSeq;
   scrollPositions.set(currentId, window.scrollY); // remember for Back
   progressStart();
@@ -555,6 +564,14 @@ export function initNavigation(onReady) {
   progressEl.setAttribute('aria-hidden', 'true');
   document.body.appendChild(progressEl);
 
+  document.addEventListener('site-language', () => {
+    ++navSeq;
+    progressEnd();
+    clearGhosts();
+    currentPath = pathKey(location);
+    setActiveNav(slugFromPath(location.pathname));
+    idlePrefetch();
+  });
   document.addEventListener('click', onClick);
   window.addEventListener('popstate', onPopState);
   window.addEventListener('pagehide', saveScrollForReload);

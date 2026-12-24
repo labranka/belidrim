@@ -12,6 +12,18 @@ export async function buildRuntime(root) {
     entryPoints: { main: 'src/js/main.js', style: 'src/css/style.css' },
     outdir,
     bundle: true,
+    // Node uses the complete catalogue. The browser only needs the selected
+    // language, served separately by seo-build with its page metadata.
+    plugins: [
+      {
+        name: 'language-store',
+        setup(builder) {
+          builder.onLoad({ filter: /\/src\/js\/translations\.js$/ }, () => ({
+            contents: 'export const translations = Object.create(null);',
+          }));
+        },
+      },
+    ],
     splitting: true,
     format: 'esm',
     charset: 'utf8',

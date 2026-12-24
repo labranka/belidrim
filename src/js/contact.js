@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { copyFrom } from './tool-ui.js';
 import { site, mapEmbedSrc } from './site.config.js';
 
@@ -15,9 +16,9 @@ export function initContact() {
     button.addEventListener('click', () => {
       text.value = [
         site.companyLegal,
-        site.address,
-        'PIB ' + site.pib,
-        'MB ' + site.mb,
+        t('company.address'),
+        t('company.tax') + ' ' + site.pib,
+        t('company.id') + ' ' + site.mb,
         site.phoneDisplay,
         site.email,
         site.siteUrl,

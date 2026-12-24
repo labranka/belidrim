@@ -1,8 +1,17 @@
+import hr from './locales/hr.js';
+import sl from './locales/sl.js';
+import sq from './locales/sq.js';
+import de from './locales/de.js';
+import fr from './locales/fr.js';
+import it from './locales/it.js';
+import es from './locales/es.js';
+import mk from './locales/mk.js';
+import { routes } from './locales/routes.js';
 import { cyrillic } from './serbian.js';
 import { site } from './site.config.js';
 
-// Latin Serbian is also the static HTML. Only trusted text in this dictionary
-// gets a Cyrillic variant. URLs, field values and currency codes stay intact.
+// The build renders each language into its own static HTML and dictionary.
+// Only Serbian copy is transliterated. User input stays in the original script.
 export const translations = {
   sr: {
     'nav.business': 'Za firme',
@@ -106,6 +115,7 @@ export const translations = {
     'nav.transport': 'Usluge',
     'nav.tools': 'Alati',
 
+    'lang.title': 'Izaberite jezik',
     'lang.toggleLabel': 'Izaberite pismo ili jezik',
 
     'a11y.skip': 'Pređi na sadržaj',
@@ -695,6 +705,7 @@ export const translations = {
     'nav.transport': 'Services',
     'nav.tools': 'Tools',
 
+    'lang.title': 'Select language',
     'lang.toggleLabel': 'Choose script or language',
 
     'a11y.skip': 'Skip to content',
@@ -1185,6 +1196,11 @@ export const translations = {
   },
 };
 
+Object.assign(translations, { hr, sl, sq, de, fr, it, es, mk });
+for (const [lang, copy] of Object.entries(translations)) {
+  Object.assign(copy, routes[lang]);
+  copy['company.legal'] = site.companyLegal;
+}
 translations['sr-Cyrl'] = Object.fromEntries(
   Object.entries(translations.sr).map(([key, text]) => [key, cyrillic(text)]),
 );

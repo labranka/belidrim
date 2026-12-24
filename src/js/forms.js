@@ -116,6 +116,8 @@ export function leadSource(search) {
     'facebook',
     'instagram',
     'prevoznici',
+    'chatgpt.com',
+    'perplexity.ai',
   ].includes(tag)
     ? tag
     : '';

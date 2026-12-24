@@ -23,6 +23,7 @@ export function writeOfflineIndex(root, pages) {
   );
   const entries = [
     ...Object.keys(pages),
+    'src/lang/sr.js',
     'site.webmanifest',
     'beli-drim.vcf',
     ...assets('src/runtime', /\.(?:js|css)$/),
@@ -33,7 +34,12 @@ export function writeOfflineIndex(root, pages) {
     (bytes, name) => bytes + statSync(join(root, name)).size,
     0,
   );
-  if (size > 2000000 || entries.length > 80)
+  const largest = Math.max(
+    ...assets('src/lang', /\.js$/)
+      .filter(f => f !== 'src/lang/sr.js')
+      .map(f => statSync(join(root, f)).size),
+  );
+  if (size + largest > 2000000 || entries.length + 1 > 80)
     throw Error(
       'Offline kit is larger than advertised. Review the asset list.',
     );
@@ -46,9 +52,9 @@ export function writeOfflineIndex(root, pages) {
   );
   console.log(
     'Offline kit · ' +
-      entries.length +
-      ' public files · ' +
-      Math.ceil(size / 1024) +
+      (entries.length + 1) +
+      ' public files at most · ' +
+      Math.ceil((size + largest) / 1024) +
       ' KiB',
   );
 }

@@ -1,8 +1,8 @@
 {
   "name": "belidrim",
-  "version": "3.7.1",
+  "version": "3.9.0",
   "type": "module",
-  "description": "Beli Drim 2014 DOO, drumski transport robe (sr-Latn, sr-Cyrl, en)",
+  "description": "Beli Drim 2014 DOO, drumski transport robe (sr-Latn, sr-Cyrl, sq, mk, hr, sl, en, de, fr, it, es)",
   "scripts": {
     "start": "npm run serve",
     "serve": "npx --yes serve@14.2.6 -l tcp://127.0.0.1:3000 --no-clipboard .",

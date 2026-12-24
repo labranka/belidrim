@@ -58,6 +58,13 @@ test('offline recovery uses public paths without query strings and handles old l
   const { read, keys } = worker(unavailable);
   for (const [path, key] of [
     ['/index.html', '/'],
+    ['/sq/', '/'],
+    ['/mk/kontakt?private=value', '/kontakt'],
+    ['/fr/index.html', '/'],
+    ['/es/prevoz-robe-iz-albanije', '/prevoz-robe-iz-albanije'],
+    ['/it/kalkulator-tereta?komada=12', '/kalkulator-tereta'],
+    ['/sr-cyrl/prevoz-robe-iz-albanije', '/prevoz-robe-iz-albanije'],
+    ['/src/lang/mk.js?v=3.8.0', '/src/lang/mk.js'],
     ['/kontakt.html?kg=100&komada=12#ponuda', '/kontakt'],
     ['/kalkulator-tereta?komada=20', '/kalkulator-tereta'],
     ['/src/js/main.js?v=3.1.0', '/src/js/main.js'],

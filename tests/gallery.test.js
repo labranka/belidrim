@@ -33,9 +33,9 @@ test('fleet previews, originals, translated captions and offline assets agree', 
         assert.ok(offline.includes('/' + src + suffix));
     }
     const block = entries[i];
-    assert.ok(block.includes(`href="${src}.jpg${version}" data-no-swap`));
-    assert.ok(block.includes(`src="${src}.jpg${version}"`));
-    assert.ok(block.includes(`srcset="${src}.webp${version}"`));
+    assert.ok(block.includes(`href="/${src}.jpg${version}" data-no-swap`));
+    assert.ok(block.includes(`src="/${src}.jpg${version}"`));
+    assert.ok(block.includes(`srcset="/${src}.webp${version}"`));
     assert.ok(
       block.includes(`${src}-small.avif${version} ${thumbnailWidth(file)}w`),
     );

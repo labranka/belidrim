@@ -9,7 +9,7 @@ Object.assign(letters, { lj: 'љ', nj: 'њ', dž: 'џ' });
 
 // ISO currency codes, driver's licence categories and units are script-independent.
 const tokens =
-  /\b(EUR|RSD|USD|BAM|CHF|GBP|HUF|PLN|LDM|EPAL|C|CE|IV|cm|kg|km|l|m|A4|MB|PDF|AMSS|NBS|kurs\.resenje\.org|3D)\b|dž|lj|nj|[a-zčćđšž]/giu;
+  /\b(EUR|RSD|USD|BAM|CHF|GBP|HUF|PLN|LDM|EPAL|C|CE|IV|cm|kg|km|l|m|A4|MB|PDF|JavaScript|AMSS|NBS|kurs\.resenje\.org|3D)\b|dž|lj|nj|[a-zčćđšž]/giu;
 export function cyrillic(text) {
   return text.replace(tokens, (part, fixed, offset) => {
     if (/^[AB]$/.test(part) && /rut[ai] $/i.test(text.slice(0, offset)))
@@ -28,6 +28,10 @@ const latin = Object.fromEntries(
 export function searchText(raw) {
   return raw
     .toLowerCase()
+    .replaceAll('ѓ', 'gj')
+    .replaceAll('ќ', 'kj')
+    .replaceAll('ѕ', 'dz')
+    .replaceAll('ß', 'ss')
     .replace(/[а-яђјљњћџ]/g, c => latin[c] ?? c)
     .replaceAll('đ', 'dj')
     .normalize('NFD')

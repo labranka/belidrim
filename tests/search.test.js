@@ -51,6 +51,9 @@ test('pallet search prepares a complete, validated example from a whole number o
     '12 ПАЛЕТА',
     '12 евро палета',
     '12 Euro pallets',
+    '12 palés',
+    '12 europalés',
+    '12 palets',
     '12epal paleta',
   ]) {
     const entry = searchSite(sample)[0];

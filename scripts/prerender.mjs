@@ -1,3 +1,5 @@
+import { transformSync } from 'esbuild';
+import { translate } from './translate.mjs';
 // Pre-render the default Serbian copy into the static HTML so crawlers, social
 // scrapers and AI bots that don't run JS still see real content. It writes each
 // translations.js[sr] string as the inner text of the matching data-i18n
@@ -14,6 +16,7 @@ import {
   initialLanguage,
   localizePage,
 } from '../src/js/i18n.js';
+import { languageCodes, pathLanguage, prefix } from '../src/js/languages.js';
 import { galleryMarkup, galleryPreload } from './gallery.mjs';
 import { planningFields, palletExamples } from './freight.mjs';
 import { buildRuntime } from './runtime.mjs';
@@ -52,31 +55,82 @@ const card = [
 ];
 writeFileSync(join(root, 'beli-drim.vcf'), card.join('\r\n'));
 
-// Localize parsed text before deferred modules arrive. The static Latin
-// document remains readable with JavaScript off. Only ship keys on this page.
-function firstPaint(html) {
-  const keys = new Set(
-    Array.from(html.matchAll(/data-i18n(?:-[a-z]+)?="([^"]+)"/g), m => m[1]),
-  );
-  const copy = {};
-  for (const lang of ['sr-Cyrl', 'en']) {
-    copy[lang] = Object.fromEntries(
-      [...keys].map(key => [key, translations[lang][key]]),
-    );
+// Request a single language as soon as the head is parsed. On automatic
+// entry the dictionary can be ready before the rest of the app. Apply it as
+// soon as the body is available, without hiding content or blocking a paint.
+function earlyLanguage(version, intro) {
+  const lang = initialLanguage(window);
+  const hint = document.createElement('link');
+  hint.rel = 'modulepreload';
+  hint.href = '/src/lang/' + lang + '.js?v=' + version;
+  document.head.append(hint);
+  if (
+    document.readyState !== 'loading' ||
+    lang === 'sr' ||
+    document.documentElement.lang !== 'sr-Latn'
+  )
+    return;
+  let copy = intro?.[lang];
+  function paint() {
+    if (copy && !document.querySelector('.page-progress'))
+      localizePage(lang, copy);
   }
-  const dictionary = JSON.stringify(copy).replaceAll('<', '\\u003c');
-  return [
-    '    <script id="first-language">',
-    '    (function () {',
-    ...[languageForCountry, deviceLanguage, initialLanguage, localizePage].map(
-      fn => fn.toString(),
-    ),
-    'const lang = initialLanguage(window);',
-    "if (lang !== 'sr') localizePage(lang, " + dictionary + '[lang]);',
-    '    })();',
-    '    </script>',
-  ].join('\n');
+  document.addEventListener('readystatechange', paint, { once: true });
+  import(hint.href)
+    .then(module => {
+      copy = module.default;
+      if (document.readyState !== 'loading') paint();
+    })
+    .catch(() => {
+      /* The app handles unavailable dictionaries. */
+    });
 }
+
+// The unprefixed homepage also has the navigation and hero text on hand for
+// a slow connection. All prefixed pages are already in the requested language.
+function firstPaint(homepage) {
+  let intro = null;
+  if (homepage) {
+    const top = homepage.slice(0, homepage.indexOf('</section>'));
+    const keys = new Set(
+      [...top.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]),
+    );
+    intro = {};
+    for (const [lang, copy] of Object.entries(translations))
+      if (lang !== 'sr')
+        intro[lang] = Object.fromEntries(
+          [...keys].map(key => [key, copy[key]]),
+        );
+  }
+  const program = [
+    'const languageCodes=' + JSON.stringify(languageCodes) + ';',
+    ...[
+      prefix,
+      pathLanguage,
+      languageForCountry,
+      deviceLanguage,
+      initialLanguage,
+      localizePage,
+      earlyLanguage,
+    ].map(fn => fn.toString()),
+    'earlyLanguage(' +
+      JSON.stringify(version) +
+      ',' +
+      JSON.stringify(intro) +
+      ');',
+  ].join('\n');
+  return transformSync(program, {
+    format: 'iife',
+    minify: true,
+    charset: 'utf8',
+    target: 'es2020',
+  }).code.trim();
+}
+const sharedHint = firstPaint();
+
+// Drop template indentation repeated in every offline page. Keep newlines
+// between elements so inline links and text retain their word spacing.
+const compactChrome = markup => markup.replace(/\n +</g, '\n<');
 
 let total = 0;
 for (const page of PAGES) {
@@ -90,13 +144,16 @@ for (const page of PAGES) {
   let html = source
     .replace(/    <script id="first-language">[\s\S]*?<\/script>\n/, '')
     .replace(/<main id="main"(?! tabindex)/, '<main id="main" tabindex="-1"')
-    .replace(/^    <link rel="modulepreload" href="src\/[^"]+"[^>]*>\n/gm, '')
+    .replace(
+      /^    <link rel="modulepreload" href="\/?src\/[^"]+"[^>]*>\n/gm,
+      '',
+    )
     .replace(
       /src\/runtime\/style\.css\?v=[\d.]+/,
       'src/runtime/style.css?v=' + version,
     )
     .replace(
-      /    <script type="module" src="src\/runtime\/main\.js[^"]+"[^>]*><\/script>/,
+      /    <script type="module" src="\/?src\/runtime\/main\.js[^"]+"[^>]*><\/script>/,
       '    <script type="module" src="src/runtime/main.js?v=' +
         version +
         '"' +
@@ -117,7 +174,7 @@ for (const page of PAGES) {
   // The open-tag match tolerates attribute order / quotes / extra whitespace,
   // and we throw on a miss: a silent non-match would ship a page with NO navbar
   // (reverting to the JS late-paint this build exists to fix) behind a green log.
-  const nav = headerMarkup(activeSlug(page));
+  const nav = compactChrome(headerMarkup(activeSlug(page)));
   html = html
     .replace(
       /(<!-- plan:start -->)[\s\S]*?(<!-- plan:end -->)/,
@@ -148,7 +205,7 @@ for (const page of PAGES) {
   }
 
   // Company registration, address and local links are also available without JS.
-  const foot = footerMarkup(new Date().getFullYear());
+  const foot = compactChrome(footerMarkup(new Date().getFullYear()));
   let footInjected = false;
   html = html.replace(
     /(<footer\b[^>]*\bid=["']site-footer["'][^>]*>)[\s\S]*(<\/footer>)/i,
@@ -190,37 +247,8 @@ for (const page of PAGES) {
     );
   }
 
-  let count = 0;
-  // A missing key must fail locally before a blank heading reaches crawlers.
-  const value = key => {
-    if (!sr[key] || !translations.en[key])
-      throw new Error(`${page}: missing ${key}`);
-    return escHtml(sr[key]);
-  };
-  html = html.replace(
-    /(<([a-z0-9]+)\b[^>]*\sdata-i18n="([^"]+)"[^>]*>)[^<]*(<\/\2\s*>)/gi,
-    (_, start, tag, key, end) => {
-      count++;
-      return start + value(key) + end;
-    },
-  );
-  for (const [kind, attr] of Object.entries({
-    alt: 'alt',
-    placeholder: 'placeholder',
-    title: 'title',
-    aria: 'aria-label',
-    role: 'aria-roledescription',
-  })) {
-    const re = new RegExp(`<[^>]* data-i18n-${kind}="([^"]+)"[^>]*>`, 'g');
-    html = html.replace(re, (tag, key) => {
-      const field = new RegExp(` ${attr}="[^"]*"`);
-      const pair = ` ${attr}="${value(key).replaceAll('"', '&quot;')}"`;
-      return field.test(tag)
-        ? tag.replace(field, pair)
-        : tag.replace(/(\/?>)$/, pair + '$1');
-    });
-  }
-
+  html = translate(html, sr, page);
+  const count = (html.match(/data-i18n=/g) || []).length;
   html = html
     .replace(/(<b data-tax>)[^<]*/g, '$1' + escHtml(site.pib))
     .replace(/(<b data-mb>)[^<]*/g, '$1' + escHtml(site.mb))
@@ -240,7 +268,25 @@ for (const page of PAGES) {
       `href="mailto:${site.email}">${escHtml(site.email)}`,
     );
 
-  html = html.replace(/<\/footer>\n/, end => end + firstPaint(html) + '\n');
+  const hint = page === 'index.html' ? firstPaint(html) : sharedHint;
+  html = html
+    .replace(
+      /<html lang="sr-Latn"[^>]*>/,
+      '<html lang="sr-Latn" data-version="' + version + '">',
+    )
+    .replace(
+      '    <link rel="stylesheet"',
+      () =>
+        '    <script id="first-language">' +
+        hint +
+        '</script>\n    <link rel="stylesheet"',
+    );
+  // Asset URLs must survive an in-place change of language directory.
+  html = html
+    .replace(/([" ])src\/(img|fonts|runtime)\//g, '$1/src/$2/')
+    .replace('href="site.webmanifest"', 'href="/site.webmanifest"')
+    .replaceAll('href="beli-drim.vcf"', 'href="/beli-drim.vcf"')
+    .replaceAll('href="/" class=', 'href="./" class=');
   writeFileSync(path, html);
   console.log(`${page}: ${count} nodes pre-rendered`);
   total += count;

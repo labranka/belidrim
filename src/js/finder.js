@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
 import { searchText } from './serbian.js';
 import { number } from './tool-ui.js';
 import { defaultUnit, shipment, shipmentQuery } from './shipment.js';
@@ -32,8 +32,8 @@ const pages = [
     'kalkulator-tereta#cargo',
     'tools.cargo',
     'tools.cargoHint',
-    'palete paleta evro euro epal ldm kg m3 kubik kubikaza dimenzije tezina roba transport pallet space volume',
-    'paleta|palete|epal|pallet|pallets|ldm',
+    'palete paleta evro euro epal ldm kg m3 kubik kubikaza dimenzije tezina roba transport pallet space volume pale pales palets europale europales calculadora carga volumen',
+    'paleta|palete|epal|pallet|pallets|pales|palets|ldm',
   ],
   [
     'konvertor-valuta#fx',
@@ -58,7 +58,7 @@ const pages = [
     quoteHref,
     'contact.quote',
     'tools.guideHint',
-    'ponuda cenu prevoza posalji upit obrazac koliko kosta cena cene cenovnik tarifa transporta kontakt relacija quote price prices',
+    'ponuda cenu prevoza posalji upit obrazac koliko kosta cena cene cenovnik tarifa transporta kontakt relacija quote price prices presupuesto solicitar pedir precio',
     'cena prevoza|cene prevoza|cena transporta|cene transporta|cena|cene|ponuda|upit',
   ],
   [
@@ -79,7 +79,7 @@ const pages = [
     'kontakt#contact-info',
     'nav.contact',
     'find.business',
-    'broj telefona telefon adresa mejl mail email e posta kontakti radno vreme pib mb lokacija mapa kako do vas poslovni podaci phone number address sediste firme kraljevo head office',
+    'broj telefona telefon adresa mejl mail email e posta kontakti radno vreme pib mb lokacija mapa presupuesto contacto como llegar kako do vas poslovni podaci phone number address sediste firme kraljevo head office',
     'broj telefona|telefon|phone number',
   ],
   [
@@ -111,10 +111,17 @@ const pages = [
     'ceo kamion|ftl|full truckload',
   ],
   [
+    'prevoz-robe-iz-albanije',
+    'al.title',
+    'areas.al',
+    'prevoz robe iz albanije albanija srbija za srbiju ka srbiji preuzimanje utovar povratni teret albania shqiperia shqiperise freight road from to serbia transport mallrash nga shqiperia ne serbi transport albanie albanien aus trasporto merci dall albania da spedizione ritiro transporte mercancias desde de albania envio recogida',
+    'iz albanije|prevoz iz albanije|albanija|shqiperia|freight from albania',
+  ],
+  [
     'transport-robe#relacije',
     'areas.title',
     'areas.list',
-    'relacije relacija gde vozite pravci rute drugim lokacijama ostale destinacije prevoz robe za u na iz do transport srbije srbiju srbiji crnu goru crne gore crnoj gori bih bosnu bosne bosni hercegovinu hercegovine hercegovini kosova kosovu albanije albaniju albaniji severnu makedoniju makedonije makedoniji bugarsku bugarske bugarskoj service areas routes freight from to',
+    'balkan balkanu ballkan balkans balkanot trasporto merci nei balcani transporte mercancias en los balcanes po relacije relacija gde vozite pravci rute drugim lokacijama ostale destinacije prevoz robe za u na iz do transport srbije srbiju srbiji crnu goru crne gore crnoj gori bih bosnu bosne bosni hercegovinu hercegovine hercegovini kosova kosovu albanije albaniju albaniji severnu makedoniju makedonije makedoniji bugarsku bugarske bugarskoj service areas routes freight from to serbia bosnia and herzegovina albania montenegro bulgaria north macedonia other locations by arrangement gde vozimo gde vozite',
     'relacije|relacija|gde vozimo|gde vozite|routes|srbija|serbia',
   ],
   [
@@ -128,6 +135,7 @@ const pages = [
     'services.card2.title',
     'tools.guide',
     'medjunarodni medunarodni prevoz transport robe spedicija carina granica inostranstvo region international logistics',
+    'medjunarodni prevoz|medunarodni prevoz|international freight',
   ],
   [
     'transport-robe#priprema',
@@ -169,13 +177,13 @@ const pages = [
   ],
 ];
 
-let index;
+let index, indexedLanguage;
 function catalog() {
-  return (index ??= pages.map(([href, key, hint, aliases, priority = '']) => {
-    const title = searchText(t(key, 'sr') + ' ' + t(key, 'en'));
-    const words = searchText(
-      [title, t(hint, 'sr'), t(hint, 'en'), aliases].join(' '),
-    );
+  if (indexedLanguage === getLang()) return index;
+  indexedLanguage = getLang();
+  return (index = pages.map(([href, key, hint, aliases, priority = '']) => {
+    const title = searchText(t(key));
+    const words = searchText([title, t(hint), aliases].join(' '));
     return {
       href,
       key,
@@ -191,7 +199,7 @@ function pallets(raw) {
   // Read only a complete integer expression. Never silently round 1.5 pallets.
   if (/[.,+\-]/.test(raw)) return;
   const match = searchText(raw).match(
-    /^([1-9]\d{0,4})\s*(?:(?:euro|evro|eur|epal)\s*)?(?:palet[aeu]?|pallets?)$/,
+    /^([1-9]\d{0,4})\s*(?:(?:euro|evro|eur|epal)\s*)?(?:pales?|palet[aeius]?|pallets?|paletten?|palettes?)$/,
   );
   if (!match) return;
   const units = Number(match[1]);
@@ -265,7 +273,7 @@ export function initFinder() {
     list.replaceChildren(
       ...links.map(({ href, title, hint }) => {
         const link = document.createElement('a');
-        link.href = href;
+        link.href = href === '/' ? './' : href;
         if (href === quoteHref && !matchedQuery)
           link.className = 'finder__quote';
         const name = document.createElement('strong');

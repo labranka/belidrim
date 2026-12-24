@@ -16,7 +16,12 @@ self.addEventListener('fetch', event => {
     return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  let path = url.pathname;
+  // The compact offline copy reuses the same HTML for all locales.
+  // Localized paths still select the saved dictionary from their URL.
+  let path = url.pathname.replace(
+    /^\/(?:sr-cyrl|sq|mk|hr|sl|de|fr|it|es|en)\//,
+    '/',
+  );
   const documentPath = /^\/(?:[a-z-]+(?:\.html)?)?$/.test(path);
   if (
     !documentPath &&

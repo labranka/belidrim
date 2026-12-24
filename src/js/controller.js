@@ -171,7 +171,7 @@ export function initSlider() {
     stop();
     clearCopy();
     // Share only the stable photo identifier, independent of filters or order.
-    url.value = new URL('/gallery#' + visible[index].id, location.origin).href;
+    url.value = new URL('gallery#' + visible[index].id, location.href).href;
     await copyFrom(notice, url);
     if (notice.textContent) feedback = setTimeout(clearCopy, 2200);
   });
@@ -252,13 +252,16 @@ export function initSlider() {
     const switching = viewport.firstElementChild;
     viewport.replaceChildren(frame);
     if (!motion.matches && switching) {
-      frame.animate?.([
-        { opacity: 0.4, transform: `translateX(${direction * 18}px)` },
-        { opacity: 1, transform: 'none' },
-      ], {
-        duration: automatic ? 420 : 190,
-        easing: 'ease-out',
-      });
+      frame.animate?.(
+        [
+          { opacity: 0.4, transform: `translateX(${direction * 18}px)` },
+          { opacity: 1, transform: 'none' },
+        ],
+        {
+          duration: automatic ? 420 : 190,
+          easing: 'ease-out',
+        },
+      );
     }
     find('[data-photo-number]').textContent = position();
     find('[data-photo-name]').textContent = caption(shot);

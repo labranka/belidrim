@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="hr" data-version="3.9.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulator troškova vožnje | Beli Drim</title>
+    <meta
+      name="description"
+      content="Koliko košta svaki kilometar s praznom vožnjom? Unesite troškove i usporedite dvije rute za isti kamion."
+    />
+    <meta name="theme-color" content="#0d2440" />
+    <meta name="color-scheme" content="light" />
+    <link rel="canonical" href="https://belidrim.rs/hr/kalkulator-troskova" />
+    <link rel="alternate" hreflang="sr-Latn" href="https://belidrim.rs/kalkulator-troskova" />
+    <link rel="alternate" hreflang="sr-Cyrl" href="https://belidrim.rs/sr-cyrl/kalkulator-troskova" />
+    <link rel="alternate" hreflang="sq" href="https://belidrim.rs/sq/kalkulator-troskova" />
+    <link rel="alternate" hreflang="mk" href="https://belidrim.rs/mk/kalkulator-troskova" />
+    <link rel="alternate" hreflang="hr" href="https://belidrim.rs/hr/kalkulator-troskova" />
+    <link rel="alternate" hreflang="sl" href="https://belidrim.rs/sl/kalkulator-troskova" />
+    <link rel="alternate" hreflang="en" href="https://belidrim.rs/en/kalkulator-troskova" />
+    <link rel="alternate" hreflang="de" href="https://belidrim.rs/de/kalkulator-troskova" />
+    <link rel="alternate" hreflang="fr" href="https://belidrim.rs/fr/kalkulator-troskova" />
+    <link rel="alternate" hreflang="it" href="https://belidrim.rs/it/kalkulator-troskova" />
+    <link rel="alternate" hreflang="es" href="https://belidrim.rs/es/kalkulator-troskova" />
+    <link rel="alternate" hreflang="x-default" href="https://belidrim.rs/kalkulator-troskova" />
+
+    <!-- Icons / PWA -->
+    <link rel="icon" href="/src/img/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/src/img/logoBD.svg?v=4" type="image/svg+xml" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/src/img/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/src/img/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/src/img/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Beli Drim" />
+    <meta property="og:locale" content="hr_HR" />
+    <meta property="og:url" content="https://belidrim.rs/hr/kalkulator-troskova" />
+    <meta property="og:title" content="Kalkulator troškova vožnje | Beli Drim" />
+    <meta
+      property="og:description"
+      content="Koliko košta svaki kilometar s praznom vožnjom? Unesite troškove i usporedite dvije rute za isti kamion."
+    />
+    <meta property="og:image" content="https://belidrim.rs/src/img/og-default.jpg?v=7" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content="Kamioni i kombi tvrtke Beli Drim u sumrak" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kalkulator troškova vožnje | Beli Drim" />
+    <meta
+      name="twitter:description"
+      content="Koliko košta svaki kilometar s praznom vožnjom? Unesite troškove i usporedite dvije rute za isti kamion."
+    />
+    <meta name="twitter:image" content="https://belidrim.rs/src/img/og-default.jpg?v=7" />
+    <meta name="twitter:image:alt" content="Kamioni i kombi tvrtke Beli Drim u sumrak" />
+
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/fonts/manrope-latin.woff2" />
+    <noscript><style>.tool-body { display: none }</style></noscript>
+    <link rel="modulepreload" href="/src/lang/hr.js?v=3.9.0" />
+    <link rel="stylesheet" href="/src/runtime/style.css?v=3.9.0" />
+    <script type="module" src="/src/runtime/main.js?v=3.9.0"></script>
+    <link rel="modulepreload" href="/src/runtime/chunk-CQ7MIV24.js" />
+    <link rel="modulepreload" href="/src/runtime/chunk-4V2PIBUJ.js" />
+    <link rel="modulepreload" href="/src/runtime/chunk-QISGYJ3I.js" />
+    <link rel="modulepreload" href="/src/runtime/chunk-DW77EUY6.js" />
+    <link rel="modulepreload" href="/src/runtime/trip-tool-HGTJZ4U4.js" />
+      <script type="application/ld+json" id="ld-localbusiness">{"@context":"https://schema.org","@graph":[{"@type":"LocalBusiness","@id":"https://belidrim.rs/#localbusiness","name":"Beli Drim","alternateName":["Бели Дрим","Beli Drim 2014 DOO"],"legalName":"Beli Drim 2014 DOO","url":"https://belidrim.rs/","logo":"https://belidrim.rs/src/img/icon-512.png","image":"https://belidrim.rs/src/img/bd7.jpg","telephone":"+381 65 3753999","email":"info@belidrim.rs","taxID":"108470583","foundingDate":"2014","address":{"@type":"PostalAddress","streetAddress":"IV Crnogorska 30g","addressLocality":"Kraljevo","addressRegion":"Raški okrug","postalCode":"36000","addressCountry":"RS"},"hasMap":"https://maps.google.com/maps?q=IV%20Crnogorska%2030g%2C%20Kraljevo%2C%20Srbija","openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday"],"opens":"08:00","closes":"20:00"},"contactPoint":{"@type":"ContactPoint","telephone":"+381653753999","contactType":"customer service","availableLanguage":["Serbian","English"]},"areaServed":[{"@type":"Place","name":"Srbija"},{"@type":"Place","name":"Kosovo"},{"@type":"Place","name":"Crna Gora"},{"@type":"Place","name":"Bosna i Hercegovina"},{"@type":"Place","name":"Albanija"},{"@type":"Place","name":"Sjeverna Makedonija"},{"@type":"Place","name":"Bugarska"}]},{"@type":"WebSite","@id":"https://belidrim.rs/#website","url":"https://belidrim.rs/","name":"Beli Drim","alternateName":["Бели Дрим","Beli Drim 2014 DOO"],"inLanguage":["sr-Latn","sr-Cyrl","sq","mk","hr","sl","en","de","fr","it","es"],"publisher":{"@id":"https://belidrim.rs/#localbusiness"}},{"@type":"WebPage","@id":"https://belidrim.rs/hr/kalkulator-troskova#webpage","url":"https://belidrim.rs/hr/kalkulator-troskova","name":"Kalkulator troškova vožnje | Beli Drim","description":"Koliko košta svaki kilometar s praznom vožnjom? Unesite troškove i usporedite dvije rute za isti kamion.","inLanguage":"hr","isPartOf":{"@id":"https://belidrim.rs/#website"},"about":{"@id":"https://belidrim.rs/#localbusiness"},"breadcrumb":{"@id":"https://belidrim.rs/hr/kalkulator-troskova#breadcrumb"}},{"@type":"BreadcrumbList","@id":"https://belidrim.rs/hr/kalkulator-troskova#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Početna","item":"https://belidrim.rs/hr/"},{"@type":"ListItem","position":2,"name":"Kalkulator troškova vožnje","item":"https://belidrim.rs/hr/kalkulator-troskova"}]}]}</script>
+  </head>
+  <body>
+    <header id="site-header">
+<a href="#main" class="skip-link" data-i18n="a11y.skip">Prijeđi na sadržaj</a>
+<nav class="navbar" aria-label="Beli Drim">
+<div class="navbar__container">
+<a href="./" class="navbar__logo" aria-label="Бели Дрим" lang="sr-Cyrl">
+<img src="/src/img/logoBD.svg?v=4" alt="Бели Дрим" width="895" height="468" />
+</a>
+
+<details class="lang-switch" data-no-instant>
+        <summary id="language" data-i18n-aria="lang.toggleLabel" aria-describedby="lang-current" aria-label="Odaberite pismo ili jezik">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></svg>
+          <span aria-hidden="true" data-lang-code>HR</span>
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+        </summary>
+        <div class="lang-panel">
+          <div class="lang-heading" data-i18n="lang.title">Odaberite jezik</div>
+          <div class="lang-options"><a lang="sr-Latn" data-code="LAT" href="/kalkulator-troskova">Srpski (latinica)</a><a lang="sr-Cyrl" data-code="ЋИР" href="/sr-cyrl/kalkulator-troskova">Српски (ћирилица)</a><a lang="sq" data-code="SQ" href="/sq/kalkulator-troskova">Shqip</a><a lang="mk" data-code="MK" href="/mk/kalkulator-troskova">Македонски</a><a lang="hr" data-code="HR" href="/hr/kalkulator-troskova" id="lang-current" aria-current="true">Hrvatski</a><a lang="sl" data-code="SL" href="/sl/kalkulator-troskova">Slovenščina</a><hr aria-hidden="true"><a lang="en" data-code="EN" href="/en/kalkulator-troskova">English</a><a lang="de" data-code="DE" href="/de/kalkulator-troskova">Deutsch</a><a lang="fr" data-code="FR" href="/fr/kalkulator-troskova">Français</a><a lang="it" data-code="IT" href="/it/kalkulator-troskova">Italiano</a><a lang="es" data-code="ES" href="/es/kalkulator-troskova">Español</a></div>
+        </div>
+      </details>
+<button class="navbar__find" type="button" aria-controls="finder" aria-haspopup="dialog" data-i18n-aria="find.label" aria-label="Pretraži stranicu" data-i18n-title="find.label" title="Pretraži stranicu" disabled>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+</button>
+<button data-i18n-aria="nav.menu" class="navbar__toggle" id="mobile-menu" aria-label="Izbornik" aria-expanded="false" aria-controls="primary-menu">
+<span class="bar"></span><span class="bar"></span><span class="bar"></span>
+</button>
+
+<div class="navbar__menu" id="primary-menu" tabindex="-1">
+<ul class="navbar__nav"><li class="navbar__item">
+<a href="./" class="navbar__link" data-i18n="nav.home">Početna</a>
+</li><li class="navbar__item">
+<a href="transport-robe" class="navbar__link" data-i18n="nav.transport">Usluge</a>
+</li><li class="navbar__item">
+<a href="redovne-ture" class="navbar__link" data-i18n="nav.business">Za tvrtke</a>
+</li><li class="navbar__item">
+<a href="about-us" class="navbar__link" data-i18n="nav.about">O nama</a>
+</li><li class="navbar__item">
+<a href="gallery" class="navbar__link" data-i18n="nav.gallery">Vozni park</a>
+</li><li class="navbar__item">
+<a href="kalkulator-tereta" class="navbar__link is-active" data-i18n="nav.tools" aria-current="page">Alati</a>
+</li><li class="navbar__item">
+<a href="zaposlenje" class="navbar__link" data-i18n="nav.careers">Zaposlenje</a>
+</li></ul>
+<div class="navbar__actions">
+<a href="kontakt" class="btn btn--accent navbar__cta">
+<span data-i18n="nav.contact">Kontakt</span>
+<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+</a>
+</div>
+</div>
+</div>
+</nav>
+<dialog class="finder" id="finder" aria-labelledby="finder-title">
+<div class="finder__head">
+<label id="finder-title" for="find-input" data-i18n="find.label">Pretraži stranicu</label>
+<button type="button" class="finder__close" data-i18n-aria="find.close" aria-label="Zatvori pretraživanje">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+</button>
+</div>
+<div class="finder__input">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+<input id="find-input" type="search" maxlength="80" enterkeyhint="search" autocomplete="off" spellcheck="false" data-i18n-placeholder="find.example" placeholder="Npr. 12 paleta ili tečaj" />
+</div>
+<p class="finder__status" role="status" aria-atomic="true"></p>
+<div class="finder__list"></div>
+</dialog></header>
+
+    <main id="main" tabindex="-1" class="tools-page">
+      <section class="page-hero">
+        <span class="eyebrow" data-i18n="tools.label">Alati za prijevoz</span>
+        <h1 data-i18n="trip.title">Kalkulator troškova vožnje</h1>
+        <p data-i18n="trip.intro">Koliko košta svaki kilometar s praznom vožnjom? Unesite troškove i usporedite dvije rute za isti kamion.</p>
+      </section>
+      <div class="container tool-wrap">
+        <nav class="tool-nav" data-i18n-aria="tools.label" aria-label="Alati za prijevoz">
+          <a href="kalkulator-tereta"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7v10l10 5 10-5V7ZM2 7l10 5 10-5M12 12v10M7 4.5l10 5V13"/></svg><span data-i18n="tools.cargo">Kalkulator tereta</span></a>
+          <a href="kalkulator-troskova" aria-current="page"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h12m-10 0V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M5 10h9m0 3h1a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V8l-4-4m1 1v3a2 2 0 0 0 2 2h1"/></svg><span data-i18n="tools.trip">Troškovi vožnje</span></a>
+          <a href="konvertor-valuta"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h18m-4-4 4 4-4 4M21 16H3m4-4-4 4 4 4"/></svg><span data-i18n="tools.currency">Pretvarač valuta</span></a>
+          <a href="etikete-za-palete"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h8l10 10-8 8L3 11V3Zm5 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"/></svg><span data-i18n="tools.labels">Etikete</span></a>
+        </nav>
+        <noscript><p><span data-i18n="tools.js">Za uporabu alata uključite JavaScript.</span> <a class="link-arrow" href="kontakt" data-i18n="nav.contact">Kontakt</a>.</p></noscript>
+        <div class="tool-body" id="trip">
+          <div class="tool-inputs">
+            <div class="tool-heading">
+              <h2 data-i18n="trip.vehicle">Vozilo i gorivo</h2>
+              <button type="button" class="text-btn" data-reset data-i18n="cargo.reset">Vrati primjer</button>
+            </div>
+            <div class="presets" role="group" data-i18n-aria="trip.currency" aria-label="Valuta unosa">
+              <button type="button" data-currency="RSD" aria-pressed="true">RSD</button>
+              <button type="button" data-currency="EUR" aria-pressed="false">EUR</button>
+            </div>
+            <p class="tool-note" data-i18n="trip.example">Brojevi su primjeri. Unesite svoje cijene u odabranoj valuti.</p>
+            <p class="tool-note" data-i18n="tools.numberHint">Tisuću upišite kao 1000. Za decimale upotrijebite zarez ili točku.</p>
+            <div class="field-grid">
+              <label>
+                  <span class="form__label"><span data-i18n="trip.consumption">Potrošnja (l/100 km)</span></span>
+                  <input class="form__control" data-trip="consumption" inputmode="decimal" type="text" value="30" />
+                </label>
+              <label>
+                  <span class="form__label"><span data-i18n="trip.price">Cijena litre</span> (<span data-code>RSD</span>)</span>
+                  <input class="form__control" data-trip="price" inputmode="decimal" type="text" value="200" />
+                </label>
+            </div>
+            <fieldset class="trip-section" data-leg="a">
+                <legend data-i18n="trip.first">Ruta A</legend>
+                <div class="field-grid">
+                <label>
+                  <span class="form__label"><span data-i18n="trip.loaded">S teretom (km)</span></span>
+                  <input class="form__control" data-trip="aloaded" inputmode="decimal" type="text" value="400" />
+                </label>
+                <label>
+                  <span class="form__label"><span data-i18n="trip.empty">Bez tereta (km)</span></span>
+                  <input class="form__control" data-trip="aempty" inputmode="decimal" type="text" value="100" />
+                </label>
+                <label>
+                  <span class="form__label"><span data-i18n="trip.tolls">Cestarine</span> (<span data-code>RSD</span>)</span>
+                  <input class="form__control" data-trip="atolls" inputmode="decimal" type="text" value="5000" />
+                </label>
+                <label>
+                  <span class="form__label"><span data-i18n="trip.other">Ostali troškovi</span> (<span data-code>RSD</span>)</span>
+                  <input class="form__control" data-trip="aother" inputmode="decimal" type="text" value="0" />
+                </label>
+                </div>
+              </fieldset>
+            <label class="manual-toggle"><input type="checkbox" id="trip-compare" /><span data-i18n="trip.compare">Usporedi s drugom rutom</span></label>
+            <fieldset class="trip-section" data-leg="b" hidden>
+                <legend data-i18n="trip.second">Ruta B</legend>
+                <div class="field-grid">
+                <label>
+                  <span class="form__label"><span data-i18n="trip.loaded">S teretom (km)</span></span>
+                  <input class="form__control" data-trip="bloaded" inputmode="decimal" type="text" value="435" />
+                </label>
+                <label>
+                  <span class="form__label"><span data-i18n="trip.empty">Bez tereta (km)</span></span>
+                  <input class="form__control" data-trip="bempty" inputmode="decimal" type="text" value="100" />
+                </label>
+                <label>
+                  <span class="form__label"><span data-i18n="trip.tolls">Cestarine</span> (<span data-code>RSD</span>)</span>
+                  <input class="form__control" data-trip="btolls" inputmode="decimal" type="text" value="2000" />
+                </label>
+                <label>
+                  <span class="form__label"><span data-i18n="trip.other">Ostali troškovi</span> (<span data-code>RSD</span>)</span>
+                  <input class="form__control" data-trip="bother" inputmode="decimal" type="text" value="0" />
+                </label>
+                </div>
+              </fieldset>
+            <a class="result-jump" href="#rezultat" hidden>
+              <span><strong data-subtotal></strong><span data-i18n="trip.jump">Pojedinosti troškova</span></span>
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m-6-6 6 6 6-6"/></svg>
+            </a>
+            <p class="tool-note" data-i18n="trip.change">Svaka valuta ima vlastite unose. Za preračunavanje iznosa otvorite pretvarač.</p>
+          </div>
+          <div class="tool-result" id="rezultat" tabindex="-1">
+            <div class="tool-heading">
+              <h2 data-i18n="trip.value">Trošak vožnje</h2>
+              <button type="button" class="text-btn" data-copy data-i18n="cargo.copy">Kopiraj</button>
+            </div>
+            <textarea class="form__control" data-i18n-aria="trip.details" data-summary readonly hidden aria-label="Troškovi po stavkama"></textarea>
+            <div class="trip-report" aria-live="polite">
+              <p data-comparison hidden></p>
+              <section class="trip-card" data-route="a">
+                <h3 data-i18n="trip.first">Ruta A</h3>
+                <output data-sum></output>
+                <p data-length></p>
+                <div class="trip-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+                <dl>
+                  <div><dt data-i18n="trip.fuel">Gorivo</dt><dd data-value="fuel"></dd></div>
+                  <div><dt data-i18n="trip.tolls">Cestarine</dt><dd data-value="tolls"></dd></div>
+                  <div><dt data-i18n="trip.other">Ostali troškovi</dt><dd data-value="other"></dd></div>
+                  <div><dt data-i18n="trip.perKm">Po pređenom km</dt><dd data-value="perKm"></dd></div>
+                  <div><dt data-i18n="trip.perLoadedKm">Po km s teretom</dt><dd data-value="perLoadedKm"></dd></div>
+                </dl>
+                <a class="text-btn" data-convert href="konvertor-valuta#fx" data-i18n="trip.convert">Preračunaj iznos</a>
+              </section>
+              <section class="trip-card" data-route="b" hidden>
+                <h3 data-i18n="trip.second">Ruta B</h3>
+                <output data-sum></output>
+                <p data-length></p>
+                <div class="trip-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+                <dl>
+                  <div><dt data-i18n="trip.fuel">Gorivo</dt><dd data-value="fuel"></dd></div>
+                  <div><dt data-i18n="trip.tolls">Cestarine</dt><dd data-value="tolls"></dd></div>
+                  <div><dt data-i18n="trip.other">Ostali troškovi</dt><dd data-value="other"></dd></div>
+                  <div><dt data-i18n="trip.perKm">Po pređenom km</dt><dd data-value="perKm"></dd></div>
+                  <div><dt data-i18n="trip.perLoadedKm">Po km s teretom</dt><dd data-value="perLoadedKm"></dd></div>
+                </dl>
+                <a class="text-btn" data-convert href="konvertor-valuta#fx" data-i18n="trip.convert">Preračunaj iznos</a>
+              </section>
+            </div>
+            <p class="tool-note" data-i18n="trip.note">Računamo samo unesene troškove. Za cijenu usluge pošaljite upit prijevozniku.</p>
+          </div>
+        </div>
+        <section class="road-tools" id="na-putu">
+          <h2 data-i18n="trip.links">Provjerite prije polaska</h2>
+          <p data-i18n="trip.source">Podaci se mijenjaju. Provjerite trenutačno stanje na planiranoj relaciji u svakom izvoru.</p>
+          <div class="road-links">
+            <a href="https://putevi-srbije.rs/index.php/sr/kategorizacija-vozila-cenovnik-putarine" target="_blank" rel="noopener noreferrer">
+              <small data-i18n="trip.provider">Putevi Srbije</small>
+              <strong data-i18n="trip.tollLink">Cijena cestarine</strong><span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://www.amss.org.rs/na-putu/stanje-na-putu/strana/mapa" target="_blank" rel="noopener noreferrer">
+              <small >AMSS</small>
+              <strong data-i18n="trip.border">Granični prijelazi</strong><span aria-hidden="true">↗</span>
+            </a>
+            <a href="https://www.putevi-srbije.rs/index.php/sr/stanje-na-dr%C5%BEavnim-putevima" target="_blank" rel="noopener noreferrer">
+              <small data-i18n="trip.provider">Putevi Srbije</small>
+              <strong data-i18n="trip.road">Radovi i obustave</strong><span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+        <aside class="offline-kit" hidden>
+          <div class="offline-copy">
+            <h2><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" aria-hidden="true"><path d="M7 17a5 5 0 1 1-1-9.9 6.5 6.5 0 0 1 12.6 1.6A4.2 4.2 0 0 1 18 17m-6-6v10m-4-4 4 4 4-4"/></svg><span data-i18n="net.title">Alati za put bez signala</span></h2>
+            <p data-offline-state role="status" data-i18n="net.description">Spremite alate u pregledniku dok imate vezu. Kasnije ih otvorite na istoj adresi. Za trenutačne tečajeve i slanje upita potreban je internet.</p>
+          </div>
+          <div class="offline-actions">
+            <button type="button" class="btn btn--primary" data-offline-get data-i18n="net.get">Spremi alate</button>
+            <small data-i18n="net.size">Do 2 MB · samo na ovom uređaju</small>
+            <button type="button" class="text-btn" data-offline-delete data-i18n="net.delete" hidden>Ukloni kopiju</button>
+          </div>
+        </aside>
+        <section class="tool-help">
+          <h2 data-i18n="trip.formula">Kako se računa trošak po kilometru?</h2>
+          <p data-i18n="trip.math">Zbrojite kilometre s teretom i bez njega. Ukupnu duljinu puta pomnožite s potrošnjom na 100 km i podijelite sa 100. Tako dobivate broj litara za cijelu vožnju.</p>
+          <p data-i18n="trip.math2">Primjerice, 400 km s teretom i 100 km prazne vožnje uz potrošnju od 30 l/100 km zahtijeva 150 l. Ako litra stoji 200 RSD, gorivo stoji 30.000 RSD. S 5.000 RSD cestarine to je 70 RSD po kilometru ili 87,50 RSD po kilometru s teretom.</p>
+          <p data-i18n="trip.additional">U ostale troškove uključite parkiranje i čekanje. Za povratak dodajte kilometre i cestarine u oba smjera.</p>
+          <a class="link-arrow" href="kalkulator-tereta" data-i18n="tools.cargo">Kalkulator tereta</a>
+        </section>
+      </div>
+      <section class="cta-band">
+        <div class="container cta-band__inner">
+          <div><h2 data-i18n="cta.title">Trebate prijevoz robe?</h2><p data-i18n="cta.text">Pošaljite relaciju, datum utovara i podatke o robi. Javit ćemo vam se radi dogovora o pojedinostima.</p></div>
+          <a href="kontakt#ponuda" class="btn btn--accent"><span data-i18n="cta.button">Zatražite ponudu</span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></a>
+        </div>
+      </section>
+    </main>
+
+    <footer id="site-footer">
+<div class="footer">
+<div class="footer__container">
+<div class="footer__col footer__brand">
+<a href="./" class="footer__logo-link" aria-label="Бели Дрим" lang="sr-Cyrl">
+<img src="/src/img/logoBD.svg?v=4" alt="Бели Дрим" class="footer__logo" width="895" height="468" />
+</a>
+<p class="footer__tagline" data-i18n="footer.tagline">Pouzdan prijevoz robe u Srbiji i regiji od 2014. godine.</p>
+</div>
+
+<div class="footer__col">
+<h2 class="footer__heading" data-i18n="footer.quicklinks">Brze poveznice</h2>
+<ul class="footer__links"><li><a href="./" data-i18n="nav.home">Početna</a></li><li><a href="transport-robe" data-i18n="nav.transport">Usluge</a></li><li><a href="redovne-ture" data-i18n="nav.business">Za tvrtke</a></li><li><a href="about-us" data-i18n="nav.about">O nama</a></li><li><a href="gallery" data-i18n="nav.gallery">Vozni park</a></li><li><a href="kalkulator-tereta" data-i18n="nav.tools">Alati</a></li><li><a href="zaposlenje" data-i18n="nav.careers">Zaposlenje</a></li><li><a href="transport-robe#relacije" data-i18n="areas.title">Kamo vozimo</a></li><li><a href="prevoz-paleta" data-i18n="pallets.short">Prijevoz paleta</a></li><li><a href="kalkulator-troskova" data-i18n="tools.trip">Troškovi vožnje</a></li><li><a href="konvertor-valuta" data-i18n="tools.currency">Pretvarač valuta</a></li><li><a href="etikete-za-palete" data-i18n="labels.title">Etikete za palete i pakete</a></li><li><a href="kontakt" data-i18n="nav.contact">Kontakt</a></li></ul>
+</div>
+
+<div class="footer__col">
+<h2 class="footer__heading" data-i18n="footer.contactTitle">Kontakt</h2>
+<ul class="footer__contact">
+<li><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.2.2 2.4.57 3.5a1 1 0 0 1-.25 1l-2.22 2.3Z"/></svg><a href="tel:+381653753999">+381 65 3753999</a></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm8 7L4.5 6.3 4 6v.7l8 5 8-5V6l-.5-.3L12 11Z"/></svg><a href="mailto:info@belidrim.rs">info@belidrim.rs</a></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5A2.5 2.5 0 1 0 12 11a2.5 2.5 0 0 0 0-4.5Z"/></svg><span data-i18n="company.address">IV Crnogorska 30g, 36000 Kraljevo, Srbija</span></li>
+</ul>
+</div>
+
+<div class="footer__col">
+<h2 class="footer__heading" data-i18n="footer.legalTitle">Podaci o tvrtki</h2>
+<p class="footer__legal">
+<span data-i18n="company.legal">Beli Drim 2014 DOO</span><br />
+<span data-i18n="company.tax">PIB</span> 108470583<br />
+<span data-i18n="company.id">MB</span> 21006084
+</p>
+</div>
+
+</div>
+
+<div id="voznja" class="run" data-freight-run></div>
+<div class="footer__bottom">
+<p>© <span data-year>2026</span> <span data-i18n="company.legal">Beli Drim 2014 DOO</span>. <span data-i18n="footer.rights">Sva prava zadržana.</span></p>
+<p class="footer__credit">
+<span data-i18n="footer.madeBy">Izradila</span> <a href="https://www.linkedin.com/in/brankalakicevic" class="footer__credit-link" target="_blank" rel="noopener">labranka</a>
+</p>
+</div>
+</div></footer>
+    <!-- Cloudflare Web Analytics -->
+    <script>
+      if (location.origin === 'https://belidrim.rs' && navigator.onLine !== false) {
+        const beacon = document.createElement('script');
+        beacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+        beacon.dataset.cfBeacon = '{"token": "4bbacdec2ebf44bf8f19fb2c37575831", "spa": true}';
+        document.head.append(beacon);
+      }
+    </script>
+    <!-- End Cloudflare Web Analytics -->
+  </body>
+</html>

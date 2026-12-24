@@ -79,6 +79,8 @@ test('marketing attribution allows only declared sources and ignores other URL d
     'facebook',
     'instagram',
     'prevoznici',
+    'chatgpt.com',
+    'perplexity.ai',
   ])
     assert.equal(leadSource('?utm_source=' + tag + '&name=PRIVATE'), tag);
   for (const query of [
@@ -86,6 +88,7 @@ test('marketing attribution allows only declared sources and ignores other URL d
     '?utm_source=someone%40example.org',
     '?utm_source=instagram%0A',
     '?utm_source=constructor',
+    '?utm_source=chatgpt.com.fakesite',
     '?gclid=123',
   ])
     assert.equal(leadSource(query), '');
@@ -156,7 +159,12 @@ test('coverage and enquiries use locations in every language', () => {
     assert.ok(copy['areas.list'].endsWith(other.toLowerCase()));
     for (const key of ['form.origin', 'form.destination'])
       assert.match(copy[key], /lokacija|локација|location/iu);
-    for (const key of ['areas.list', 'areas.hint', 'guide.abroad', 'stats.areas'])
+    for (const key of [
+      'areas.list',
+      'areas.hint',
+      'guide.abroad',
+      'stats.areas',
+    ])
       assert.doesNotMatch(copy[key], /držav|држав|countr(?:y|ies)/iu);
   }
   const data = new FormData();
@@ -187,6 +195,15 @@ test('business searches go to the right offer in both scripts and English', () =
       'ugovorni prevoz',
       'za firme',
       'regular freight',
+    ],
+    [
+      'prevoz-robe-iz-albanije',
+      'prevoz iz Albanije',
+      'из Албаније',
+      'freight from Albania',
+      'transport mallrash nga Shqipëria',
+      'trasporto merci dall’Albania',
+      'transporte de mercancías desde Albania',
     ],
     ['redovne-ture#plan', 'kalendar', 'план утовара'],
     [

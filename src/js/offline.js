@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 
 const CACHE = 'belidrim:public:v1';
 const workerUrl = new URL('/offline-worker.js', location.origin).href;
@@ -17,6 +17,10 @@ async function inspect() {
   if (registration && !isOurs(registration)) return null;
   const saved =
     registration?.active &&
+    (await caches.match('/src/lang/' + getLang() + '.js', {
+      cacheName: CACHE,
+      ignoreVary: true,
+    })) &&
     (await caches.match('/kalkulator-tereta', {
       cacheName: CACHE,
       ignoreVary: true,
@@ -81,6 +85,8 @@ async function download() {
     )
   )
     throw Error('Invalid offline list');
+  const language = '/src/lang/' + getLang() + '.js';
+  if (!paths.includes(language)) paths.push(language);
   const cache = await caches.open(CACHE);
   // addAll is atomic. An interrupted update leaves the last working copy intact.
   try {
@@ -173,11 +179,13 @@ export function initOffline(box) {
   box
     .querySelector('[data-offline-delete]')
     .addEventListener('click', () => change(true));
+  document.addEventListener('site-language', connectionChanged);
   window.addEventListener('online', connectionChanged);
   window.addEventListener('offline', connectionChanged);
   render();
   return () => {
     visible = null;
+    document.removeEventListener('site-language', connectionChanged);
     window.removeEventListener('online', connectionChanged);
     window.removeEventListener('offline', connectionChanged);
   };

@@ -1,7 +1,7 @@
 import { getLang, t } from './i18n.js';
 
 const locales = { sr: 'sr-Latn-RS', 'sr-Cyrl': 'sr-Cyrl-RS', en: 'en-GB' };
-export const locale = () => locales[getLang()];
+export const locale = () => locales[getLang()] || getLang();
 export function number(value, digits = 3, minDigits = 0) {
   return value.toLocaleString(locale(), {
     minimumFractionDigits: minDigits,

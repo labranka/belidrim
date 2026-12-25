@@ -5,7 +5,7 @@ export const routes = {
     'areas.balkans': 'Prevoz robe po Balkanu',
     'al.title': 'Prevoz robe iz Albanije',
     'al.intro':
-      'Preuzimate robu od dobavljača u Albaniji? Pošaljite Belom Drimu mesto utovara, odredište i podatke o robi. Proverićemo vozilo, termin i cenu za vašu relaciju.',
+      'Beli Drim preuzima robu širom Albanije. Za ponudu nam pošaljite adrese utovara i istovara, željeni datum i podatke o teretu.',
     'al.pickup': 'Šta tražiti od dobavljača u Albaniji?',
     'al.details':
       'Zatražite adresu sa poštanskim brojem, radno vreme magacina i datum kada će roba biti spremna. Za isporuku u Srbiji ili drugde u regionu dodajte adresu istovara i, ako je poznato, mesto carinjenja. Navedite da li već imate špeditera.',
@@ -22,7 +22,7 @@ export const routes = {
     'areas.balkans': 'Road freight in the Balkans',
     'al.title': 'Freight from Albania',
     'al.intro':
-      'Collecting goods from a supplier in Albania? Send Beli Drim the pickup location, destination and cargo details. We’ll check vehicle availability, dates and pricing for your route.',
+      'Beli Drim collects freight anywhere in Albania. For a quote, send us the pickup and delivery addresses, your preferred date and details of the load.',
     'al.pickup': 'What should I ask my supplier in Albania?',
     'al.details':
       'Ask for the full address, postcode, warehouse hours and date the goods will be ready. For delivery in Serbia or elsewhere in the region, include the delivery address, customs location if known and whether you have a forwarder.',
@@ -39,7 +39,7 @@ export const routes = {
     'areas.balkans': 'Transporte de mercancías en los Balcanes',
     'al.title': 'Transporte de mercancías desde Albania',
     'al.intro':
-      '¿Necesitas recoger mercancía de un proveedor en Albania? Envía a Beli Drim el lugar de recogida, el destino y los datos de la carga. Comprobaremos la disponibilidad del vehículo, la fecha y el precio para tu ruta.',
+      'Beli Drim recoge mercancías en toda Albania. Para pedir presupuesto, envíanos las direcciones de recogida y entrega, la fecha deseada y los datos de la carga.',
     'al.pickup': '¿Qué datos debo pedir al proveedor en Albania?',
     'al.details':
       'Pide la dirección completa con el código postal, el horario del almacén y la fecha en que estará lista la mercancía. Para entregas en Serbia o en otro punto de la región, añade la dirección de descarga y, si lo conoces, el lugar del despacho de aduanas. Indica si ya trabajas con un transitario.',
@@ -56,7 +56,7 @@ export const routes = {
     'areas.balkans': 'Trasporto merci nei Balcani',
     'al.title': 'Trasporto merci dall’Albania',
     'al.intro':
-      'Devi ritirare della merce da un fornitore in Albania? Invia a Beli Drim il luogo di ritiro, la destinazione e i dati del carico. Verificheremo la disponibilità del mezzo, la data e il prezzo per la tua tratta.',
+      'Beli Drim ritira merci in tutta l’Albania. Per un preventivo, inviaci gli indirizzi di ritiro e consegna, la data desiderata e i dettagli del carico.',
     'al.pickup': 'Cosa devo chiedere al fornitore in Albania?',
     'al.details':
       'Chiedi l’indirizzo completo di CAP, gli orari del magazzino e la data in cui la merce sarà pronta. Per la consegna in Serbia o in un altro Paese della regione aggiungi l’indirizzo di scarico e, se lo conosci, il luogo di sdoganamento. Specifica se hai già incaricato uno spedizioniere.',
@@ -73,7 +73,7 @@ export const routes = {
     'areas.balkans': 'Transport mallrash në Ballkan',
     'al.title': 'Transport mallrash nga Shqipëria',
     'al.intro':
-      'Keni mallra te një furnizues në Shqipëri? Dërgojini Beli Drim vendin e ngarkimit, destinacionin dhe të dhënat e mallit. Do të kontrollojmë mjetin, datën dhe çmimin për itinerarin tuaj.',
+      'Beli Drim merr mallra për transport në të gjithë Shqipërinë. Për një ofertë, na dërgoni adresat e ngarkimit dhe shkarkimit, datën e dëshiruar dhe të dhënat e ngarkesës.',
     'al.pickup': 'Çfarë t’i kërkoj furnizuesit në Shqipëri?',
     'al.details':
       'Kërkoni adresën me kodin postar, orarin e magazinës dhe datën kur malli do të jetë gati. Për dërgesa në Serbi ose në rajon shtoni adresën e shkarkimit dhe vendin e zhdoganimit nëse dihet. Tregoni nëse keni spedicioner.',
@@ -90,7 +90,7 @@ export const routes = {
     'areas.balkans': 'Gütertransport auf dem Balkan',
     'al.title': 'Transporte aus Albanien',
     'al.intro':
-      'Sie beziehen Waren aus Albanien? Senden Sie Beli Drim Abholort, Ziel und Frachtdaten. Wir prüfen Fahrzeug, Termin und Preis für Ihre Strecke.',
+      'Beli Drim holt Waren in ganz Albanien ab. Für ein Angebot senden Sie uns bitte die Abhol- und Lieferadresse, den Wunschtermin und Angaben zur Ladung.',
     'al.pickup': 'Welche Angaben brauche ich vom Lieferanten in Albanien?',
     'al.details':
       'Erfragen Sie Adresse, Postleitzahl, Lagerzeiten und Bereitstellungsdatum. Für Lieferungen nach Serbien oder in die Region ergänzen Sie die Lieferadresse und, falls bekannt, den Verzollungsort. Teilen Sie uns mit, ob Sie eine Spedition beauftragt haben.',
@@ -107,7 +107,7 @@ export const routes = {
     'areas.balkans': 'Transport de marchandises dans les Balkans',
     'al.title': 'Transport depuis l’Albanie',
     'al.intro':
-      'Vous achetez des marchandises en Albanie ? Envoyez à Beli Drim le lieu d’enlèvement, la destination et les détails de l’envoi. Nous vérifierons le véhicule, la date et le prix du trajet.',
+      'Beli Drim collecte vos marchandises partout en Albanie. Pour un devis, indiquez les adresses de collecte et de livraison, la date souhaitée et la nature du chargement.',
     'al.pickup': 'Que demander au fournisseur en Albanie ?',
     'al.details':
       'Demandez l’adresse, le code postal, les horaires du dépôt et la date de disponibilité. Pour une livraison en Serbie ou dans la région, ajoutez l’adresse de livraison et le lieu de dédouanement si vous le connaissez. Précisez si vous avez un transitaire.',
@@ -124,7 +124,7 @@ export const routes = {
     'areas.balkans': 'Prijevoz robe na Balkanu',
     'al.title': 'Prijevoz robe iz Albanije',
     'al.intro':
-      'Preuzimate robu od dobavljača u Albaniji? Pošaljite tvrtki Beli Drim mjesto utovara, odredište i podatke o robi. Provjerit ćemo vozilo, termin i cijenu za vašu relaciju.',
+      'Beli Drim preuzima robu diljem Albanije. Za ponudu nam pošaljite adrese utovara i istovara, željeni datum i podatke o teretu.',
     'al.pickup': 'Što zatražiti od dobavljača u Albaniji?',
     'al.details':
       'Zatražite adresu s poštanskim brojem, radno vrijeme skladišta i datum kada će roba biti spremna. Za isporuku u Srbiji ili drugdje u regiji dodajte adresu istovara i mjesto carinjenja ako je poznato. Navedite imate li špeditera.',
@@ -141,7 +141,7 @@ export const routes = {
     'areas.balkans': 'Prevoz blaga po Balkanu',
     'al.title': 'Prevoz blaga iz Albanije',
     'al.intro':
-      'Prevzemate blago pri dobavitelju v Albaniji? Podjetju Beli Drim sporočite kraj naklada, cilj in podatke o blagu. Preverili bomo vozilo, termin in ceno za vašo pot.',
+      'Beli Drim prevzema blago po vsej Albaniji. Za ponudbo nam pošljite naslova prevzema in dostave, želeni datum in podatke o tovoru.',
     'al.pickup': 'Kaj vprašati dobavitelja v Albaniji?',
     'al.details':
       'Prosite za naslov s poštno številko, delovni čas skladišča in datum priprave blaga. Za dostavo v Srbiji ali drugje v regiji dodajte naslov razklada in kraj carinjenja, če je znan. Navedite, ali imate špediterja.',
@@ -158,7 +158,7 @@ export const routes = {
     'areas.balkans': 'Превоз на стока на Балканот',
     'al.title': 'Превоз на стока од Албанија',
     'al.intro':
-      'Преземате стока од добавувач во Албанија? Испратете му на Бели Дрим податоци за местото на утовар, одредиштето и стоката. Ќе ги провериме возилото, терминот и цената за вашата релација.',
+      'Бели Дрим презема стока низ цела Албанија. За понуда испратете ни ги адресите за утовар и истовар, посакуваниот датум и податоците за товарот.',
     'al.pickup': 'Што да побарате од добавувачот во Албанија?',
     'al.details':
       'Побарајте адреса со поштенски број, работно време на магацинот и датум кога стоката ќе биде подготвена. За испорака во Србија или во регионот наведете адреса за истовар и место на царинење ако е познато. Наведете дали имате шпедитер.',

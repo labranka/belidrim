@@ -286,10 +286,15 @@ test('static text, complete dictionaries, localized metadata, links and reciproc
       if (slug === 'prevoz-robe-iz-albanije') {
         const service = graph.find(node => node['@type'] === 'Service');
         assert.equal(service.name, copy['al.title']);
+        assert.equal(service.description, copy['al.intro']);
+        assert.equal(doc.description, service.description);
+        assert.ok(
+          html.includes('data-i18n="al.intro">' + service.description + '</p>'),
+        );
         assert.equal(service.url, url);
         assert.equal(service.provider['@id'], graph[0]['@id']);
         assert.deepEqual(service.areaServed, {
-          '@type': 'Place',
+          '@type': 'Country',
           name: copy['areas.al'],
         });
       }

@@ -90,11 +90,14 @@ export function jsonLd({ crumb, title, desc }, lang, copy) {
       '@id': ORIGIN + path + (path.includes('#') ? '' : '#service'),
       name: copy[key],
       serviceType: copy['guide.title'],
+      ...(page === '/prevoz-robe-iz-albanije' && {
+        description: copy['al.intro'],
+      }),
       // Only the pickup area is specified for this service. Dispatch checks
       // the destination and dates for each enquiry.
       areaServed:
         key === 'al.title'
-          ? { '@type': 'Place', name: copy['areas.al'] }
+          ? { '@type': 'Country', name: copy['areas.al'] }
           : areas,
       provider: { '@id': localBusiness['@id'] },
       url: base + path,

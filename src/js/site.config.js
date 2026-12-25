@@ -19,7 +19,7 @@ export const site = {
   // Contact — used on the Contact page and in the footer.
   phoneDisplay: '+381 65 3753999',
   phoneHref: '+381653753999',
-  email: 'info@belidrim.rs', // [PLACEHOLDER] verify this mailbox is monitored
+  email: 'info@belidrim.rs',
   address: 'IV Crnogorska 30g, 36000 Kraljevo, Srbija', // full street address
 
   // Map: no API key needed. Put the same address (or a Google Maps "place" query) here.

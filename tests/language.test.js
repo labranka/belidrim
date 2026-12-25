@@ -98,9 +98,17 @@ test('explicit selection prevails and unavailable storage never blocks localizat
   assert.equal(initialLanguage(denied), 'sr');
 });
 
-test('a neutral time zone keeps unprefixed pages distinct from English', () => {
+test('unprefixed pages stay distinct from English outside selected regions', () => {
   const path = '/prevoz-robe-iz-albanije';
-  for (const zone of ['UTC', 'GMT', 'Etc/UTC', 'Etc/GMT+2']) {
+  for (const zone of [
+    'UTC',
+    'GMT',
+    'Etc/UTC',
+    'Etc/GMT+2',
+    'America/Los_Angeles',
+    'America/New_York',
+    'Europe/Zurich',
+  ]) {
     const device = browser();
     device.Intl.DateTimeFormat = () => ({
       resolvedOptions: () => ({ timeZone: zone }),

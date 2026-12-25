@@ -109,10 +109,20 @@ export function initialLanguage(browser) {
     // Locale-only fallback.
   }
   const detected = deviceLanguage(zone, browser.navigator.language);
-  // English is also the catch-all for an unknown region. A generic time
-  // zone (UTC, GMT, Etc/*) gives us no reason to replace the Serbian page
-  // with a second copy of /en/. Explicit links and choices won above.
-  if (detected === 'en' && (!zone?.includes('/') || zone.startsWith('Etc/')))
-    return 'sr';
+  // The regional selector suggests English for every unrecognised market.
+  // Only use it automatically for the English regions selected below.
+  // Elsewhere keep the unprefixed Serbian document distinct from /en/.
+  if (detected === 'en') {
+    const englishRegions = [
+      'Europe/London',
+      'Europe/Dublin',
+      'Europe/Isle_of_Man',
+      'Europe/Jersey',
+      'Europe/Guernsey',
+      'Europe/Gibraltar',
+      'Europe/Malta',
+    ];
+    if (!englishRegions.includes(zone)) return 'sr';
+  }
   return detected;
 }

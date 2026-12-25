@@ -3,6 +3,7 @@ export const routes = {
     'lang.retry':
       'Jezik nije učitan. Proverite internet vezu i pokušajte ponovo.',
     'areas.balkans': 'Prevoz robe po Balkanu',
+    'areas.pickup': 'Robu preuzimamo u svim zemljama regiona.',
     'al.title': 'Prevoz robe iz Albanije',
     'al.intro':
       'Beli Drim preuzima robu širom Albanije. Za ponudu nam pošaljite adrese utovara i istovara, željeni datum i podatke o teretu.',
@@ -20,6 +21,7 @@ export const routes = {
     'lang.retry':
       'The language could not be loaded. Check your connection and try again.',
     'areas.balkans': 'Road freight in the Balkans',
+    'areas.pickup': 'We collect freight in every country in the region.',
     'al.title': 'Freight from Albania',
     'al.intro':
       'Beli Drim collects freight anywhere in Albania. For a quote, send us the pickup and delivery addresses, your preferred date and details of the load.',
@@ -37,6 +39,7 @@ export const routes = {
     'lang.retry':
       'No se ha podido cargar el idioma. Comprueba la conexión y vuelve a intentarlo.',
     'areas.balkans': 'Transporte de mercancías en los Balcanes',
+    'areas.pickup': 'Recogemos mercancías en todos los países de la región.',
     'al.title': 'Transporte de mercancías desde Albania',
     'al.intro':
       'Beli Drim recoge mercancías en toda Albania. Para pedir presupuesto, envíanos las direcciones de recogida y entrega, la fecha deseada y los datos de la carga.',
@@ -54,6 +57,7 @@ export const routes = {
     'lang.retry':
       'Impossibile caricare la lingua. Verifica la connessione e riprova.',
     'areas.balkans': 'Trasporto merci nei Balcani',
+    'areas.pickup': 'Ritiriamo merci in tutti i Paesi della regione.',
     'al.title': 'Trasporto merci dall’Albania',
     'al.intro':
       'Beli Drim ritira merci in tutta l’Albania. Per un preventivo, inviaci gli indirizzi di ritiro e consegna, la data desiderata e i dettagli del carico.',
@@ -71,6 +75,7 @@ export const routes = {
     'lang.retry':
       'Gjuha nuk u ngarkua. Kontrolloni lidhjen me internetin dhe provoni përsëri.',
     'areas.balkans': 'Transport mallrash në Ballkan',
+    'areas.pickup': 'Marrim mallra në të gjitha vendet e rajonit.',
     'al.title': 'Transport mallrash nga Shqipëria',
     'al.intro':
       'Beli Drim merr mallra për transport në të gjithë Shqipërinë. Për një ofertë, na dërgoni adresat e ngarkimit dhe shkarkimit, datën e dëshiruar dhe të dhënat e ngarkesës.',
@@ -88,6 +93,7 @@ export const routes = {
     'lang.retry':
       'Die Sprache konnte nicht geladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.',
     'areas.balkans': 'Gütertransport auf dem Balkan',
+    'areas.pickup': 'Wir holen Waren in allen Ländern der Region ab.',
     'al.title': 'Transporte aus Albanien',
     'al.intro':
       'Beli Drim holt Waren in ganz Albanien ab. Für ein Angebot senden Sie uns bitte die Abhol- und Lieferadresse, den Wunschtermin und Angaben zur Ladung.',
@@ -105,6 +111,8 @@ export const routes = {
     'lang.retry':
       'Impossible de charger la langue. Vérifiez votre connexion et réessayez.',
     'areas.balkans': 'Transport de marchandises dans les Balkans',
+    'areas.pickup':
+      'Nous collectons vos marchandises dans tous les pays de la région.',
     'al.title': 'Transport depuis l’Albanie',
     'al.intro':
       'Beli Drim collecte vos marchandises partout en Albanie. Pour un devis, indiquez les adresses de collecte et de livraison, la date souhaitée et la nature du chargement.',
@@ -122,6 +130,7 @@ export const routes = {
     'lang.retry':
       'Jezik nije učitan. Provjerite internetsku vezu i pokušajte ponovno.',
     'areas.balkans': 'Prijevoz robe na Balkanu',
+    'areas.pickup': 'Robu preuzimamo u svim zemljama regije.',
     'al.title': 'Prijevoz robe iz Albanije',
     'al.intro':
       'Beli Drim preuzima robu diljem Albanije. Za ponudu nam pošaljite adrese utovara i istovara, željeni datum i podatke o teretu.',
@@ -139,6 +148,7 @@ export const routes = {
     'lang.retry':
       'Jezika ni bilo mogoče naložiti. Preverite internetno povezavo in poskusite znova.',
     'areas.balkans': 'Prevoz blaga po Balkanu',
+    'areas.pickup': 'Blago prevzemamo v vseh državah regije.',
     'al.title': 'Prevoz blaga iz Albanije',
     'al.intro':
       'Beli Drim prevzema blago po vsej Albaniji. Za ponudbo nam pošljite naslova prevzema in dostave, želeni datum in podatke o tovoru.',
@@ -156,6 +166,7 @@ export const routes = {
     'lang.retry':
       'Јазикот не се вчита. Проверете ја интернет-врската и обидете се повторно.',
     'areas.balkans': 'Превоз на стока на Балканот',
+    'areas.pickup': 'Преземаме стока во сите земји од регионот.',
     'al.title': 'Превоз на стока од Албанија',
     'al.intro':
       'Бели Дрим презема стока низ цела Албанија. За понуда испратете ни ги адресите за утовар и истовар, посакуваниот датум и податоците за товарот.',

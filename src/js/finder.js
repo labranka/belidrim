@@ -121,7 +121,17 @@ const pages = [
     'transport-robe#relacije',
     'areas.title',
     'areas.list',
-    'balkan balkanu ballkan balkans balkanot trasporto merci nei balcani transporte mercancias en los balcanes po relacije relacija gde vozite pravci rute drugim lokacijama ostale destinacije prevoz robe za u na iz do transport srbije srbiju srbiji crnu goru crne gore crnoj gori bih bosnu bosne bosni hercegovinu hercegovine hercegovini kosova kosovu albanije albaniju albaniji severnu makedoniju makedonije makedoniji bugarsku bugarske bugarskoj service areas routes freight from to serbia bosnia and herzegovina albania montenegro bulgaria north macedonia other locations by arrangement gde vozimo gde vozite',
+    [
+      'balkan balkanu balkana ballkan balkans balkanot regiona regionu regije svih zemalja',
+      'relacije relacija gde vozimo vozite pravci rute drugim lokacijama ostale destinacije',
+      'prevoz prijevoz robe blaga stoka za po u na iz sa s do od transport preuzimanje utovar povratni teret',
+      'srbije srbiju srbiji crnu goru crne gore crnoj gori bih bosnu bosne bosni hercegovinu hercegovine hercegovini',
+      'kosova kosovu albanije albaniju albaniji severnu severne severnoj sjeverne makedoniju makedonije makedoniji bugarsku bugarske bugarskoj bolgarije',
+      'service areas routes pickup collection return load freight from to other locations by arrangement',
+      'serbia bosnia and herzegovina albania montenegro bulgaria north macedonia kosovo',
+      'mallrash nga serbia serbise kosova mali i zi bullgaria transporte aus depuis du de la',
+      'trasporto merci nei balcani dal dalla da transporte mercancias en los balcanes desde',
+    ].join(' '),
     'relacije|relacija|gde vozimo|gde vozite|routes|srbija|serbia',
   ],
   [
@@ -183,7 +193,9 @@ function catalog() {
   indexedLanguage = getLang();
   return (index = pages.map(([href, key, hint, aliases, priority = '']) => {
     const title = searchText(t(key));
-    const words = searchText([title, t(hint), aliases].join(' '));
+    const extra =
+      key === 'areas.title' ? [t('areas.balkans'), t('areas.pickup')] : [];
+    const words = searchText([title, t(hint), aliases, ...extra].join(' '));
     return {
       href,
       key,
@@ -224,6 +236,9 @@ export function searchSite(raw) {
   const terms = query.split(' ');
   return catalog()
     .map(row => {
+      // Generic freight terms also occur in the country guide's title.
+      if (row.key === 'al.title' && !/\b(?:alban|shqiper)/.test(query))
+        return null;
       let score = 0;
       for (const term of terms) {
         if (row.titleWords.includes(term)) score += 4;

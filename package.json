@@ -1,6 +1,6 @@
 {
   "name": "belidrim",
-  "version": "3.9.5",
+  "version": "3.9.6",
   "type": "module",
   "description": "Beli Drim 2014 DOO, drumski transport robe (sr-Latn, sr-Cyrl, sq, mk, hr, sl, en, de, fr, it, es)",
   "scripts": {

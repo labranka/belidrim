@@ -77,12 +77,16 @@ export function jsonLd({ crumb, title, desc }, lang, copy) {
     about: { '@id': localBusiness['@id'] },
   };
   const graph = [{ ...localBusiness, areaServed: areas }, website, doc];
-  for (const [path, key] of [
-    ['/prevoz-robe-iz-albanije', 'al.title'],
-    ['/redovne-ture', 'business.title'],
-    ['/prevoz-paleta', 'pallets.title'],
-    ['/prevoz-paleta#ceo-kamion', 'pallets.full'],
-  ]) {
+  // A pickup guide describes its own origin only on that guide's URL.
+  const services =
+    page === '/prevoz-robe-iz-albanije'
+      ? [[page, 'al.title']]
+      : [
+          ['/redovne-ture', 'business.title'],
+          ['/prevoz-paleta', 'pallets.title'],
+          ['/prevoz-paleta#ceo-kamion', 'pallets.full'],
+        ];
+  for (const [path, key] of services) {
     if (page && page !== '/transport-robe' && path.split('#')[0] !== page)
       continue;
     graph.push({
@@ -90,15 +94,12 @@ export function jsonLd({ crumb, title, desc }, lang, copy) {
       '@id': ORIGIN + path + (path.includes('#') ? '' : '#service'),
       name: copy[key],
       serviceType: copy['guide.title'],
-      ...(page === '/prevoz-robe-iz-albanije' && {
-        description: copy['al.intro'],
-      }),
-      // Only the pickup area is specified for this service. Dispatch checks
-      // the destination and dates for each enquiry.
-      areaServed:
-        key === 'al.title'
-          ? { '@type': 'Country', name: copy['areas.al'] }
-          : areas,
+      ...(key === 'al.title'
+        ? {
+            description: copy['al.intro'],
+            areaServed: { '@type': 'Country', name: copy['areas.al'] },
+          }
+        : { areaServed: areas }),
       provider: { '@id': localBusiness['@id'] },
       url: base + path,
     });
@@ -113,6 +114,7 @@ export function jsonLd({ crumb, title, desc }, lang, copy) {
         '@id': `${ORIGIN}/transport-robe#${id}`,
         name,
         serviceType: copy['guide.title'],
+        ...(id === 'region' && { description: copy['areas.pickup'] }),
         areaServed: id === 'srbija' ? copy['areas.rs'] : areas,
         provider: { '@id': localBusiness['@id'] },
         url: `${base}/transport-robe#${id}`,

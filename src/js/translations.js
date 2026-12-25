@@ -1199,6 +1199,8 @@ export const translations = {
 Object.assign(translations, { hr, sl, sq, de, fr, it, es, mk });
 for (const [lang, copy] of Object.entries(translations)) {
   Object.assign(copy, routes[lang]);
+  copy['services.card2.text'] =
+    copy['areas.pickup'] + ' ' + copy['services.card2.text'];
   copy['company.legal'] = site.companyLegal;
 }
 translations['sr-Cyrl'] = Object.fromEntries(

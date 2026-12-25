@@ -342,6 +342,32 @@ test('static text, complete dictionaries, localized metadata, links and reciproc
           '@type': 'Country',
           name: copy['areas.al'],
         });
+      } else {
+        assert.doesNotMatch(
+          html,
+          /prevoz-robe-iz-albanije|data-i18n="al\.title"/,
+          url,
+        );
+      }
+      if (slug === 'index' || slug === 'transport-robe') {
+        const regional = graph.find(
+          node => node.url === site.siteUrl + folder + '/transport-robe#region',
+        );
+        assert.deepEqual(regional.areaServed, graph[0].areaServed, url);
+        assert.equal(regional.description, copy['areas.pickup'], url);
+        const key = slug === 'index' ? 'services.card2.text' : 'areas.pickup';
+        assert.ok(
+          html.includes('data-i18n="' + key + '">' + regional.description),
+          url,
+        );
+      }
+      if (['index', 'redovne-ture', 'prevoz-paleta'].includes(slug)) {
+        assert.ok(
+          html.includes(
+            'href="transport-robe#relacije" data-i18n="areas.action"',
+          ),
+          url,
+        );
       }
       assert.equal(doc.url, url);
       assert.equal(doc.name, seo[slug][0]);

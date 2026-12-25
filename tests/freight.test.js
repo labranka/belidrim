@@ -187,6 +187,35 @@ test('pallet table examples lead to valid cargo calculations with consistent tot
   }
 });
 
+test('a country guide never displaces a general pickup or a different origin', () => {
+  for (const q of [
+    'prevoz robe',
+    'utovar',
+    'preuzimanje robe',
+    'transport',
+    'freight',
+    'povratni teret',
+    'prevoz robe iz svih zemalja regiona',
+    'freight from Serbia',
+  ]) {
+    const results = searchSite(q);
+    assert.ok(results.length, q);
+    assert.ok(!results.some(row => row.href === 'prevoz-robe-iz-albanije'), q);
+  }
+  for (const origin of [
+    'iz Srbije',
+    'sa Kosova',
+    'iz Crne Gore',
+    'iz Bosne i Hercegovine',
+    'из Северне Македоније',
+    'iz Bugarske',
+    'iz regiona',
+  ]) {
+    const query = 'prevoz robe ' + origin;
+    assert.equal(searchSite(query)[0]?.href, 'transport-robe#relacije', query);
+  }
+});
+
 test('business searches go to the right offer in both scripts and English', () => {
   for (const [url, ...queries] of [
     [

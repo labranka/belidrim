@@ -95,7 +95,44 @@ test('explicit selection prevails and unavailable storage never blocks localizat
   });
   assert.equal(initialLanguage(denied), 'sr-Cyrl');
   denied.Intl = null;
-  assert.equal(initialLanguage(denied), 'en');
+  assert.equal(initialLanguage(denied), 'sr');
+});
+
+test('a neutral time zone keeps unprefixed pages distinct from English', () => {
+  const path = '/prevoz-robe-iz-albanije';
+  for (const zone of ['UTC', 'GMT', 'Etc/UTC', 'Etc/GMT+2']) {
+    const device = browser();
+    device.Intl.DateTimeFormat = () => ({
+      resolvedOptions: () => ({ timeZone: zone }),
+    });
+    device.location = { pathname: path };
+    assert.equal(initialLanguage(device), 'sr');
+    const script = read('prevoz-robe-iz-albanije.html').match(
+      /<script id="first-language">([\s\S]*?)<\/script>/,
+    )[1];
+    const hints = [];
+    runInNewContext(script, {
+      window: device,
+      document: {
+        createElement: () => ({}),
+        head: { append: hint => hints.push(hint.href) },
+      },
+    });
+    assert.match(hints[0], /^\/src\/lang\/sr\.js\?v=/);
+    device.location.pathname = '/en' + path;
+    assert.equal(initialLanguage(device), 'en');
+    device.location.pathname = path;
+    device.localStorage = browser('en').localStorage;
+    assert.equal(initialLanguage(device), 'en');
+  }
+  for (const [, zone, expected] of regions) {
+    const device = browser();
+    device.location = { pathname: path };
+    device.Intl.DateTimeFormat = () => ({
+      resolvedOptions: () => ({ timeZone: 'Europe/' + zone }),
+    });
+    assert.equal(initialLanguage(device), expected);
+  }
 });
 
 test('explicit language links win over saved preferences without saving them', () => {

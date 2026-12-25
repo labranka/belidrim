@@ -41,7 +41,9 @@ test('a language guess keeps the original canonical, an explicit switch updates 
     location,
     navigator: { language: 'en-US' },
     Intl: {
-      DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: 'UTC' }) }),
+      DateTimeFormat: () => ({
+        resolvedOptions: () => ({ timeZone: 'Europe/London' }),
+      }),
     },
   };
   const history = {

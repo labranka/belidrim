@@ -108,5 +108,11 @@ export function initialLanguage(browser) {
   } catch {
     // Locale-only fallback.
   }
-  return deviceLanguage(zone, browser.navigator.language);
+  const detected = deviceLanguage(zone, browser.navigator.language);
+  // English is also the catch-all for an unknown region. A generic time
+  // zone (UTC, GMT, Etc/*) gives us no reason to replace the Serbian page
+  // with a second copy of /en/. Explicit links and choices won above.
+  if (detected === 'en' && (!zone?.includes('/') || zone.startsWith('Etc/')))
+    return 'sr';
+  return detected;
 }

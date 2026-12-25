@@ -112,35 +112,39 @@ function syncLanguagePath() {
     );
 }
 
-function syncMetadata() {
+function syncMetadata(lang, explicitSelection) {
   const path = localPath(location.pathname, 'sr')
     .replace(/\/index\.html$/, '/')
     .replace(/\.html$/, '');
   const slug = path.slice(1) || 'index';
-  const meta = translations[active].seo?.[slug];
+  const meta = translations[lang].seo?.[slug];
   if (!meta) return;
   const [title, description, name, share] = meta;
+  document.title = title;
+  // A device preference can translate the first view of an unprefixed URL.
+  // Keep the requested document's canonical, sharing tags and JSON-LD intact.
+  // Navigation copies the next document's head in syncHead().
+  if (!explicitSelection) return;
   const canonical = document.querySelector('link[rel="canonical"]');
   if (!canonical) return;
-  const url = new URL(prefix(active) + path, canonical.href).href;
+  const url = new URL(prefix(lang) + path, canonical.href).href;
   const ld = document.getElementById('ld-localbusiness');
   if (ld && canonical.href !== url) {
     const crumb = name ? { name, path } : null;
     ld.textContent = jsonLd(
       { title, desc: description, crumb },
-      active,
-      translations[active],
+      lang,
+      translations[lang],
     );
   }
-  document.title = title;
   canonical.href = url;
   document.querySelector('meta[name=description]').content = description;
   for (const [field, value] of Object.entries({
     title: share,
     description,
     url,
-    locale: languages[active][3],
-    'image:alt': t('gallery.alt8'),
+    locale: languages[lang][3],
+    'image:alt': t('gallery.alt8', lang),
   })) {
     for (const tag of document.querySelectorAll(
       `meta[property="og:${field}"], meta[name="twitter:${field}"]`,
@@ -149,9 +153,13 @@ function syncMetadata() {
   }
 }
 
-export function applyTranslations(lang = active, root = document) {
+export function applyTranslations(
+  lang = active,
+  root = document,
+  { explicitSelection = false } = {},
+) {
   localizePage(lang, translations[lang], root);
-  syncMetadata();
+  syncMetadata(lang, explicitSelection);
   syncLanguageLinks();
   document.querySelector('#main')?.dispatchEvent(new Event('languagechange'));
 }
@@ -183,7 +191,7 @@ export async function setLang(lang) {
   active = lang;
   syncLanguagePath();
   document.dispatchEvent(new Event('site-language'));
-  applyTranslations();
+  applyTranslations(active, document, { explicitSelection: true });
 }
 
 function linkLanguage(link) {

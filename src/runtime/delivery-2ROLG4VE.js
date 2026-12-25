@@ -1,4 +1,4 @@
-import{d as F}from"./chunk-O5AD2GGH.js";var U=`<svg xmlns="http://www.w3.org/2000/svg" class="run__model" viewBox="0 0 960 276" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+import{d as F}from"./chunk-F743XNMA.js";var U=`<svg xmlns="http://www.w3.org/2000/svg" class="run__model" viewBox="0 0 960 276" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
   <defs>
     <linearGradient id="kv-fabric" x2="0" y2="1">
       <stop stop-color="#657990"/><stop offset=".04" stop-color="#cfd8e1"/><stop offset=".18" stop-color="#f8fafc"/>
